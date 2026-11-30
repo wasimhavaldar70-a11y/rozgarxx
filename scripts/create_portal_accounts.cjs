@@ -16,9 +16,15 @@ async function run() {
   await pgClient.connect();
   console.log('Connected to PostgreSQL database directly.');
 
-  // 1. Create/Update Employer: nakshatramotors24@gmail.com
-  const empEmail = 'nakshatramotors24@gmail.com';
-  const empPassword = 'Nakshatra@24';
+  // 1. Create/Update Employer test account
+  const empEmail = process.env.TEST_EMPLOYER_EMAIL || 'nakshatramotors24@gmail.com';
+  const empPassword = process.env.TEST_EMPLOYER_PASSWORD;
+  const candEmail = process.env.TEST_CANDIDATE_EMAIL || 'suhani06@gmail.com';
+  const candPassword = process.env.TEST_CANDIDATE_PASSWORD;
+  if (!empPassword || !candPassword) {
+    console.error('Error: Set TEST_EMPLOYER_PASSWORD and TEST_CANDIDATE_PASSWORD environment variables before running.');
+    process.exit(1);
+  }
   const empName = 'Nakshatra Motors';
   const empPhone = '+919822000024';
 
@@ -131,9 +137,7 @@ async function run() {
   `, [employerTableId, companyTableId, empEmail, empPhone]);
   console.log('Job posting created in public.jobs for Nakshatra Motors.');
 
-  // 2. Create/Update Candidate: suhani06@gmail.com
-  const candEmail = 'suhani06@gmail.com';
-  const candPassword = 'Suhani@06';
+  // 2. Create/Update Candidate test account
   const candName = 'Suhani Patil';
   const candPhone = '+919822000006';
 

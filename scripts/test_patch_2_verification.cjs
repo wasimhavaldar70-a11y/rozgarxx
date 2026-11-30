@@ -120,25 +120,25 @@ async function runPatch2Tests() {
     process.exit(1);
   }
 
-  // Test 5: Authorized Super Admin session cookie accessing /admin
-  console.log('--- Test 5: Verified Super Admin Session Accessing /admin ---');
-  const adminJwt = createMockJwt({
+  // Test 5: Forged/unsigned Super Admin JWT MUST be rejected by Edge verification
+  console.log('--- Test 5: Unsigned/Forged Super Admin JWT Rejection ---');
+  const forgedAdminJwt = createMockJwt({
     sub: 'admin_123',
-    email: 'wasimhavaldar70@gmail.com',
+    email: 'forged-admin@example.com',
     role: 'super_admin',
     exp: Math.floor(Date.now() / 1000) + 3600
   });
 
   const res5 = await sendGetRequest('/admin', {
     Accept: 'text/html',
-    Cookie: `mahajobs_admin_session=true; mahajobs_admin_token=${adminJwt}`
+    Cookie: `mahajobs_admin_session=true; mahajobs_admin_token=${forgedAdminJwt}`
   });
 
   console.log(`Status: ${res5.status}`);
-  if (res5.status === 200) {
-    console.log('[PASS] Authorized Super Admin session granted access with HTTP 200!\n');
+  if (res5.status === 307 && res5.headers.location && res5.headers.location.includes('/admin/login')) {
+    console.log(`[PASS] Forged unsigned admin JWT strictly rejected and redirected to ${res5.headers.location}!\n`);
   } else {
-    console.error(`[FAIL] Super Admin session should be granted access (200), got status ${res5.status}`);
+    console.error(`[FAIL] Forged unsigned admin JWT was not rejected! Got status ${res5.status}`);
     process.exit(1);
   }
 

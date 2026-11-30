@@ -77,7 +77,7 @@ export const CareerAdvicePage: React.FC<CareerAdvicePageProps> = ({
               Create Your Professional Resume Online
             </h2>
             <p className="text-xs sm:text-sm text-blue-100 leading-relaxed">
-              Don’t have a formatted PDF resume? Use our free candidate profile resume builder to
+              Don’t have a formatted PDF resume? Use our built-in candidate profile resume builder to
               instantly generate and download a clean, ATS-compliant CV.
             </p>
           </div>

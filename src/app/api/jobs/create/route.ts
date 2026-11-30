@@ -72,7 +72,7 @@ export async function POST(req: NextRequest) {
       .eq('id', authenticatedUserId)
       .maybeSingle();
 
-    const userRole = profile?.role || userData.user.user_metadata?.role || 'candidate';
+    const userRole = profile?.role || 'candidate';
 
     if (userRole !== 'employer' && userRole !== 'super_admin') {
       return NextResponse.json(

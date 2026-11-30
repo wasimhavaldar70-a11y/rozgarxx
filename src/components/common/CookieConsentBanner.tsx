@@ -19,16 +19,41 @@ export const CookieConsentBanner: React.FC<{ onNavigate?: (view: string) => void
   const [prefEnabled, setPrefEnabled] = useState(true);
 
   useEffect(() => {
+    let t: ReturnType<typeof setTimeout> | undefined;
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
-      if (!stored) {
+      if (stored) {
+        const parsed = JSON.parse(stored) as Partial<CookiePreferences>;
+        if (typeof parsed.analytics === 'boolean') setAnalyticsEnabled(parsed.analytics);
+        if (typeof parsed.preferences === 'boolean') setPrefEnabled(parsed.preferences);
+      } else {
         // Show banner after 800ms delay for non-intrusive appearance
-        const t = setTimeout(() => setIsOpen(true), 800);
-        return () => clearTimeout(t);
+        t = setTimeout(() => setIsOpen(true), 800);
       }
     } catch {
       // Storage unavailable
     }
+
+    const handleOpenSettings = () => {
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) {
+          const parsed = JSON.parse(stored) as Partial<CookiePreferences>;
+          if (typeof parsed.analytics === 'boolean') setAnalyticsEnabled(parsed.analytics);
+          if (typeof parsed.preferences === 'boolean') setPrefEnabled(parsed.preferences);
+        }
+      } catch {
+        // Ignored
+      }
+      setShowSettings(true);
+      setIsOpen(true);
+    };
+
+    window.addEventListener('mahajobs:open-cookie-settings', handleOpenSettings);
+    return () => {
+      if (t) clearTimeout(t);
+      window.removeEventListener('mahajobs:open-cookie-settings', handleOpenSettings);
+    };
   }, []);
 
   const saveConsent = (prefs: CookiePreferences) => {

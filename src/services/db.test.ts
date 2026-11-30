@@ -37,6 +37,9 @@ test('Subscription plans are non-empty and have correct pricing hierarchy', () =
 });
 
 test('Job filtering by district and category works accurately', () => {
+  const allJobs = db.getJobs();
+  assert.ok(allJobs.length > 0, 'Seed jobs exist');
+
   const puneJobs = db.getJobs({ district: 'Pune' });
   assert.ok(puneJobs.length > 0, 'Found jobs in Pune');
   puneJobs.forEach(j => {
@@ -44,15 +47,34 @@ test('Job filtering by district and category works accurately', () => {
     assert.equal(j.status, 'approved');
   });
 
-  const itJobs = db.getJobs({ category: 'IT & Software' });
-  assert.ok(itJobs.length > 0, 'Found IT & Software jobs');
-  itJobs.forEach(j => {
-    assert.equal(j.category, 'IT & Software');
+  const sampleCategory = allJobs[0].category;
+  const categoryJobs = db.getJobs({ category: sampleCategory });
+  assert.ok(categoryJobs.length > 0, `Found ${sampleCategory} jobs`);
+  categoryJobs.forEach(j => {
+    assert.equal(j.category, sampleCategory);
   });
 });
 
 test('Application status workflow and history recording', () => {
-  const apps = db.getApplications();
+  const allJobs = db.getJobs();
+  assert.ok(allJobs.length > 0);
+  const candId = 'cand_status_workflow';
+  db.updateCandidateProfile(candId, {
+    fullName: 'Workflow Candidate',
+    email: 'workflow@candidate.com',
+    mobile: '9876500001',
+    district: 'Kolhapur'
+  });
+
+  const submitRes = db.submitApplication({
+    jobId: allJobs[0].id,
+    candidateId: candId,
+    coverMessage: 'Testing application status workflow'
+  });
+  assert.equal(submitRes.success, true);
+  assert.ok(submitRes.application?.id);
+
+  const apps = db.getApplications({ candidateId: submitRes.application!.candidateId });
   assert.ok(apps.length > 0);
   const targetApp = apps[0];
 
@@ -73,7 +95,9 @@ test('Application status workflow and history recording', () => {
 
 test('Duplicate application prevention prevents multiple submissions for same job', () => {
   const candidateId = 'cand_test_99';
-  const jobId = 'job_1';
+  const allJobs = db.getJobs();
+  assert.ok(allJobs.length > 0);
+  const jobId = allJobs[0].id;
 
   // Ensure candidate profile exists
   db.updateCandidateProfile(candidateId, {

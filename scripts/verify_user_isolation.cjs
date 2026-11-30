@@ -210,21 +210,33 @@ async function verifyUserIsolation() {
       SET LOCAL ROLE anon;
       SET LOCAL "request.jwt.claims" = '{"role": "anon"}';
     `);
-    const anonProfiles = await client.query(`SELECT * FROM public.profiles;`);
-    const anonCandidates = await client.query(`SELECT * FROM public.candidates;`);
-    const anonResumes = await client.query(`SELECT * FROM public.candidate_resumes;`);
-    const anonDocs = await client.query(`SELECT * FROM public.employer_documents;`);
-    const anonApps = await client.query(`SELECT * FROM public.job_applications;`);
+    const canAnonRead = async (tableName) => {
+      await client.query(`SAVEPOINT anon_chk_${tableName};`);
+      try {
+        const r = await client.query(`SELECT * FROM public.${tableName};`);
+        await client.query(`RELEASE SAVEPOINT anon_chk_${tableName};`);
+        return r.rows.length > 0;
+      } catch (e) {
+        await client.query(`ROLLBACK TO SAVEPOINT anon_chk_${tableName};`);
+        if (e && e.code === '42501') {
+          return false; // Permission denied at ACL layer is strict isolation
+        }
+        throw e;
+      }
+    };
 
-    const anonPassed = 
-      anonProfiles.rows.length === 0 &&
-      anonCandidates.rows.length === 0 &&
-      anonResumes.rows.length === 0 &&
-      anonDocs.rows.length === 0 &&
-      anonApps.rows.length === 0;
+    const anonLeaks = {
+      profiles: await canAnonRead('profiles'),
+      candidates: await canAnonRead('candidates'),
+      resumes: await canAnonRead('candidate_resumes'),
+      docs: await canAnonRead('employer_documents'),
+      apps: await canAnonRead('job_applications')
+    };
 
-    assert('7. Anonymous users cannot access private records (0 rows across all private tables)', anonPassed, 
-      `Leak detected: Profiles=${anonProfiles.rows.length}, Candidates=${anonCandidates.rows.length}, Resumes=${anonResumes.rows.length}, Docs=${anonDocs.rows.length}, Apps=${anonApps.rows.length}`);
+    const anonPassed = Object.values(anonLeaks).every(leaked => !leaked);
+
+    assert('7. Anonymous users cannot access private records (denied / 0 rows across all private tables)', anonPassed,
+      `Leak detected: ${JSON.stringify(anonLeaks)}`);
 
     // Rollback test transaction
     await client.query('ROLLBACK;');

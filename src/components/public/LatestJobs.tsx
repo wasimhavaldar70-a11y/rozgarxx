@@ -34,7 +34,7 @@ export const LatestJobs: React.FC<LatestJobsProps> = ({
               Latest <span className="text-blue-600 font-extrabold italic px-1 inline-block">verified</span> job vacancies
             </h2>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              Direct employer postings with verified salaries. 100% free for candidates to apply.
+              Direct employer postings with verified salaries and zero extra per-application fees.
             </p>
           </div>
           <button

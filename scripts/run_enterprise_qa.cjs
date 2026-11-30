@@ -165,29 +165,38 @@ async function runEnterpriseQATests() {
   // -------------------------------------------------------------
   console.log('\n--- MODULE 1: REGISTRATION & LOGIN TESTING ---');
 
+  const candEmail = process.env.TEST_CANDIDATE_EMAIL || 'suhani06@gmail.com';
+  const candPassword = process.env.TEST_CANDIDATE_PASSWORD || '';
+  const empEmail = process.env.TEST_EMPLOYER_EMAIL || 'nakshatramotors24@gmail.com';
+  const empPassword = process.env.TEST_EMPLOYER_PASSWORD || '';
+  if (!candPassword || !empPassword) {
+    console.error('Error: Set TEST_CANDIDATE_PASSWORD and TEST_EMPLOYER_PASSWORD environment variables before running.');
+    process.exit(1);
+  }
+
   // 1.1 Candidate Login with live credentials
   const candLogin = await publicSupabase.auth.signInWithPassword({
-    email: 'suhani06@gmail.com',
-    password: 'Suhani@06'
+    email: candEmail,
+    password: candPassword
   });
-  record('module1_auth', 'TC-AUTH-01', 'Candidate authentication with valid credentials', !candLogin.error && candLogin.data.user?.email === 'suhani06@gmail.com', `User ID: ${candLogin.data?.user?.id}`);
+  record('module1_auth', 'TC-AUTH-01', 'Candidate authentication with valid credentials', !candLogin.error && candLogin.data.user?.email === candEmail, `User ID: ${candLogin.data?.user?.id}`);
 
   // 1.2 Employer Login with live credentials
   const empLogin = await publicSupabase.auth.signInWithPassword({
-    email: 'nakshatramotors24@gmail.com',
-    password: 'Nakshatra@24'
+    email: empEmail,
+    password: empPassword
   });
-  record('module1_auth', 'TC-AUTH-02', 'Employer authentication with valid credentials', !empLogin.error && empLogin.data.user?.email === 'nakshatramotors24@gmail.com', `User ID: ${empLogin.data?.user?.id}`);
+  record('module1_auth', 'TC-AUTH-02', 'Employer authentication with valid credentials', !empLogin.error && empLogin.data.user?.email === empEmail, `User ID: ${empLogin.data?.user?.id}`);
 
   // 1.3 Negative Test: Wrong Password Rejection
   const wrongLogin = await publicSupabase.auth.signInWithPassword({
-    email: 'suhani06@gmail.com',
+    email: candEmail,
     password: 'WrongPassword123'
   });
   record('module1_auth', 'TC-AUTH-03', 'Authentication failure with incorrect password', Boolean(wrongLogin.error), `Server Error: ${wrongLogin.error?.message}`);
 
   // 1.4 Profile role verification in PostgreSQL
-  const profileRes = await pgClient.query('SELECT email, role, mobile FROM profiles WHERE email IN ($1, $2)', ['suhani06@gmail.com', 'nakshatramotors24@gmail.com']);
+  const profileRes = await pgClient.query('SELECT email, role, mobile FROM profiles WHERE email IN ($1, $2)', [candEmail, empEmail]);
   const candProf = profileRes.rows.find(p => p.email === 'suhani06@gmail.com');
   const empProf = profileRes.rows.find(p => p.email === 'nakshatramotors24@gmail.com');
   record('module1_auth', 'TC-AUTH-04', 'Candidate role integrity in PostgreSQL profiles table', candProf?.role === 'candidate', `Stored Role: ${candProf?.role}`);

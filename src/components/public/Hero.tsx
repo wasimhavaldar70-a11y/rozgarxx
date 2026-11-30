@@ -230,7 +230,7 @@ export const Hero: React.FC<HeroProps> = ({ onSearch, onOpenAuth }) => {
           <div className="mt-4 pt-3 border-t border-white/5 flex flex-wrap items-center justify-center gap-3 sm:gap-5 text-[11px] text-blue-200/80 font-sans-modern">
             <span className="flex items-center gap-1.5">
               <CheckCircle2 className="w-3.5 h-3.5 text-cyan-300" />
-              Free Job Discovery & Applications
+              Zero Placement or Hidden Fees
             </span>
             <span className="text-white/20">•</span>
             <span className="flex items-center gap-1.5">

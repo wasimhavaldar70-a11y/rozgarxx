@@ -123,11 +123,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateHome }
             .eq('id', authUserId)
             .maybeSingle();
 
-          const dbRole = profile?.role || sessionData.session.user.user_metadata?.role;
-          const isRealAdmin =
-            dbRole === 'super_admin' ||
-            sessionData.session.user.email === 'wasimhavaldar70@gmail.com' ||
-            sessionData.session.user.email === 'wasimhavalaldar70@gmail.com';
+          const dbRole = profile?.role;
+          const isRealAdmin = dbRole === 'super_admin';
 
           if (!isRealAdmin) {
             console.warn('Unauthorized admin access attempt: Profile role mismatch.');
@@ -153,20 +150,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateHome }
           }
         }
       } else {
-        // Offline / dev fallback
-        const isOfflineAdmin =
-          user.email.includes('admin') ||
-          user.email === 'wasimhavaldar70@gmail.com' ||
-          user.email === 'wasimhavalaldar70@gmail.com';
-
+        logout();
         if (isMounted) {
-          if (isOfflineAdmin) {
-            setIsAuthorized(true);
-            loadData();
-          } else {
-            logout();
-            setIsAuthorized(false);
-          }
+          setIsAuthorized(false);
           setIsVerifying(false);
         }
       }
@@ -278,7 +264,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateHome }
               <div className="flex items-center gap-2">
                 <h1 className="text-xl font-bold tracking-tight">Super Admin Control Center</h1>
                 <span className="bg-blue-500/30 text-blue-300 text-[10px] font-bold px-2 py-0.5 rounded-full border border-blue-400/40">
-                  Govt of Maharashtra
+                  RozgarX Platform Admin
                 </span>
               </div>
               <p className="text-xs text-slate-400 mt-0.5">

@@ -24,9 +24,45 @@ export interface RateLimitCheckResult {
   response?: NextResponse; // Pre-configured HTTP 429 response
 }
 
+function buildRateLimitErrorResult(
+  maxAttempts: number,
+  failOpenOnDbError: boolean
+): RateLimitCheckResult {
+  if (failOpenOnDbError) {
+    return {
+      allowed: true,
+      retryAfter: 0,
+      currentCount: 1,
+      limit: maxAttempts,
+      remaining: Math.max(0, maxAttempts - 1)
+    };
+  }
+
+  return {
+    allowed: false,
+    retryAfter: 60,
+    currentCount: 0,
+    limit: maxAttempts,
+    remaining: 0,
+    response: NextResponse.json(
+      {
+        success: false,
+        error: 'Rate limit verification unavailable. Please try again in a moment.',
+        retryAfter: 60
+      },
+      {
+        status: 503,
+        headers: {
+          'Retry-After': '60'
+        }
+      }
+    )
+  };
+}
+
 /**
  * Checks and increments the rate limit counter for a given action and identifier.
- * Returns allowed status and an optional pre-formatted HTTP 429 response.
+ * Returns allowed status and an optional pre-formatted HTTP 429/503 response.
  */
 export async function checkRateLimit(
   req: NextRequest,
@@ -47,13 +83,7 @@ export async function checkRateLimit(
 
     if (error) {
       console.error(`[RateLimiter] Database error for action '${action}':`, error.message);
-      return {
-        allowed: true,
-        retryAfter: 0,
-        currentCount: 1,
-        limit: maxAttempts,
-        remaining: maxAttempts - 1
-      };
+      return buildRateLimitErrorResult(maxAttempts, failOpenOnDbError);
     }
 
     const row = Array.isArray(data) && data.length > 0 ? data[0] : null;
@@ -114,13 +144,7 @@ export async function checkRateLimit(
     };
   } catch (err: any) {
     console.error(`[RateLimiter] Unexpected error for action '${action}':`, err?.message || err);
-    return {
-      allowed: true,
-      retryAfter: 0,
-      currentCount: 1,
-      limit: maxAttempts,
-      remaining: maxAttempts - 1
-    };
+    return buildRateLimitErrorResult(maxAttempts, failOpenOnDbError);
   }
 }
 

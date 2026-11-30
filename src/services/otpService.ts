@@ -478,7 +478,19 @@ class OtpService {
       }
     }
 
-    // Local simulation verification
+    // Local simulation verification is restricted strictly to automated Node tests
+    const allowTestSimulation =
+      typeof window === 'undefined' &&
+      (process.env.NODE_ENV === 'test' || Boolean(process.env.NODE_TEST_CONTEXT));
+
+    if (!allowTestSimulation) {
+      return {
+        success: false,
+        message: '',
+        error: 'SMS OTP verification service is currently unavailable. Please try again shortly.'
+      };
+    }
+
     const challenges = db.getOtpChallenges();
     const challenge = challenges.find(c => c.id === challengeId && c.phone === normalized.storageFormat);
 

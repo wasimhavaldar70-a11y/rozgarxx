@@ -52,50 +52,36 @@ export async function POST(req: NextRequest) {
 
     const supabaseAdmin = getSupabaseAdmin();
 
-    const { data: challenge, error: challengeError } = await supabaseAdmin
-      .from('otp_challenges')
-      .select('*')
-      .eq('id', challengeId)
-      .eq('phone', normalized.storageFormat)
-      .single();
+    const { data: attemptRows, error: attemptError } = await supabaseAdmin.rpc(
+      'increment_otp_verify_attempt',
+      {
+        p_challenge_id: challengeId,
+        p_phone: normalized.storageFormat,
+        p_purpose: `${role}_registration`,
+        p_max_attempts: 5
+      }
+    );
 
-    if (challengeError || !challenge) {
-      return NextResponse.json(
-        { success: false, error: 'Invalid or expired OTP session. Please request a new OTP.' },
-        { status: 400 }
-      );
+    const attempt = Array.isArray(attemptRows) ? attemptRows[0] : attemptRows;
+    if (attemptError || !attempt) {
+      return safeErrorResponse({
+        context: 'otp_verify_attempt_lock',
+        internalError: attemptError,
+        userMessage: 'Unable to validate OTP session at this moment. Please try again.',
+        status: 500
+      });
     }
 
-    if (challenge.status !== 'pending') {
-      return NextResponse.json(
-        { success: false, error: `OTP is already ${challenge.status}. Please request a new OTP.` },
-        { status: 400 }
-      );
-    }
-
-    if (new Date(challenge.expires_at).getTime() < Date.now()) {
-      await supabaseAdmin.from('otp_challenges').update({ status: 'expired' }).eq('id', challengeId);
-      return NextResponse.json(
-        { success: false, error: 'OTP has expired. Please request a new code.' },
-        { status: 400 }
-      );
-    }
-
-    if (challenge.verify_attempts >= 5) {
-      await supabaseAdmin.from('otp_challenges').update({ status: 'failed' }).eq('id', challengeId);
+    if (!attempt.allowed) {
+      const denyStatus = attempt.challenge_status === 'failed' ? 429 : 400;
       return NextResponse.json(
         {
           success: false,
-          error: 'Maximum verification attempts exceeded. Please request a new OTP.'
+          error: attempt.message || 'Unable to verify OTP. Please request a new code.'
         },
-        { status: 429 }
+        { status: denyStatus }
       );
     }
-
-    await supabaseAdmin
-      .from('otp_challenges')
-      .update({ verify_attempts: (challenge.verify_attempts || 0) + 1 })
-      .eq('id', challengeId);
 
     const verifyUrl = `https://control.msg91.com/api/v5/otp/verify?mobile=${encodeURIComponent(
       normalized.msg91Format
@@ -110,7 +96,13 @@ export async function POST(req: NextRequest) {
     } | null;
 
     if (!verifyData || verifyData.type !== 'success') {
-      const remaining = 4 - (challenge.verify_attempts || 0);
+      const remaining = Number(attempt.remaining_attempts ?? 0);
+      if (remaining <= 0) {
+        await supabaseAdmin
+          .from('otp_challenges')
+          .update({ status: 'failed' })
+          .eq('id', challengeId);
+      }
       return NextResponse.json(
         {
           success: false,

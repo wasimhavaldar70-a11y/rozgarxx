@@ -72,7 +72,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </span>
               </div>
               <p className="text-[10px] text-slate-500 font-medium -mt-1 hidden sm:block">
-                36 Districts • Free Candidate Portal
+                36 Districts • Maharashtra Job Portal
               </p>
             </div>
           </button>

@@ -209,6 +209,75 @@ async function runSecurityAuditTests() {
     `);
     assert('Replay Attack Prevention: Reused OTP challenge is rejected immediately', verify2.rows[0].is_valid === false, 'Replayed OTP was accepted');
 
+    // TEST 4F: Applied Employer can SELECT Candidate A resume but CANNOT DELETE it (FOR ALL RLS fix)
+    const testJobRes = await client.query(`
+      INSERT INTO public.jobs (employer_id, company_id, title, category, description, salary_min, salary_max, job_type, work_mode, district, city, status)
+      VALUES ('${empId}', '${compId}', 'Test CNC Operator', 'Manufacturing', 'Test description', 15000, 25000, 'Full Time', 'On-site', 'Pune', 'Pune', 'approved')
+      RETURNING id;
+    `);
+    const testJobId = testJobRes.rows[0].id;
+
+    await client.query(`
+      INSERT INTO public.job_applications (job_id, candidate_id, status)
+      VALUES ('${testJobId}', '${candA_id}', 'Applied');
+    `);
+
+    await client.query(`
+      SET LOCAL ROLE authenticated;
+      SET LOCAL "request.jwt.claims" = '{"sub": "${employerUser_id}", "role": "authenticated"}';
+    `);
+
+    const empSelectResume = await client.query(`
+      SELECT id FROM public.candidate_resumes WHERE candidate_id = '${candA_id}';
+    `);
+    assert('Employer Read Scope: Applied employer can SELECT applicant resume record', empSelectResume.rows.length === 1, `Expected 1 resume row, saw ${empSelectResume.rows.length}`);
+
+    const empDeleteResume = await client.query(`
+      DELETE FROM public.candidate_resumes WHERE candidate_id = '${candA_id}' RETURNING id;
+    `);
+    assert('Anti-Sabotage RLS Fix: Applied employer CANNOT DELETE candidate resume record', empDeleteResume.rows.length === 0, `Employer deleted ${empDeleteResume.rows.length} candidate resume rows!`);
+
+    // TEST 4H: Candidate cannot forge paid status in candidate_payments
+    await client.query(`
+      SET LOCAL ROLE authenticated;
+      SET LOCAL "request.jwt.claims" = '{"sub": "${userA_id}", "role": "authenticated"}';
+      SAVEPOINT test_payment_forge;
+    `);
+    let paymentForgeBlocked = false;
+    try {
+      await client.query(`
+        INSERT INTO public.candidate_payments (candidate_id, user_id, amount, status)
+        VALUES ('${candA_id}', '${userA_id}', 199, 'paid');
+      `);
+    } catch {
+      paymentForgeBlocked = true;
+      await client.query(`ROLLBACK TO SAVEPOINT test_payment_forge;`);
+    }
+    assert('Billing Integrity RLS: Candidate cannot self-insert paid candidate_payments record', paymentForgeBlocked, 'Candidate was able to insert forged payment row');
+    await client.query(`RESET ROLE;`);
+
+    // TEST 4G: Atomic OTP attempt lock & purpose mismatch protection
+    const challengeRes2 = await client.query(`
+      SELECT public.record_otp_challenge('919999900011', 'candidate_registration', 'req_lock_1', 'iphash', 5) as challenge_id;
+    `);
+    const challengeId2 = challengeRes2.rows[0].challenge_id;
+
+    const wrongPurpose = await client.query(`
+      SELECT * FROM public.increment_otp_verify_attempt('${challengeId2}', '919999900011', 'employer_registration', 5);
+    `);
+    assert('OTP Role Binding: Cross-role verification attempt is strictly rejected', wrongPurpose.rows[0].allowed === false && wrongPurpose.rows[0].challenge_status === 'purpose_mismatch', 'Cross-role attempt was allowed');
+
+    let blockedAt6 = false;
+    for (let i = 1; i <= 6; i++) {
+      const att = await client.query(`
+        SELECT * FROM public.increment_otp_verify_attempt('${challengeId2}', '919999900011', 'candidate_registration', 5);
+      `);
+      if (i === 6 && att.rows[0].allowed === false && att.rows[0].challenge_status === 'failed') {
+        blockedAt6 = true;
+      }
+    }
+    assert('Atomic Brute-Force Lock: 6th OTP verification attempt blocked with status=failed', blockedAt6, 'Max attempt lockout did not trigger on 6th attempt');
+
     // Always ROLLBACK test transactions so no dummy data is left
     await client.query('ROLLBACK;');
     console.log('\n[INFO] Test transaction safely rolled back. Zero dummy test data retained.');
@@ -224,6 +293,9 @@ async function runSecurityAuditTests() {
   console.log('\n================================================================');
   console.log(`TEST SUMMARY: ${passed} PASSED, ${failed} FAILED`);
   console.log('================================================================');
+  if (failed > 0) {
+    process.exit(1);
+  }
 }
 
 runSecurityAuditTests().catch(console.error);

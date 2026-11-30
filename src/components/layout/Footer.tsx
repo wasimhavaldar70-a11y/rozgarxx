@@ -64,7 +64,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenAuth }) => {
                   onClick={() => onOpenAuth('register_candidate')}
                   className="hover:text-white transition-colors text-blue-400 font-medium"
                 >
-                  Create Free Profile
+                  Create Candidate Profile
                 </button>
               </li>
               <li>
@@ -73,7 +73,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenAuth }) => {
                   className="hover:text-white transition-colors flex items-center gap-1.5"
                 >
                   <span>Online ATS Resume Builder</span>
-                  <span className="text-[10px] bg-blue-600/80 text-blue-100 px-1.5 py-0.5 rounded font-bold">Free</span>
+                  <span className="text-[10px] bg-blue-600/80 text-blue-100 px-1.5 py-0.5 rounded font-bold">Included</span>
                 </button>
               </li>
               <li>
@@ -189,6 +189,18 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenAuth }) => {
               className="hover:text-slate-300 transition-colors"
             >
               Cookie Policy
+            </button>
+            <span>•</span>
+            <button
+              type="button"
+              onClick={() => {
+                if (typeof window !== 'undefined') {
+                  window.dispatchEvent(new CustomEvent('mahajobs:open-cookie-settings'));
+                }
+              }}
+              className="hover:text-slate-300 transition-colors cursor-pointer"
+            >
+              Cookie Preferences
             </button>
             <span>•</span>
             <button

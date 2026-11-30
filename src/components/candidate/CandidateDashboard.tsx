@@ -30,6 +30,7 @@ import {
   Send
 } from 'lucide-react';
 import { db } from '../../services/db';
+import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { useAuth } from '../../context/AuthContext';
 import { CandidateProfile, JobApplication, Job, JobInvitation } from '../../types';
 import { MAHARASHTRA_DISTRICTS } from '../../data/maharashtra';
@@ -178,7 +179,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                 <MapPin className="w-3.5 h-3.5 text-slate-400" />
                 <span>
                   {profile?.city ? `${profile.city}, ` : ''}
-                  {profile?.district || 'Kolhapur'}, Maharashtra • Free Candidate Tier
+                  {profile?.district || 'Kolhapur'}, Maharashtra • Registered Candidate
                 </span>
               </p>
             </div>
@@ -237,7 +238,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                   <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
                     <span className="text-xs text-slate-500 font-medium">Total Applications</span>
                     <p className="text-2xl font-black text-slate-900 mt-1">{totalApps}</p>
-                    <span className="text-[10px] text-blue-600 font-medium">Submitted for free</span>
+                    <span className="text-[10px] text-blue-600 font-medium">Submitted directly</span>
                   </div>
 
                   <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
@@ -1019,14 +1020,38 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                   </div>
                   <button
                     type="button"
-                    onClick={() => {
+                    onClick={async () => {
                       const confirmed = window.confirm(
                         'PERMANENT ACCOUNT DELETION NOTICE\n\nAre you sure you want to permanently delete your RozgarX account?\n\nThis will purge your profile, educational history, work experience, and job applications in compliance with your Right to Erasure under Section 12 of the Digital Personal Data Protection (DPDP) Act 2023. This action is irreversible.'
                       );
-                      if (confirmed) {
-                        db.deleteCandidateAccount(profile.id);
-                        handleSignOut();
+                      if (!confirmed) return;
+
+                      try {
+                        if (isSupabaseConfigured && supabase) {
+                          const { data: sessionData } = await supabase.auth.getSession();
+                          const token = sessionData?.session?.access_token;
+                          if (token) {
+                            const res = await fetch('/api/account', {
+                              method: 'DELETE',
+                              headers: { Authorization: `Bearer ${token}` }
+                            });
+                            if (!res.ok) {
+                              const payload = await res.json().catch(() => ({}));
+                              alert(
+                                payload.error ||
+                                  'Unable to complete server account deletion. Please contact support@rozgarx.com.'
+                              );
+                              return;
+                            }
+                          }
+                        }
+                      } catch {
+                        alert('Network error while deleting server account. Please try again.');
+                        return;
                       }
+
+                      db.deleteCandidateAccount(profile.id);
+                      handleSignOut();
                     }}
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 transition-colors shadow-2xs shrink-0 cursor-pointer"
                   >

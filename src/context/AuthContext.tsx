@@ -267,6 +267,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         window.history.pushState({ view: 'home' }, '', '/');
       }
     }
+    if (typeof window !== 'undefined') {
+      fetch('/api/auth/admin-session', { method: 'DELETE' }).catch(() => {});
+    }
     if (isSupabaseConfigured && supabase) {
       supabase.auth.signOut().catch(() => {});
     }

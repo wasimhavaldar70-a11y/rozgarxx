@@ -27,7 +27,7 @@ As per TRAI (Telecom Regulatory Authority of India) regulations, all transaction
    - Template Type: `Service Implicit` (Transactional OTP).
    - Sample Approved Template Text:
      ```
-     Your MahaJobs registration OTP is ##OTP##. This code is valid for 5 minutes. Do not share this OTP with anyone. - MahaJobs Govt of Maharashtra Initiative
+     Your RozgarX registration OTP is ##OTP##. This code is valid for 5 minutes. Do not share this OTP with anyone. - RozgarX Maharashtra Job Portal
      ```
    - Template ID: Once approved, copy the 19-digit numerical DLT Template ID.
 4. **Map DLT Template in MSG91:**

@@ -7,10 +7,15 @@ async function checkLogin() {
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
   );
 
-  const passwords = ['Mahajobs@7058', 'Admin@123', 'admin123', 'Wasim@123', 'Password123!', '123456'];
+  const email = process.env.TEST_ADMIN_EMAIL;
+  const passwords = [process.env.TEST_ADMIN_PASSWORD].filter(Boolean);
+  if (!email || passwords.length === 0) {
+    console.error('Error: Set TEST_ADMIN_EMAIL and TEST_ADMIN_PASSWORD environment variables before running.');
+    process.exit(1);
+  }
   for (const p of passwords) {
     const { data, error } = await supabase.auth.signInWithPassword({
-      email: 'wasimhavaldar70@gmail.com',
+      email,
       password: p
     });
     if (!error && data.user) {

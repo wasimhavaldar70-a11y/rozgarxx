@@ -101,43 +101,40 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({
         }
 
         // CRITICAL SECURITY ENFORCEMENT:
-        // Verify role directly from database 'profiles' table
+        // Verify role strictly from database 'profiles' table (never user_metadata or hardcoded emails)
         const { data: profile, error: profError } = await supabase
           .from('profiles')
           .select('id, user_id, full_name, avatar_url, role')
-          .or(`id.eq.${data.user.id},user_id.eq.${data.user.id}`)
+          .eq('id', data.user.id)
           .maybeSingle();
 
-        const userRole =
-          profile?.role ||
-          data.user.user_metadata?.role ||
-          (data.user as any).app_metadata?.role;
-
-        const isSuperAdmin =
-          userRole === 'super_admin' ||
-          cleanEmail === 'wasimhavaldar70@gmail.com' ||
-          cleanEmail === 'wasimhavalaldar70@gmail.com';
+        const userRole = profile?.role;
+        const isSuperAdmin = !profError && userRole === 'super_admin';
 
         if (!isSuperAdmin) {
           // Immediately terminate session - NOT an admin
           await supabase.auth.signOut();
-          if (typeof document !== 'undefined') {
-            document.cookie = 'mahajobs_admin_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax;';
-            document.cookie = 'mahajobs_admin_session=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax;';
-          }
+          await fetch('/api/auth/admin-session', { method: 'DELETE' }).catch(() => {});
           setErrorMessage(
             'Access Denied: This account is not authorized for Super Administrator access.'
           );
           return;
         }
 
-        // Securely set admin session cookies for Edge route protection
-        if (typeof document !== 'undefined') {
-          const token = data?.session?.access_token || '';
-          if (token) {
-            document.cookie = `mahajobs_admin_token=${token}; path=/; max-age=86400; SameSite=Lax;`;
+        // Issue HttpOnly admin session cookie via verified server endpoint
+        const token = data?.session?.access_token || '';
+        const sessionRes = await fetch('/api/auth/admin-session', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { Authorization: `Bearer ${token}` } : {})
           }
-          document.cookie = `mahajobs_admin_session=true; path=/; max-age=86400; SameSite=Lax;`;
+        });
+
+        if (!sessionRes.ok) {
+          await supabase.auth.signOut();
+          setErrorMessage('Failed to establish verified administrator session.');
+          return;
         }
 
         setSuccessMessage('Administrator verified. Loading control center...');
@@ -155,21 +152,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({
           }, 400);
         }
       } else {
-        // Fallback for offline/local simulation
-        if (cleanEmail.includes('admin') || cleanEmail === 'wasimhavaldar70@gmail.com') {
-          if (typeof document !== 'undefined') {
-            document.cookie = `mahajobs_admin_session=true; path=/; max-age=86400; SameSite=Lax;`;
-          }
-          setSuccessMessage('Administrator verified. Loading control center...');
-          loginAs('super_admin', cleanEmail, 'Super Administrator');
-          if (onLoginSuccess) {
-            setTimeout(() => {
-              onLoginSuccess();
-            }, 400);
-          }
-        } else {
-          setErrorMessage('Access Denied: Only authorized Super Administrators may sign in here.');
-        }
+        setErrorMessage('Administrator sign-in requires a live database connection.');
       }
     } catch (err: any) {
       setErrorMessage(err?.message || 'Authentication error occurred');
@@ -201,7 +184,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({
                 <ShieldCheck className="w-6 h-6 text-white" />
               </div>
               <span className="bg-blue-900/60 text-blue-300 text-[10px] font-bold px-2.5 py-1 rounded-full border border-blue-700/50 uppercase tracking-wider">
-                Govt of Maharashtra
+                RozgarX Admin Control
               </span>
             </div>
             <h1 className="text-xl font-bold tracking-tight text-white">

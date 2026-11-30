@@ -78,11 +78,19 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { data: existingUser } = await supabaseAdmin
+    const { data: existingByEmail } = await supabaseAdmin
       .from('profiles')
-      .select('id, email, mobile')
-      .or(`email.eq.${cleanEmail},mobile.eq.${normalized.storageFormat}`)
+      .select('id')
+      .eq('email', cleanEmail)
       .maybeSingle();
+
+    const { data: existingByMobile } = await supabaseAdmin
+      .from('profiles')
+      .select('id')
+      .eq('mobile', normalized.storageFormat)
+      .maybeSingle();
+
+    const existingUser = existingByEmail || existingByMobile;
 
     if (existingUser) {
       // Neutralize user enumeration (OWASP ASVS v4.0.3 Chapter 2)

@@ -225,14 +225,20 @@ async function runTests() {
     // Sign in as verified employer to obtain a valid bearer token
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
     const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-    const publicClient = createClient(supabaseUrl, anonKey);
-    const loginRes = await publicClient.auth.signInWithPassword({
-      email: 'nakshatramotors24@gmail.com',
-      password: 'Nakshatra@24'
-    });
-
-    const employerToken = loginRes.data?.session?.access_token;
-    assert(Boolean(employerToken), 'Obtained live employer JWT session for schema validation testing');
+    const empEmail = process.env.TEST_EMPLOYER_EMAIL || 'nakshatramotors24@gmail.com';
+    const empPassword = process.env.TEST_EMPLOYER_PASSWORD || '';
+    let employerToken = null;
+    if (empPassword) {
+      const publicClient = createClient(supabaseUrl, anonKey);
+      const loginRes = await publicClient.auth.signInWithPassword({
+        email: empEmail,
+        password: empPassword
+      });
+      employerToken = loginRes.data?.session?.access_token;
+      assert(Boolean(employerToken), 'Obtained live employer JWT session for schema validation testing');
+    } else {
+      console.log('ℹ️  Skipping live employer JWT tests (set TEST_EMPLOYER_PASSWORD to run authenticated /api/jobs/create tests).');
+    }
 
     if (employerToken) {
       // Case 5A: Inverted salary range (salaryMax < salaryMin)

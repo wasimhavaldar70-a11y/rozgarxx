@@ -445,7 +445,7 @@ CREATE TABLE IF NOT EXISTS website_settings (
     site_name VARCHAR(150) NOT NULL DEFAULT 'MahaJobs',
     logo_text VARCHAR(150) NOT NULL DEFAULT 'MahaJobs',
     tagline TEXT DEFAULT 'Connecting Maharashtra with Quality Employment',
-    contact_email VARCHAR(255) DEFAULT 'support@mahajobs.gov.in',
+    contact_email VARCHAR(255) DEFAULT 'support@rozgarx.com',
     contact_phone VARCHAR(50) DEFAULT '+91 22 2202 5555',
     default_currency VARCHAR(20) DEFAULT 'INR (₹)',
     default_language VARCHAR(10) DEFAULT 'en',

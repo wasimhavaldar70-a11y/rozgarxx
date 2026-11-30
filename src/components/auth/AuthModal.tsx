@@ -438,7 +438,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           .eq('id', data.user.id)
           .maybeSingle();
 
-        const role = (profile?.role || data.user.user_metadata?.role || selectedRole) as UserRole;
+        const role = (profile?.role || 'candidate') as UserRole;
         loginAs(role, cleanEmail, profile?.full_name, profile?.avatar_url, data.user.id);
         onClose();
         return;
@@ -476,7 +476,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
               {mode === 'login' && 'Access candidate portal, employer tools or admin.'}
-              {mode === 'register_candidate' && '100% Free registration for Maharashtra job seekers.'}
+              {mode === 'register_candidate' && 'Candidate portal registration (₹199 one-time fee • zero placement fees).'}
               {mode === 'register_employer' && 'Post vacancies and hire talent across 36 districts.'}
             </p>
           </div>
@@ -888,6 +888,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     />
                   </div>
 
+                  <div className="p-2.5 bg-blue-50/70 border border-blue-200 rounded-lg text-[11px] text-slate-700 leading-relaxed">
+                    <strong>Registration Fee (₹199):</strong> Candidate portal registration carries a one-time ₹199 registration fee covering account activation, resume tools, and job-matching eligibility. Zero extra placement or per-application fees apply. Payment does not guarantee interviews or employment.
+                  </div>
+
                   {/* Legal, Consent & Age Verification (India DPDP Act & GDPR Compliant) */}
                   <div className="space-y-2 pt-2 border-t border-slate-100 text-xs text-slate-600">
                     <label className="flex items-start gap-2 cursor-pointer select-none">
@@ -942,7 +946,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     {isLoading ? (
                       <span className="animate-spin text-base">◌</span>
                     ) : (
-                      'Complete Candidate Account (100% Free)'
+                      'Complete Candidate Registration (₹199)'
                     )}
                   </button>
                 </form>
@@ -1279,7 +1283,43 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           {/* RESET PASSWORD MODAL                                            */}
           {/* ============================================================== */}
           {mode === 'reset_password' && (
-            <div className="space-y-4">
+            <form
+              onSubmit={async e => {
+                e.preventDefault();
+                setErrorMessage('');
+                setSuccessMessage('');
+                const cleanResetEmail = email.trim().toLowerCase();
+                if (!cleanResetEmail || !cleanResetEmail.includes('@')) {
+                  setErrorMessage('Please enter a valid email address.');
+                  return;
+                }
+                setIsLoading(true);
+                try {
+                  if (isSupabaseConfigured && supabase) {
+                    const { error: resetError } = await supabase.auth.resetPasswordForEmail(
+                      cleanResetEmail,
+                      {
+                        redirectTo:
+                          typeof window !== 'undefined' ? window.location.origin : undefined
+                      }
+                    );
+                    if (resetError) {
+                      setErrorMessage('Unable to send password reset instructions right now. Please try again later.');
+                      return;
+                    }
+                  }
+                  setSuccessMessage(
+                    'If an account exists for this email, password reset instructions have been sent.'
+                  );
+                  setTimeout(() => setMode('login'), 1800);
+                } catch {
+                  setErrorMessage('Failed to request password reset. Please try again.');
+                } finally {
+                  setIsLoading(false);
+                }
+              }}
+              className="space-y-4"
+            >
               <p className="text-xs text-slate-600">
                 Enter your registered email address. We will send a secure password reset link.
               </p>
@@ -1288,19 +1328,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <input
                   type="email"
                   required
+                  value={email}
+                  onChange={e => setEmail(e.target.value)}
                   placeholder="name@email.com"
                   className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
                 />
               </div>
               <button
-                type="button"
-                onClick={() => {
-                  setSuccessMessage('Password reset instructions sent to your email.');
-                  setTimeout(() => setMode('login'), 1500);
-                }}
-                className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-lg"
+                type="submit"
+                disabled={isLoading}
+                className="w-full py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white text-xs font-medium rounded-lg"
               >
-                Send Reset Link
+                {isLoading ? 'Sending...' : 'Send Reset Link'}
               </button>
               <button
                 type="button"
@@ -1309,7 +1348,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               >
                 Back to Sign In
               </button>
-            </div>
+            </form>
           )}
         </div>
       </div>

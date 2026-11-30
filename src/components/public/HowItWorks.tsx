@@ -26,7 +26,7 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ onOpenAuth }) => {
       num: '01',
       icon: UserCheck,
       title: '1. Create Account',
-      desc: 'Free sign up with mobile & district. Takes under 1 minute.'
+      desc: 'Sign up with mobile & district (₹199 registration fee • zero placement fees).'
     },
     {
       num: '02',
@@ -43,8 +43,8 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ onOpenAuth }) => {
     {
       num: '04',
       icon: Send,
-      title: '4. Apply for Free',
-      desc: 'Direct applications to verified employers. No candidate fees ever.'
+      title: '4. Apply Directly',
+      desc: 'Apply directly to verified employers with zero extra placement or per-job fees.'
     }
   ];
 
@@ -100,8 +100,8 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ onOpenAuth }) => {
                     {t.forJobSeekers}
                   </h3>
                 </div>
-                <span className="px-3 py-1 bg-emerald-50 text-emerald-700 text-xs font-bold rounded-full border border-emerald-200">
-                  100% Free Always
+                <span className="px-3 py-1 bg-blue-50 text-blue-700 text-xs font-bold rounded-full border border-blue-200">
+                  ₹199 One-Time Registration
                 </span>
               </div>
 

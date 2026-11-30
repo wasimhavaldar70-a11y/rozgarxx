@@ -139,7 +139,7 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
     setIsSubmitting(false);
 
     if (res.success) {
-      setSuccessMsg('Your application was submitted successfully for FREE! The employer will review your profile.');
+      setSuccessMsg('Your application was submitted successfully! The employer will review your profile.');
       setTimeout(() => {
         if (onApplicationSuccess) onApplicationSuccess();
         onClose();
@@ -347,7 +347,7 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="font-bold text-slate-900 text-sm">
-                    Submit Job Application (100% FREE)
+                    Submit Job Application
                   </h3>
                   <p className="text-xs text-slate-500">
                     Your candidate profile will be submitted directly to the employer.
@@ -464,7 +464,7 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
                       className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-1.5"
                     >
                       <Send className="w-3.5 h-3.5" />
-                      <span>{isSubmitting ? 'Submitting...' : 'Confirm Free Application'}</span>
+                      <span>{isSubmitting ? 'Submitting...' : 'Confirm Application'}</span>
                     </button>
                   </div>
                 </form>
@@ -592,11 +592,11 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
             </button>
           </div>
 
-          {/* 100% Free Application Trust Badge */}
+          {/* Direct Application Trust Badge */}
           <div className="p-3.5 bg-emerald-50/70 rounded-2xl border border-emerald-200/70 text-xs text-emerald-900 flex items-center justify-between gap-3">
             <span className="flex items-center gap-2 font-medium">
               <HeartHandshake className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span>Free Candidate Application • Zero Placement Fees • Direct Company Hiring</span>
+              <span>Direct Candidate Application • Zero Placement Fees • Verified Employers</span>
             </span>
             <span className="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full shrink-0">
               Verified
@@ -635,7 +635,7 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
               className="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors cursor-pointer flex items-center gap-1.5"
             >
               <Send className="w-3.5 h-3.5" />
-              <span>Apply for FREE</span>
+              <span>Apply Now</span>
             </button>
           ) : (
             <button
