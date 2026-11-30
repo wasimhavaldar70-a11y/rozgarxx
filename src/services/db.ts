@@ -164,7 +164,11 @@ class DatabaseService {
       this.persist('jobs', this.jobs);
 
       const storedCandidates = getStored<CandidateProfile[]>('candidates', []);
-      this.candidates = dedupeCandidates([...INITIAL_CANDIDATES, ...storedCandidates]);
+      const seededWithPaid = INITIAL_CANDIDATES.map(c => ({
+        ...c,
+        registrationFeePaid: c.registrationFeePaid ?? true
+      }));
+      this.candidates = dedupeCandidates([...storedCandidates, ...seededWithPaid]);
       this.persist('candidates', this.candidates);
 
       this.applications = getStored('applications', []);
@@ -532,6 +536,13 @@ class DatabaseService {
       return { success: false, error: 'Candidate profile not found' };
     }
 
+    if (!candidate.registrationFeePaid) {
+      return {
+        success: false,
+        error: 'Student registration fee (₹199) is required to unlock platform access and submit job applications.'
+      };
+    }
+
     // Prevent duplicate applications for the same job (Section 6 & 19)
     const existing = this.applications.find(
       a => a.jobId === data.jobId && (a.candidateId === candidate.id || a.candidateId === candidate.userId)
@@ -828,6 +839,7 @@ class DatabaseService {
         preferredJobRoles: updates.preferredJobRoles || [],
         preferredDistricts: updates.preferredDistricts || [],
         isDiscoverable: updates.isDiscoverable ?? false,
+        registrationFeePaid: updates.registrationFeePaid ?? false,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
         ...updates
@@ -1359,6 +1371,42 @@ class DatabaseService {
     });
 
     return true;
+  }
+
+  public activateCandidateRegistrationFee(
+    idOrUserId: string,
+    paid = true,
+    paidAt: string = new Date().toISOString()
+  ): CandidateProfile | null {
+    const idx = this.candidates.findIndex(c => c.id === idOrUserId || c.userId === idOrUserId);
+    if (idx === -1) return null;
+
+    this.candidates[idx] = {
+      ...this.candidates[idx],
+      registrationFeePaid: paid,
+      registrationPaidAt: paid ? paidAt : undefined,
+      updatedAt: new Date().toISOString()
+    };
+    this.persist('candidates', this.candidates);
+    return this.candidates[idx];
+  }
+
+  public upsertSyncedCandidate(profile: CandidateProfile): CandidateProfile {
+    const emailLower = (profile.email || '').trim().toLowerCase();
+    const idx = this.candidates.findIndex(
+      c => c.id === profile.id || c.userId === profile.userId || (emailLower && c.email.toLowerCase() === emailLower)
+    );
+    if (idx === -1) {
+      this.candidates.unshift(profile);
+    } else {
+      this.candidates[idx] = {
+        ...this.candidates[idx],
+        ...profile,
+        updatedAt: new Date().toISOString()
+      };
+    }
+    this.persist('candidates', this.candidates);
+    return idx === -1 ? this.candidates[0] : this.candidates[idx];
   }
 
   public resetToSeed(): void {

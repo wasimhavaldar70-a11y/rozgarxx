@@ -74,6 +74,8 @@ export interface CandidateProfile {
   resumeSummary?: string;
   isDiscoverable: boolean;
   phoneVerified?: boolean;
+  registrationFeePaid?: boolean;
+  registrationPaidAt?: string;
   createdAt: string;
   updatedAt: string;
 }

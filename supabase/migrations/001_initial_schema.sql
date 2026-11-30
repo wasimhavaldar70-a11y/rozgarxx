@@ -442,8 +442,8 @@ CREATE TABLE IF NOT EXISTS audit_logs (
 -- 35. WEBSITE SETTINGS
 CREATE TABLE IF NOT EXISTS website_settings (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    site_name VARCHAR(150) NOT NULL DEFAULT 'MahaJobs',
-    logo_text VARCHAR(150) NOT NULL DEFAULT 'MahaJobs',
+    site_name VARCHAR(150) NOT NULL DEFAULT 'RozgarX',
+    logo_text VARCHAR(150) NOT NULL DEFAULT 'RozgarX',
     tagline TEXT DEFAULT 'Connecting Maharashtra with Quality Employment',
     contact_email VARCHAR(255) DEFAULT 'support@rozgarx.com',
     contact_phone VARCHAR(50) DEFAULT '+91 22 2202 5555',

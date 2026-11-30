@@ -1147,7 +1147,7 @@ export const INITIAL_CANDIDATES: CandidateProfile[] = [
 export const INITIAL_ADVERTISEMENTS: Advertisement[] = [
   {
     id: 'ad_1',
-    title: 'Maharashtra Industrial Skill Development Initiative',
+    title: 'Maharashtra Industrial & Career Hiring Spotlight',
     bannerUrl: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1200&q=80',
     targetUrl: 'https://rozgarx.com',
     placement: 'header',

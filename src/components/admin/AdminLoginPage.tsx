@@ -114,7 +114,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({
         if (!isSuperAdmin) {
           // Immediately terminate session - NOT an admin
           await supabase.auth.signOut();
-          await fetch('/api/auth/admin-session', { method: 'DELETE' }).catch(() => {});
+          await fetch('/api/auth/admin-session', { method: 'DELETE' }).catch(() => { });
           setErrorMessage(
             'Access Denied: This account is not authorized for Super Administrator access.'
           );
@@ -191,7 +191,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({
               Super Admin Control Center
             </h1>
             <p className="text-xs text-slate-400 mt-1">
-              Restricted portal for state recruitment management, KYC verification & audit oversight.
+              Restricted portal for platform recruitment management, company KYC verification & audit oversight.
             </p>
           </div>
 

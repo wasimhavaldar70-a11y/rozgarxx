@@ -32,8 +32,10 @@ interface AuthContextType {
     customUserId?: string
   ) => void;
   logout: () => void;
-  registerCandidate: (data: { fullName: string; email: string; mobile: string; district: string; city: string }) => void;
+  registerCandidate: (data: { fullName: string; email: string; mobile: string; district: string; city: string; registrationFeePaid?: boolean }) => void;
   registerEmployer: (data: { ownerName: string; companyName: string; email: string; mobile: string; district: string; city: string; industry: string }) => void;
+  refreshCandidateProfile: () => Promise<void>;
+  activateCandidateAccess: (candidateIdOrUserId: string, paid?: boolean) => void;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -67,16 +69,161 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [candidateProfile, setCandidateProfile] = useState<CandidateProfile | null>(null);
   const [companyProfile, setCompanyProfile] = useState<Company | null>(null);
 
+  const syncCandidateFromSupabase = async (authUser: AuthUser | null) => {
+    if (!authUser || authUser.role !== 'candidate') return;
+    if (!isSupabaseConfigured || !supabase) return;
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const sessionUser = sessionData?.session?.user;
+      if (!sessionUser) return;
+
+      const { data: row } = await supabase
+        .from('candidates')
+        .select('id, profile_id, full_name, email, mobile, district, city, address, is_discoverable, registration_fee_paid, registration_paid_at, created_at, updated_at')
+        .eq('profile_id', sessionUser.id)
+        .maybeSingle();
+
+      if (row) {
+        const existingLocal = db.getCandidateById(row.id) || db.getCandidateById(sessionUser.id);
+        const { data: skillRows } = await supabase
+          .from('candidate_skills')
+          .select('skill_name')
+          .eq('candidate_id', row.id);
+        const fetchedSkills = Array.isArray(skillRows) && skillRows.length > 0
+          ? skillRows.map(s => s.skill_name)
+          : (existingLocal?.skills || []);
+
+        const merged: CandidateProfile = {
+          id: row.id,
+          userId: row.profile_id || sessionUser.id,
+          fullName: row.full_name || authUser.fullName,
+          email: row.email || authUser.email,
+          mobile: row.mobile || '',
+          address: row.address || `${row.city || row.district || 'Pune'}, Maharashtra`,
+          district: row.district || 'Pune',
+          city: row.city || row.district || 'Pune',
+          pincode: existingLocal?.pincode || '',
+          education: existingLocal?.education || {
+            id: `edu_${row.id}`,
+            highestQualification: 'Graduate',
+            degreeName: '',
+            institute: '',
+            passingYear: ''
+          },
+          experience: existingLocal?.experience || {
+            id: `exp_${row.id}`,
+            isFresher: true,
+            totalExperienceYears: 0,
+            expectedSalary: 0
+          },
+          skills: fetchedSkills,
+          languagesKnown: existingLocal?.languagesKnown || ['Marathi', 'English'],
+          preferredJobRoles: existingLocal?.preferredJobRoles || [],
+          preferredDistricts: existingLocal?.preferredDistricts || [row.district || 'Pune'],
+          resumeSummary: existingLocal?.resumeSummary,
+          isDiscoverable: row.is_discoverable ?? true,
+          phoneVerified: true,
+          registrationFeePaid: Boolean(row.registration_fee_paid),
+          registrationPaidAt: row.registration_paid_at || undefined,
+          createdAt: row.created_at || new Date().toISOString(),
+          updatedAt: row.updated_at || new Date().toISOString()
+        };
+        const synced = db.upsertSyncedCandidate(merged);
+        setCandidateProfile(synced);
+      }
+    } catch {
+      // Ignore transient sync errors; local state remains intact
+    }
+  };
+
+  const syncEmployerFromSupabase = async (authUser: AuthUser | null) => {
+    if (!authUser || authUser.role !== 'employer') return;
+    if (!isSupabaseConfigured || !supabase) return;
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const sessionUser = sessionData?.session?.user;
+      if (!sessionUser) return;
+
+      const { data: empRow } = await supabase
+        .from('employers')
+        .select('id')
+        .eq('profile_id', sessionUser.id)
+        .maybeSingle();
+
+      if (!empRow?.id) return;
+
+      const { data: compRow } = await supabase
+        .from('companies')
+        .select('id, employer_id, name, tagline, logo_url, about, industry, company_type, company_size, district, city, address, pincode, website, contact_email, contact_phone, verification_status, verification_notes, created_at, updated_at')
+        .eq('employer_id', empRow.id)
+        .maybeSingle();
+
+      if (compRow) {
+        const syncedCompany: Company = {
+          id: compRow.id,
+          employerId: compRow.employer_id,
+          name: compRow.name,
+          tagline: compRow.tagline || '',
+          logoUrl: compRow.logo_url || undefined,
+          about: compRow.about || '',
+          industry: compRow.industry || 'General',
+          companyType: compRow.company_type || 'Private Limited',
+          companySize: compRow.company_size || '10-50 Employees',
+          district: compRow.district || 'Pune',
+          city: compRow.city || '',
+          address: compRow.address || '',
+          pincode: compRow.pincode || '',
+          website: compRow.website || undefined,
+          contactEmail: compRow.contact_email || authUser.email,
+          contactPhone: compRow.contact_phone || '',
+          verificationStatus: compRow.verification_status || 'Pending',
+          verificationNotes: compRow.verification_notes || undefined,
+          createdAt: compRow.created_at || new Date().toISOString(),
+          updatedAt: compRow.updated_at || new Date().toISOString()
+        };
+        db.updateCompany(syncedCompany.id, syncedCompany);
+        setCompanyProfile(syncedCompany);
+      }
+    } catch {
+      // Ignore transient errors
+    }
+  };
+
   useEffect(() => {
-    if (user?.role === 'candidate' && user.candidateId) {
-      setCandidateProfile(db.getCandidateById(user.candidateId) || null);
-    } else if (user?.role === 'employer' && user.employerId) {
-      setCompanyProfile(db.getCompanyById(user.employerId) || null);
+    if (user?.role === 'candidate') {
+      const localCand =
+        (user.candidateId && db.getCandidateById(user.candidateId)) ||
+        db.getCandidates().find(c => c.userId === user.id || c.email.toLowerCase() === user.email.toLowerCase()) ||
+        null;
+      setCandidateProfile(localCand);
+      syncCandidateFromSupabase(user);
+    } else if (user?.role === 'employer') {
+      const localComp =
+        (user.employerId && db.getCompanyById(user.employerId)) ||
+        db.getCompanies().find(c => c.contactEmail.toLowerCase() === user.email.toLowerCase()) ||
+        null;
+      setCompanyProfile(localComp);
+      syncEmployerFromSupabase(user);
     } else {
       setCandidateProfile(null);
       setCompanyProfile(null);
     }
   }, [user]);
+
+  const refreshCandidateProfile = async () => {
+    await syncCandidateFromSupabase(user);
+  };
+
+  const activateCandidateAccess = (candidateIdOrUserId: string, paid = true) => {
+    const updated = db.activateCandidateRegistrationFee(candidateIdOrUserId, paid);
+    if (updated) {
+      setCandidateProfile({ ...updated });
+    } else if (candidateProfile) {
+      const next = { ...candidateProfile, registrationFeePaid: paid, registrationPaidAt: new Date().toISOString() };
+      db.upsertSyncedCandidate(next);
+      setCandidateProfile(next);
+    }
+  };
 
   const toggleSaveJob = (jobId: string) => {
     setSavedJobIds(prev => {
@@ -143,7 +290,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const registerCandidate = (data: { fullName: string; email: string; mobile: string; district: string; city: string }) => {
+  const registerCandidate = (data: {
+    fullName: string;
+    email: string;
+    mobile: string;
+    district: string;
+    city: string;
+    registrationFeePaid?: boolean;
+  }) => {
     const newUserId = `user_cand_${Date.now()}`;
     const newCandId = `cand_${Date.now()}`;
     const newProfile: CandidateProfile = {
@@ -176,6 +330,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       preferredDistricts: [data.district],
       isDiscoverable: true,
       phoneVerified: true,
+      registrationFeePaid: data.registrationFeePaid ?? false,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
@@ -289,7 +444,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         loginAs,
         logout,
         registerCandidate,
-        registerEmployer
+        registerEmployer,
+        refreshCandidateProfile,
+        activateCandidateAccess
       }}
     >
       {children}

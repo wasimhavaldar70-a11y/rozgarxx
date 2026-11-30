@@ -254,8 +254,8 @@ export const INITIAL_ADVERTISEMENTS: Advertisement[] = [
 ];
 
 export const INITIAL_WEBSITE_SETTINGS: WebsiteSettings = {
-  siteName: 'MahaJobs',
-  logoText: 'MahaJobs',
+  siteName: 'RozgarX',
+  logoText: 'RozgarX',
   tagline: 'Connecting Maharashtra with Quality Employment Opportunities',
   contactEmail: 'support@rozgarx.com',
   contactPhone: '+91 22 2202 5555',

@@ -114,7 +114,7 @@ export const RecruitmentRequestModal: React.FC<RecruitmentRequestModalProps> = (
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Official Email *
+                    Company Email *
                   </label>
                   <input
                     type="email"

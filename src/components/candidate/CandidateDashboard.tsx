@@ -52,7 +52,10 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
   onViewJob,
   onNavigateHome
 }) => {
-  const { user, candidateProfile, logout, savedJobIds, toggleSaveJob } = useAuth();
+  const { user, candidateProfile, logout, savedJobIds, toggleSaveJob, refreshCandidateProfile, activateCandidateAccess } = useAuth();
+  const [isPayingFee, setIsPayingFee] = useState(false);
+  const [paymentError, setPaymentError] = useState('');
+  const [paymentSuccessMsg, setPaymentSuccessMsg] = useState('');
 
   const handleSignOut = () => {
     logout();
@@ -81,7 +84,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [resumeText, setResumeText] = useState(
     profile?.resumeSummary ||
-      'Software developer experienced in React, TypeScript, and PostgreSQL with a passion for building user-centric applications.'
+    'Software developer experienced in React, TypeScript, and PostgreSQL with a passion for building user-centric applications.'
   );
 
   const refreshCandidateData = () => {
@@ -138,6 +141,84 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
     }
   };
 
+  const handlePayRegistrationFee = async () => {
+    setPaymentError('');
+    setPaymentSuccessMsg('');
+    setIsPayingFee(true);
+
+    try {
+      if (isSupabaseConfigured && supabase) {
+        const { data: sessionData } = await supabase.auth.getSession();
+        const token = sessionData?.session?.access_token;
+        if (token) {
+          const orderRes = await fetch('/api/candidate/registration-fee', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`
+            },
+            body: JSON.stringify({ action: 'create_order' })
+          });
+          const orderJson = await orderRes.json().catch(() => ({}));
+          if (!orderRes.ok || !orderJson.success) {
+            setPaymentError(orderJson.error || 'Could not initiate ₹199 registration payment.');
+            return;
+          }
+
+          if (orderJson.alreadyPaid) {
+            activateCandidateAccess(profile?.id || user?.id || '', true);
+            await refreshCandidateProfile();
+            setPaymentSuccessMsg('Student registration fee (₹199) is verified. Platform access is active!');
+            return;
+          }
+
+          if (orderJson.gatewayMode === 'razorpay') {
+            setPaymentError('Live Razorpay checkout order created cleanly; complete verification callback from Razorpay SDK.');
+            return;
+          }
+
+          const verifyRes = await fetch('/api/candidate/registration-fee', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`
+            },
+            body: JSON.stringify({
+              action: 'verify_payment',
+              orderId: orderJson.orderId
+            })
+          });
+          const verifyJson = await verifyRes.json().catch(() => ({}));
+          if (!verifyRes.ok || !verifyJson.success) {
+            setPaymentError(verifyJson.error || 'Unable to verify ₹199 payment.');
+            return;
+          }
+
+          activateCandidateAccess(profile?.id || user?.id || '', true);
+          await refreshCandidateProfile();
+          setPaymentSuccessMsg(verifyJson.message || '₹199 student registration fee paid! Full platform access unlocked.');
+          return;
+        }
+      }
+
+      // Local preview fallback when operating without active Supabase auth session
+      activateCandidateAccess(profile?.id || user?.id || '', true);
+      setPaymentSuccessMsg('₹199 student registration fee recorded! Full platform access unlocked.');
+    } catch {
+      setPaymentError('Network error during ₹199 payment verification. Please try again.');
+    } finally {
+      setIsPayingFee(false);
+    }
+  };
+
+  useEffect(() => {
+    if (candidateProfile) {
+      setProfile(candidateProfile);
+    }
+  }, [candidateProfile]);
+
+  const isAccessUnlocked = Boolean(profile?.registrationFeePaid || candidateProfile?.registrationFeePaid);
+
   const sidebarLinks = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
     { id: 'smart-jobs', label: `Smart Job Match (${matchedJobs.length})`, icon: Sparkles },
@@ -159,7 +240,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
               {profile?.profilePhoto ? (
                 <img src={profile.profilePhoto} alt="" className="w-full h-full object-cover" />
               ) : (
-                profile?.fullName?.charAt(0) || 'W'
+                profile?.fullName?.charAt(0) || 'S'
               )}
             </div>
             <div>
@@ -167,9 +248,15 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                 <h1 className="text-xl font-bold text-slate-900">
                   Welcome back, {profile?.fullName || user?.fullName}!
                 </h1>
-                <span className="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full">
-                  Job Seeker Active
-                </span>
+                {isAccessUnlocked ? (
+                  <span className="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                    Platform Access Active (₹199 Paid)
+                  </span>
+                ) : (
+                  <span className="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                    Pending ₹199 Registration Fee
+                  </span>
+                )}
                 <span className="bg-blue-100 text-blue-800 text-[10px] font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1">
                   <Phone className="w-2.5 h-2.5 text-blue-600" />
                   Phone Verified (SMS OTP)
@@ -205,11 +292,10 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                 <button
                   key={link.id}
                   onClick={() => switchTab(link.id)}
-                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-xs font-semibold rounded-xl text-left transition-colors ${
-                    activeTab === link.id
+                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-xs font-semibold rounded-xl text-left transition-colors ${activeTab === link.id
                       ? 'bg-blue-50 text-blue-700'
                       : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                  }`}
+                    }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
                   <span>{link.label}</span>
@@ -230,8 +316,98 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
 
           {/* Main Content Area */}
           <main className="col-span-1 md:col-span-3 space-y-6">
+            {paymentSuccessMsg && (
+              <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-2xl text-xs text-emerald-800 flex items-center gap-2 font-medium">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>{paymentSuccessMsg}</span>
+              </div>
+            )}
+
+            {/* ₹199 STUDENT PLATFORM ACCESS GATE (Unlocks all tabs except DPDP Settings) */}
+            {!isAccessUnlocked && activeTab !== 'settings' && (
+              <div className="bg-white rounded-2xl border-2 border-amber-200 shadow-xs p-6 sm:p-8 space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+                  <div>
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold uppercase tracking-wider mb-2">
+                      <AlertCircle className="w-3.5 h-3.5" />
+                      Registration Activation Required
+                    </span>
+                    <h2 className="text-xl font-bold text-slate-900">
+                      Pay ₹199 One-Time Student Registration Fee to Unlock Access
+                    </h2>
+                    <p className="text-xs text-slate-600 mt-1 max-w-2xl">
+                      Your mobile number and profile are verified. Complete the one-time ₹199 registration fee to unlock job applications, employer invitations, smart job matching, and profile saving on RozgarX.
+                    </p>
+                  </div>
+                  <div className="bg-blue-50 border border-blue-200 rounded-2xl px-5 py-3 text-center shrink-0">
+                    <span className="text-[11px] font-semibold text-blue-700 block uppercase">One-Time Fee</span>
+                    <span className="text-2xl font-black text-blue-950">₹199</span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-700">
+                  <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-start gap-2.5">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                    <span>Apply directly to verified employers across all 36 Maharashtra districts</span>
+                  </div>
+                  <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-start gap-2.5">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                    <span>Unlock Smart Job Matching & receive direct employer interview invitations</span>
+                  </div>
+                  <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-start gap-2.5">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                    <span>Zero hidden placement commissions or per-application charges</span>
+                  </div>
+                  <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-start gap-2.5">
+                    <ShieldCheck className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                    <span>Non-guarantee policy: Fee covers platform services only, not guaranteed placement</span>
+                  </div>
+                </div>
+
+                {paymentError && (
+                  <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl flex items-start gap-2">
+                    <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                    <span>{paymentError}</span>
+                  </div>
+                )}
+
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
+                  <button
+                    type="button"
+                    disabled={isPayingFee}
+                    onClick={handlePayRegistrationFee}
+                    className="px-6 py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white font-bold text-sm rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    {isPayingFee ? (
+                      <span>Verifying ₹199 Payment...</span>
+                    ) : (
+                      <span>Pay ₹199 &amp; Unlock Platform Access</span>
+                    )}
+                  </button>
+
+                  <div className="flex items-center gap-3 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => switchTab('settings')}
+                      className="text-slate-600 hover:text-slate-900 underline cursor-pointer"
+                    >
+                      Privacy &amp; Account Settings
+                    </button>
+                    <span className="text-slate-300">•</span>
+                    <button
+                      type="button"
+                      onClick={handleSignOut}
+                      className="text-rose-600 hover:underline font-medium cursor-pointer"
+                    >
+                      Sign Out
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* OVERVIEW TAB */}
-            {activeTab === 'overview' && (
+            {isAccessUnlocked && activeTab === 'overview' && (
               <div className="space-y-6">
                 {/* 4 Overview Metrics */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -370,15 +546,14 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                               <p className="text-xs text-slate-600 mt-0.5">{app.companyName}</p>
                             </div>
                             <span
-                              className={`self-start px-2.5 py-1 rounded-full text-xs font-bold ${
-                                app.status === 'Shortlisted'
+                              className={`self-start px-2.5 py-1 rounded-full text-xs font-bold ${app.status === 'Shortlisted'
                                   ? 'bg-emerald-100 text-emerald-800'
                                   : app.status === 'Interview Scheduled'
-                                  ? 'bg-purple-100 text-purple-800'
-                                  : app.status === 'Rejected'
-                                  ? 'bg-red-100 text-red-800'
-                                  : 'bg-blue-100 text-blue-800'
-                              }`}
+                                    ? 'bg-purple-100 text-purple-800'
+                                    : app.status === 'Rejected'
+                                      ? 'bg-red-100 text-red-800'
+                                      : 'bg-blue-100 text-blue-800'
+                                }`}
                             >
                               {app.status}
                             </span>
@@ -392,11 +567,10 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                                 return (
                                   <div
                                     key={step}
-                                    className={`px-2 py-0.5 rounded flex items-center gap-1 ${
-                                      isPassed
+                                    className={`px-2 py-0.5 rounded flex items-center gap-1 ${isPassed
                                         ? 'bg-blue-600 text-white font-semibold'
                                         : 'bg-slate-200 text-slate-500'
-                                    }`}
+                                      }`}
                                   >
                                     <span>{step}</span>
                                   </div>
@@ -427,7 +601,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
             )}
 
             {/* SMART JOB MATCH TAB */}
-            {activeTab === 'smart-jobs' && (
+            {isAccessUnlocked && activeTab === 'smart-jobs' && (
               <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-100 gap-2">
                   <div>
@@ -482,11 +656,10 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                                 {job.title}
                               </h4>
                               <span
-                                className={`inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full ${
-                                  isHighMatch
+                                className={`inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full ${isHighMatch
                                     ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
                                     : 'bg-blue-100 text-blue-800 border border-blue-300'
-                                }`}
+                                  }`}
                               >
                                 <Sparkles className="w-3 h-3" />
                                 <span>{matchScore}% Match</span>
@@ -527,7 +700,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
             )}
 
             {/* EMPLOYER INVITATIONS TAB */}
-            {activeTab === 'invitations' && (
+            {isAccessUnlocked && activeTab === 'invitations' && (
               <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-100 gap-2">
                   <div>
@@ -574,13 +747,12 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                                 {inv.matchScore}% Match
                               </span>
                               <span
-                                className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                                  inv.status === 'accepted'
+                                className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${inv.status === 'accepted'
                                     ? 'bg-emerald-100 text-emerald-800'
                                     : inv.status === 'declined'
-                                    ? 'bg-red-100 text-red-800'
-                                    : 'bg-amber-100 text-amber-800'
-                                }`}
+                                      ? 'bg-red-100 text-red-800'
+                                      : 'bg-amber-100 text-amber-800'
+                                  }`}
                               >
                                 {inv.status.toUpperCase()}
                               </span>
@@ -635,7 +807,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
             )}
 
             {/* MY APPLICATIONS TAB */}
-            {activeTab === 'applications' && (
+            {isAccessUnlocked && activeTab === 'applications' && (
               <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                   <h3 className="font-bold text-slate-900 text-sm">
@@ -663,15 +835,14 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
 
                           <div className="flex items-center gap-2">
                             <span
-                              className={`px-3 py-1 rounded-full text-xs font-bold ${
-                                app.status === 'Shortlisted'
+                              className={`px-3 py-1 rounded-full text-xs font-bold ${app.status === 'Shortlisted'
                                   ? 'bg-emerald-100 text-emerald-800'
                                   : app.status === 'Interview Scheduled'
-                                  ? 'bg-purple-100 text-purple-800'
-                                  : app.status === 'Rejected'
-                                  ? 'bg-red-100 text-red-800'
-                                  : 'bg-blue-100 text-blue-800'
-                              }`}
+                                    ? 'bg-purple-100 text-purple-800'
+                                    : app.status === 'Rejected'
+                                      ? 'bg-red-100 text-red-800'
+                                      : 'bg-blue-100 text-blue-800'
+                                }`}
                             >
                               {app.status}
                             </span>
@@ -705,7 +876,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
             )}
 
             {/* MY PROFILE TAB */}
-            {activeTab === 'profile' && profile && (
+            {isAccessUnlocked && activeTab === 'profile' && profile && (
               <form onSubmit={handleProfileSave} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-5">
                 <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                   <div>
@@ -877,14 +1048,14 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
             )}
 
             {/* MY RESUME & ONLINE BUILDER TAB */}
-            {activeTab === 'resume' && (
+            {isAccessUnlocked && activeTab === 'resume' && (
               <div className="space-y-6">
                 <ResumeBuilder isEmbedded={true} />
               </div>
             )}
 
             {/* SAVED JOBS TAB */}
-            {activeTab === 'saved' && (
+            {isAccessUnlocked && activeTab === 'saved' && (
               <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                   <h3 className="font-bold text-slate-900 text-sm">
@@ -1039,7 +1210,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                               const payload = await res.json().catch(() => ({}));
                               alert(
                                 payload.error ||
-                                  'Unable to complete server account deletion. Please contact support@rozgarx.com.'
+                                'Unable to complete server account deletion. Please contact support@rozgarx.com.'
                               );
                               return;
                             }

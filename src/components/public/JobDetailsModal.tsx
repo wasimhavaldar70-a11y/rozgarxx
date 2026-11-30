@@ -106,8 +106,13 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
     'Manual Tasks Jaise Lifting, Packing Aur Assembling Karo. Instructions Follow Karke Projects Complete Karo Aur Workplace Safety Maintain Karo. Material Handling Mein Assist Karo. Direct Company Interview & On-Spot Selection Available.';
 
   const cleanPhone = (job.whatsappNumber || job.contactPhone || '+919822011223').replace(/[^\d+]/g, '');
+  const isUnpaidCandidate = Boolean(isLoggedIn && user?.role === 'candidate' && !candidateProfile?.registrationFeePaid);
 
   const handleWhatsApp = () => {
+    if (isUnpaidCandidate) {
+      setErrorMsg('Please complete the ₹199 student registration fee in your Candidate Dashboard to contact employers directly.');
+      return;
+    }
     const phoneDigits = cleanPhone.replace(/\D/g, '');
     const msg = encodeURIComponent(
       `Hello, I saw your job post for "${job.title}" at ${job.companyName} on RozgarX. I would like to apply for this vacancy. Please let me know the interview details.`
@@ -116,6 +121,10 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
   };
 
   const handleCall = () => {
+    if (isUnpaidCandidate) {
+      setErrorMsg('Please complete the ₹199 student registration fee in your Candidate Dashboard to view/call direct employer contacts.');
+      return;
+    }
     window.open(`tel:${cleanPhone}`, '_self');
   };
 
@@ -123,6 +132,11 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
     e.preventDefault();
     if (!isLoggedIn || !user) {
       onOpenAuth('login');
+      return;
+    }
+
+    if (isUnpaidCandidate) {
+      setErrorMsg('Student registration fee (₹199) is required to unlock job applications. Please complete payment in your Candidate Dashboard.');
       return;
     }
 
@@ -262,6 +276,13 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
               </button>
             </div>
           </div>
+
+          {errorMsg && !isApplying && (
+            <div className="mt-4 p-3 bg-amber-50 border border-amber-200 text-amber-800 text-xs rounded-xl flex items-start gap-2 font-medium">
+              <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              <span>{errorMsg}</span>
+            </div>
+          )}
 
           {/* TWO-COLUMN METADATA SECTION */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2.5 mt-5 pt-4 border-t border-slate-100 text-xs text-slate-600 font-medium">
@@ -631,11 +652,21 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
           {!isApplying ? (
             <button
               type="button"
-              onClick={() => setIsApplying(true)}
+              onClick={() => {
+                if (!isLoggedIn || !user) {
+                  onOpenAuth('login');
+                  return;
+                }
+                if (isUnpaidCandidate) {
+                  setErrorMsg('Student registration fee (₹199) must be paid in your Candidate Dashboard before submitting job applications.');
+                  return;
+                }
+                setIsApplying(true);
+              }}
               className="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors cursor-pointer flex items-center gap-1.5"
             >
               <Send className="w-3.5 h-3.5" />
-              <span>Apply Now</span>
+              <span>{isUnpaidCandidate ? 'Unlock via ₹199 Registration' : 'Apply Now'}</span>
             </button>
           ) : (
             <button

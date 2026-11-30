@@ -10,7 +10,7 @@ import { db } from './db';
 // Test phone numbers
 const TEST_CANDIDATE_PHONE = '9822998877';
 const TEST_EMPLOYER_PHONE = '9833445566';
-const REGISTERED_PHONE = '9876543210'; // Wasim Havaldar in seed candidate
+const REGISTERED_PHONE = '9876543210'; // Registered candidate phone fixture
 
 
 test('1. Candidate requests OTP successfully', async () => {

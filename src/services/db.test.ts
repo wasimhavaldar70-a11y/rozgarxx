@@ -63,7 +63,8 @@ test('Application status workflow and history recording', () => {
     fullName: 'Workflow Candidate',
     email: 'workflow@candidate.com',
     mobile: '9876500001',
-    district: 'Kolhapur'
+    district: 'Kolhapur',
+    registrationFeePaid: true
   });
 
   const submitRes = db.submitApplication({
@@ -93,18 +94,48 @@ test('Application status workflow and history recording', () => {
   assert.equal(updated?.statusHistory.length, initialHistoryCount + 1);
 });
 
+test('Unpaid candidate registration blocks job application until ₹199 fee is paid', () => {
+  const allJobs = db.getJobs();
+  assert.ok(allJobs.length > 0);
+  const unpaidCandId = 'cand_unpaid_gate_test';
+  db.updateCandidateProfile(unpaidCandId, {
+    fullName: 'Pending Fee Student',
+    email: 'pending_gate@candidate.com',
+    mobile: '9876500098',
+    district: 'Pune',
+    registrationFeePaid: false
+  });
+
+  const blocked = db.submitApplication({
+    jobId: allJobs[0].id,
+    candidateId: unpaidCandId,
+    coverMessage: 'Attempt before ₹199 payment'
+  });
+  assert.equal(blocked.success, false);
+  assert.match(blocked.error || '', /199/);
+
+  db.activateCandidateRegistrationFee(unpaidCandId, true);
+  const allowed = db.submitApplication({
+    jobId: allJobs[0].id,
+    candidateId: unpaidCandId,
+    coverMessage: 'Attempt after ₹199 payment'
+  });
+  assert.equal(allowed.success, true);
+});
+
 test('Duplicate application prevention prevents multiple submissions for same job', () => {
   const candidateId = 'cand_test_99';
   const allJobs = db.getJobs();
   assert.ok(allJobs.length > 0);
   const jobId = allJobs[0].id;
 
-  // Ensure candidate profile exists
+  // Ensure candidate profile exists with active ₹199 registration
   db.updateCandidateProfile(candidateId, {
     fullName: 'Test Candidate',
     email: 'test@candidate.com',
     mobile: '9876543210',
-    district: 'Pune'
+    district: 'Pune',
+    registrationFeePaid: true
   });
 
   const first = db.submitApplication({

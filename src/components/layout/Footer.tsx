@@ -16,7 +16,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenAuth }) => {
     <footer className="bg-slate-900 text-slate-400 text-xs border-t border-slate-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 mb-10">
-          {/* Col 1: Brand & Gov Info */}
+          {/* Col 1: Brand & Contact Info */}
           <div className="lg:col-span-2 space-y-4">
             <div className="flex items-center gap-2 text-white">
               <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center font-bold text-base text-white">
@@ -34,7 +34,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenAuth }) => {
             <div className="space-y-1.5 text-xs text-slate-300">
               <div className="flex items-center gap-2">
                 <MapPin className="w-4 h-4 text-blue-400 shrink-0" />
-                <span>Maharashtra Industrial Development Corporation (MIDC) & Corporate Hubs</span>
+                <span>Peth Vadgaon, Kolhapur • Connecting MIDC & Corporate Hubs across Maharashtra</span>
               </div>
               <div className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-blue-400 shrink-0" />

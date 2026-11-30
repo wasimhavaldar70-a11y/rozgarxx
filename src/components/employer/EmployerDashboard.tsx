@@ -82,6 +82,12 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
   const [candidates, setCandidates] = useState<CandidateProfile[]>([]);
   const [company, setCompany] = useState(companyProfile || db.getCompanies()[0]);
 
+  useEffect(() => {
+    if (companyProfile) {
+      setCompany(companyProfile);
+    }
+  }, [companyProfile]);
+
   // Modals
   const [postJobOpen, setPostJobOpen] = useState(false);
   const [subModalOpen, setSubModalOpen] = useState(false);
@@ -121,7 +127,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
       maskContactInfo: !hasActiveSubscription
     });
     setCandidates(cands);
-    const comp = db.getCompanyById(company?.id || 'comp_1');
+    const comp = companyProfile || db.getCompanyById(company?.id || 'comp_1');
     if (comp) setCompany(comp);
   };
 

@@ -267,6 +267,26 @@ async function runSecurityAuditTests() {
     `);
     assert('OTP Role Binding: Cross-role verification attempt is strictly rejected', wrongPurpose.rows[0].allowed === false && wrongPurpose.rows[0].challenge_status === 'purpose_mismatch', 'Cross-role attempt was allowed');
 
+    // TEST 4I: Unpaid candidate cannot INSERT into job_applications directly via authenticated RLS
+    await client.query(`
+      UPDATE public.candidates SET registration_fee_paid = FALSE WHERE id = '${candA_id}';
+      SET LOCAL ROLE authenticated;
+      SET LOCAL "request.jwt.claims" = '{"sub": "${userA_id}", "role": "authenticated"}';
+      SAVEPOINT test_unpaid_apply;
+    `);
+    let unpaidApplyBlocked = false;
+    try {
+      await client.query(`
+        INSERT INTO public.job_applications (job_id, candidate_id, status)
+        VALUES ('${testJobId}', '${candA_id}', 'Applied');
+      `);
+    } catch {
+      unpaidApplyBlocked = true;
+      await client.query(`ROLLBACK TO SAVEPOINT test_unpaid_apply;`);
+    }
+    assert('Fee Gate RLS: Unpaid candidate (₹199 pending) blocked from applying to jobs', unpaidApplyBlocked, 'Unpaid candidate inserted job_application directly');
+    await client.query(`RESET ROLE;`);
+
     let blockedAt6 = false;
     for (let i = 1; i <= 6; i++) {
       const att = await client.query(`

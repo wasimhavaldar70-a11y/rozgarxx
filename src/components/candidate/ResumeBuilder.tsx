@@ -4,7 +4,6 @@ import React, { useState, useEffect } from 'react';
 import {
   FileText,
   Download,
-  Printer,
   Sparkles,
   User,
   GraduationCap,
@@ -15,13 +14,11 @@ import {
   Mail,
   Phone,
   MapPin,
-  Globe,
   ArrowLeft,
   Save,
-  CheckCircle2,
-  Eye,
   Languages,
-  Award
+  RotateCcw,
+  Eraser
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { db } from '../../services/db';
@@ -68,6 +65,122 @@ interface ResumeBuilderProps {
   onOpenAuth?: (mode?: 'login' | 'register_candidate') => void;
 }
 
+const SAMPLE_DUMMY_RESUME: ResumeData = {
+  fullName: 'Aarav Kulkarni',
+  jobTitle: 'Junior Software Developer (Sample)',
+  email: 'aarav.kulkarni@example.com',
+  mobile: '+91 98220 00001',
+  district: 'Pune',
+  city: 'Kothrud',
+  address: 'Karve Road, Kothrud, Pune, Maharashtra 411038',
+  summary:
+    'Detail-oriented engineering graduate with hands-on project experience in React, TypeScript, and SQL databases. Eager to contribute to product engineering and digital operations teams in Maharashtra.',
+  education: [
+    {
+      id: 'edu_sample_1',
+      degree: 'B.E. Computer Engineering',
+      institute: 'Savitribai Phule Pune University',
+      year: '2024',
+      score: '8.3 CGPA'
+    },
+    {
+      id: 'edu_sample_2',
+      degree: 'Higher Secondary Certificate (HSC)',
+      institute: 'Maharashtra State Board',
+      year: '2020',
+      score: '84.0%'
+    }
+  ],
+  experience: [
+    {
+      id: 'exp_sample_1',
+      title: 'Software Developer Intern',
+      company: 'Apex Web Systems Pvt Ltd',
+      location: 'Pune, Maharashtra',
+      duration: 'Jan 2024 – Jun 2024',
+      description:
+        'Built responsive dashboard screens with React and TypeScript, integrated REST endpoints, and wrote automated validation checks.'
+    }
+  ],
+  isFresher: false,
+  skills: ['React', 'TypeScript', 'JavaScript', 'PostgreSQL', 'Tailwind CSS', 'Communication', 'Problem Solving'],
+  languages: ['English', 'Marathi (मराठी)', 'Hindi (हिंदी)'],
+  certifications: []
+};
+
+const BLANK_RESUME: ResumeData = {
+  fullName: '',
+  jobTitle: '',
+  email: '',
+  mobile: '',
+  district: 'Pune',
+  city: '',
+  address: '',
+  summary: '',
+  education: [
+    {
+      id: 'edu_blank_1',
+      degree: '',
+      institute: '',
+      year: '',
+      score: ''
+    }
+  ],
+  experience: [],
+  isFresher: true,
+  skills: [],
+  languages: ['English', 'Marathi (मराठी)'],
+  certifications: []
+};
+
+function buildInitialResume(candidateProfile?: CandidateProfile | null, fallbackName?: string, fallbackEmail?: string): ResumeData {
+  if (!candidateProfile) {
+    return {
+      ...SAMPLE_DUMMY_RESUME,
+      fullName: fallbackName || SAMPLE_DUMMY_RESUME.fullName,
+      email: fallbackEmail || SAMPLE_DUMMY_RESUME.email
+    };
+  }
+
+  return {
+    fullName: candidateProfile.fullName || fallbackName || SAMPLE_DUMMY_RESUME.fullName,
+    jobTitle: candidateProfile.experience?.designation || SAMPLE_DUMMY_RESUME.jobTitle,
+    email: candidateProfile.email || fallbackEmail || SAMPLE_DUMMY_RESUME.email,
+    mobile: candidateProfile.mobile || SAMPLE_DUMMY_RESUME.mobile,
+    district: candidateProfile.district || SAMPLE_DUMMY_RESUME.district,
+    city: candidateProfile.city || SAMPLE_DUMMY_RESUME.city,
+    address: candidateProfile.address || SAMPLE_DUMMY_RESUME.address,
+    summary: candidateProfile.resumeSummary || SAMPLE_DUMMY_RESUME.summary,
+    education: candidateProfile.education?.degreeName || candidateProfile.education?.highestQualification
+      ? [
+          {
+            id: 'edu_profile_1',
+            degree: candidateProfile.education.degreeName || candidateProfile.education.highestQualification,
+            institute: candidateProfile.education.institute || 'University / Board',
+            year: candidateProfile.education.passingYear || '2024',
+            score: candidateProfile.education.percentageOrCgpa || ''
+          }
+        ]
+      : SAMPLE_DUMMY_RESUME.education,
+    experience: candidateProfile.experience?.isFresher
+      ? []
+      : [
+          {
+            id: 'exp_profile_1',
+            title: candidateProfile.experience?.designation || 'Associate',
+            company: candidateProfile.experience?.currentCompany || 'Maharashtra Employer',
+            location: `${candidateProfile.city || candidateProfile.district}, Maharashtra`,
+            duration: 'Present',
+            description: candidateProfile.resumeSummary || 'Delivered operational and technical objectives across team projects.'
+          }
+        ],
+    isFresher: candidateProfile.experience?.isFresher ?? false,
+    skills: candidateProfile.skills && candidateProfile.skills.length > 0 ? candidateProfile.skills : SAMPLE_DUMMY_RESUME.skills,
+    languages: candidateProfile.languagesKnown && candidateProfile.languagesKnown.length > 0 ? candidateProfile.languagesKnown : SAMPLE_DUMMY_RESUME.languages,
+    certifications: []
+  };
+}
+
 export const ResumeBuilder: React.FC<ResumeBuilderProps> = ({
   isEmbedded = false,
   onBack,
@@ -77,80 +190,27 @@ export const ResumeBuilder: React.FC<ResumeBuilderProps> = ({
 
   // Selected Theme
   const [theme, setTheme] = useState<'navy' | 'slate' | 'emerald'>('navy');
-  const [activeEditorSection, setActiveEditorSection] = useState<'personal' | 'summary' | 'education' | 'experience' | 'skills' | 'languages'>('personal');
+  const [activeEditorSection, setActiveEditorSection] = useState<'personal' | 'summary' | 'education' | 'experience' | 'skills'>('personal');
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [saveNotice, setSaveNotice] = useState('');
   const [skillInput, setSkillInput] = useState('');
-  const [certInput, setCertInput] = useState('');
 
-  // Initial data from profile or comprehensive defaults
-  const [resume, setResume] = useState<ResumeData>(() => {
-    return {
-      fullName: candidateProfile?.fullName || user?.fullName || 'Wasim Havaldar',
-      jobTitle: candidateProfile?.experience?.designation || 'Full-Stack Software Engineer',
-      email: candidateProfile?.email || user?.email || 'wasim.havaldar@example.com',
-      mobile: candidateProfile?.mobile || '+91 98220 12345',
-      district: candidateProfile?.district || 'Kolhapur',
-      city: candidateProfile?.city || 'Kolhapur',
-      address: candidateProfile?.address || 'MIDC Shiroli, Kolhapur, Maharashtra',
-      summary:
-        candidateProfile?.resumeSummary ||
-        'Results-driven professional with hands-on expertise in technical operations, cross-functional collaboration, and quality delivery. Committed to driving growth for leading enterprises across Maharashtra.',
-      education: [
-        {
-          id: 'edu_1',
-          degree: candidateProfile?.education?.degreeName || candidateProfile?.education?.highestQualification || 'B.E. Computer Science & Engineering',
-          institute: candidateProfile?.education?.institute || 'Shivaji University, Kolhapur',
-          year: candidateProfile?.education?.passingYear || '2023',
-          score: candidateProfile?.education?.percentageOrCgpa || '8.4 CGPA'
-        },
-        {
-          id: 'edu_2',
-          degree: 'Higher Secondary Certificate (HSC)',
-          institute: 'Maharashtra State Board',
-          year: '2019',
-          score: '84.5%'
-        }
-      ],
-      experience: candidateProfile?.experience?.isFresher
-        ? []
-        : [
-            {
-              id: 'exp_1',
-              title: candidateProfile?.experience?.designation || 'Software Engineer',
-              company: candidateProfile?.experience?.currentCompany || 'Tech Solutions Pvt Ltd',
-              location: 'Kolhapur / Pune, Maharashtra',
-              duration: '2023 – Present',
-              description:
-                'Architected client portals, implemented REST APIs, and improved page load times by 40%. Collaborated with cross-functional teams to deliver enterprise software solutions.'
-            }
-          ],
-      isFresher: candidateProfile?.experience?.isFresher || false,
-      skills:
-        candidateProfile?.skills && candidateProfile.skills.length > 0
-          ? candidateProfile.skills
-          : ['React', 'TypeScript', 'Node.js', 'PostgreSQL', 'Inventory Audit', 'Communication', 'Problem Solving'],
-      languages:
-        candidateProfile?.languagesKnown && candidateProfile.languagesKnown.length > 0
-          ? candidateProfile.languagesKnown
-          : ['English', 'Marathi (मराठी)', 'Hindi (हिंदी)'],
-      certifications: ['Certified Web Application Developer', 'Maharashtra State MS-CIT']
-    };
-  });
+  // Initial data from logged-in profile or clean dummy data (zero hardcoded personal owner data)
+  const [resume, setResume] = useState<ResumeData>(() =>
+    buildInitialResume(candidateProfile, user?.fullName, user?.email)
+  );
 
-  // Sync if candidateProfile loads later
+  // Sync if candidateProfile loads after mount
   useEffect(() => {
     if (candidateProfile) {
-      setResume(prev => ({
-        ...prev,
-        fullName: prev.fullName || candidateProfile.fullName,
-        email: prev.email || candidateProfile.email,
-        mobile: prev.mobile || candidateProfile.mobile,
-        district: prev.district || candidateProfile.district,
-        city: prev.city || candidateProfile.city,
-        address: prev.address || candidateProfile.address
-      }));
+      setResume(prev => {
+        if (prev.fullName === SAMPLE_DUMMY_RESUME.fullName || !prev.fullName) {
+          return buildInitialResume(candidateProfile, user?.fullName, user?.email);
+        }
+        return prev;
+      });
     }
-  }, [candidateProfile]);
+  }, [candidateProfile, user?.email, user?.fullName]);
 
   // Skill Handlers
   const handleAddSkill = () => {
@@ -216,8 +276,18 @@ export const ResumeBuilder: React.FC<ResumeBuilderProps> = ({
     setResume({ ...resume, experience: resume.experience.filter(e => e.id !== id) });
   };
 
-  // Save to Database Service
+  // Save to Database Service (requires active paid candidate registration when logged in)
   const handleSaveToProfile = () => {
+    setSaveNotice('');
+    if (!user) {
+      setSaveNotice('Sign in and complete ₹199 student registration to save this CV to your profile.');
+      onOpenAuth?.('login');
+      return;
+    }
+    if (user.role === 'candidate' && candidateProfile && !candidateProfile.registrationFeePaid) {
+      setSaveNotice('Complete your ₹199 student registration fee in Dashboard to save CVs and apply to jobs.');
+      return;
+    }
     if (candidateProfile?.id) {
       db.updateCandidateProfile(candidateProfile.id, {
         fullName: resume.fullName,
@@ -229,14 +299,11 @@ export const ResumeBuilder: React.FC<ResumeBuilderProps> = ({
         skills: resume.skills,
         languagesKnown: resume.languages,
         resumeSummary: resume.summary,
-        resumeFileName: `${resume.fullName.replace(/\s+/g, '_')}_CV.pdf`
+        resumeFileName: `${(resume.fullName || 'Candidate').replace(/\s+/g, '_')}_CV.pdf`
       });
-      setSaveSuccess(true);
-      setTimeout(() => setSaveSuccess(false), 3000);
-    } else {
-      setSaveSuccess(true);
-      setTimeout(() => setSaveSuccess(false), 3000);
     }
+    setSaveSuccess(true);
+    setTimeout(() => setSaveSuccess(false), 3000);
   };
 
   // Trigger Print to PDF
@@ -329,7 +396,7 @@ export const ResumeBuilder: React.FC<ResumeBuilderProps> = ({
           </div>
 
           {/* Action Tools */}
-          <div className="flex items-center gap-2.5 flex-wrap">
+          <div className="flex items-center gap-2 flex-wrap">
             {/* Theme Picker */}
             <div className="flex items-center bg-slate-100 p-1 rounded-xl text-xs font-semibold text-slate-600">
               <button
@@ -353,11 +420,31 @@ export const ResumeBuilder: React.FC<ResumeBuilderProps> = ({
             </div>
 
             <button
+              type="button"
+              onClick={() => setResume({ ...SAMPLE_DUMMY_RESUME })}
+              className="px-3 py-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
+              title="Fill sample dummy resume data"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Sample Data</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setResume({ ...BLANK_RESUME })}
+              className="px-3 py-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
+              title="Clear fields and start blank"
+            >
+              <Eraser className="w-3.5 h-3.5" />
+              <span>Clear</span>
+            </button>
+
+            <button
               onClick={handleSaveToProfile}
               className="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <Save className="w-4 h-4" />
-              <span>{saveSuccess ? 'Saved!' : 'Save Details'}</span>
+              <span>{saveSuccess ? 'Saved!' : 'Save to Profile'}</span>
             </button>
 
             <button
@@ -369,6 +456,12 @@ export const ResumeBuilder: React.FC<ResumeBuilderProps> = ({
             </button>
           </div>
         </div>
+
+        {saveNotice && (
+          <div className="no-print bg-amber-50 border border-amber-200 text-amber-800 px-4 py-2.5 rounded-xl text-xs font-medium">
+            {saveNotice}
+          </div>
+        )}
 
         {/* 2-Column Split: Form Editor (Left) & Real-time Live ATS CV Preview (Right) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -419,7 +512,7 @@ export const ResumeBuilder: React.FC<ResumeBuilderProps> = ({
                     type="text"
                     value={resume.fullName}
                     onChange={e => setResume({ ...resume, fullName: e.target.value })}
-                    placeholder="e.g. Wasim Havaldar"
+                    placeholder="e.g. Aarav Kulkarni"
                     className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:outline-hidden"
                   />
                 </div>
@@ -998,10 +1091,10 @@ export const ResumeBuilder: React.FC<ResumeBuilderProps> = ({
                   </div>
                 )}
 
-                {/* 6. VERIFICATION DECLARATION */}
+                {/* 6. DOCUMENT FOOTER */}
                 <div className="pt-6 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between text-[10px] text-slate-400 gap-2">
                   <span>
-                    Verified ATS Format • Generated via RozgarX Portal (Maharashtra Employment Initiative)
+                    ATS-Formatted Resume • Built with RozgarX
                   </span>
                   <span>Date: {new Date().toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
                 </div>

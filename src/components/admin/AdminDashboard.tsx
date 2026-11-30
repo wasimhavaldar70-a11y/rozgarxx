@@ -63,7 +63,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateHome }
   const [candidates, setCandidates] = useState<CandidateProfile[]>([]);
   const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
   const [payments, setPayments] = useState<PaymentTransaction[]>([]);
+  const [candidatePayments, setCandidatePayments] = useState<any[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
+  const [isUpdatingCandAccess, setIsUpdatingCandAccess] = useState<string | null>(null);
   const [rejectionModalJob, setRejectionModalJob] = useState<Job | null>(null);
   const [rejectionReason, setRejectionReason] = useState('Duplicate or incomplete job description');
 
@@ -75,17 +77,135 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateHome }
   // Editable Plan Modal
   const [editingPlan, setEditingPlan] = useState<SubscriptionPlan | null>(null);
 
-  const loadData = () => {
-    // Admin gets all jobs including pending and rejected
+  const loadData = async () => {
     const allJobs = db.getJobs({ status: undefined });
-    // Also include pending jobs explicitly
-    const pendingJobs = (db as any).jobs || [];
-    setJobs(pendingJobs.length > 0 ? pendingJobs : allJobs);
-    setCompanies(db.getCompanies());
-    setCandidates(db.getCandidates());
+    const pendingJobsList = (db as any).jobs || [];
+    let mergedJobs: Job[] = pendingJobsList.length > 0 ? pendingJobsList : allJobs;
+    let mergedCompanies: Company[] = db.getCompanies();
+    let mergedCandidates: CandidateProfile[] = db.getCandidates();
+    let mergedPayments: PaymentTransaction[] = db.getPayments();
+    let mergedAuditLogs: AuditLog[] = db.getAuditLogs();
+    let liveCandPayments: any[] = [];
+
+    if (isSupabaseConfigured && supabase) {
+      try {
+        const { data: sessionData } = await supabase.auth.getSession();
+        const token = sessionData?.session?.access_token;
+        if (token) {
+          const res = await fetch('/api/admin/overview', {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          if (res.ok) {
+            const payload = await res.json();
+            if (Array.isArray(payload.candidates) && payload.candidates.length > 0) {
+              mergedCandidates = payload.candidates.map((c: any) => ({
+                id: c.id,
+                userId: c.profile_id || c.id,
+                fullName: c.full_name,
+                email: c.email,
+                mobile: c.mobile,
+                address: c.city ? `${c.city}, ${c.district}` : c.district,
+                district: c.district || 'Pune',
+                city: c.city || '',
+                pincode: '',
+                education: { id: `edu_${c.id}`, highestQualification: 'Graduate', degreeName: '', institute: '', passingYear: '' },
+                experience: { id: `exp_${c.id}`, isFresher: true, totalExperienceYears: 0, expectedSalary: 0 },
+                skills: [],
+                languagesKnown: ['Marathi', 'English'],
+                preferredJobRoles: [],
+                preferredDistricts: [],
+                isDiscoverable: Boolean(c.is_discoverable),
+                registrationFeePaid: Boolean(c.registration_fee_paid),
+                registrationPaidAt: c.registration_paid_at || undefined,
+                createdAt: c.created_at,
+                updatedAt: c.created_at
+              }));
+            }
+            if (Array.isArray(payload.companies) && payload.companies.length > 0) {
+              mergedCompanies = payload.companies.map((co: any) => ({
+                id: co.id,
+                employerId: co.employer_id,
+                name: co.name,
+                about: '',
+                industry: co.industry || 'General',
+                companyType: 'Private Limited',
+                companySize: '',
+                district: co.district || 'Pune',
+                city: co.city || '',
+                address: '',
+                pincode: '',
+                contactEmail: co.contact_email || '',
+                contactPhone: co.contact_phone || '',
+                verificationStatus: co.verification_status || 'Pending',
+                verificationNotes: co.verification_notes,
+                createdAt: co.created_at,
+                updatedAt: co.created_at
+              }));
+            }
+            if (Array.isArray(payload.jobs) && payload.jobs.length > 0) {
+              mergedJobs = payload.jobs.map((j: any) => ({
+                id: j.id,
+                employerId: j.employer_id,
+                companyId: j.company_id,
+                companyName: j.companies?.name || 'Verified Employer',
+                companyVerified: j.companies?.verification_status === 'Verified',
+                title: j.title,
+                category: j.category,
+                description: '',
+                responsibilities: [],
+                requiredSkills: [],
+                educationRequirement: '',
+                experienceMinYears: 0,
+                experienceMaxYears: 2,
+                salaryMin: Number(j.salary_min || 0),
+                salaryMax: Number(j.salary_max || 0),
+                salaryType: j.salary_type || 'Per Month',
+                vacancies: 1,
+                jobType: j.job_type || 'Full Time',
+                workMode: j.work_mode || 'Office',
+                district: j.district || 'Pune',
+                city: j.city || '',
+                address: '',
+                applicationDeadline: '',
+                contactEmail: '',
+                contactPhone: '',
+                status: j.status,
+                isFeatured: Boolean(j.is_featured),
+                viewCount: 0,
+                applicationCount: Number(j.application_count || 0),
+                createdAt: j.created_at,
+                updatedAt: j.created_at
+              }));
+            }
+            if (Array.isArray(payload.candidatePayments)) {
+              liveCandPayments = payload.candidatePayments;
+            }
+            if (Array.isArray(payload.auditLogs) && payload.auditLogs.length > 0) {
+              mergedAuditLogs = payload.auditLogs.map((l: any) => ({
+                id: l.id,
+                adminId: 'admin',
+                adminName: l.admin_name || 'Super Administrator',
+                action: l.action,
+                targetType: l.target_type,
+                targetId: l.target_id,
+                details: l.details,
+                timestamp: l.timestamp
+              }));
+            }
+          }
+        }
+      } catch {
+        // Fallback to local db state cleanly
+      }
+    }
+
+    setJobs(mergedJobs);
+    setCompanies(mergedCompanies);
+    setCandidates(mergedCandidates);
     setPlans(db.getSubscriptionPlans());
-    setPayments(db.getPayments());
-    setAuditLogs(db.getAuditLogs());
+    setPayments(mergedPayments);
+    setCandidatePayments(liveCandPayments);
+    setAuditLogs(mergedAuditLogs);
     setOtpStats(db.getOtpAdminStats());
   };
 
@@ -181,27 +301,91 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateHome }
   const pendingJobs = jobs.filter(j => j.status === 'pending');
   const pendingJobsCount = pendingJobs.length;
   const totalApplications = db.getApplications().length;
-  const totalRevenue = payments
-    .filter(p => p.status === 'Successful')
-    .reduce((sum, p) => sum + p.amount, 0);
+  const paidCandidatesCount = candidates.filter(c => c.registrationFeePaid).length;
+  const pendingCandidatesCount = totalCandidates - paidCandidatesCount;
+  const candidateRegRevenue =
+    candidatePayments.filter(p => p.status === 'paid').reduce((sum, p) => sum + Number(p.amount || 0), 0) ||
+    paidCandidatesCount * 199;
+  const totalRevenue =
+    payments.filter(p => p.status === 'Successful').reduce((sum, p) => sum + p.amount, 0) +
+    candidateRegRevenue;
 
-  const handleApproveJob = (jobId: string) => {
+  const isUuid = (val: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val);
+
+  const getAdminAuthHeaders = async (): Promise<Record<string, string>> => {
+    if (isSupabaseConfigured && supabase) {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData?.session?.access_token;
+      if (token) return { Authorization: `Bearer ${token}` };
+    }
+    return {};
+  };
+
+  const handleApproveJob = async (jobId: string) => {
     db.approveJob(jobId, user?.fullName || 'Super Administrator');
+    if (isUuid(jobId)) {
+      const headers = await getAdminAuthHeaders();
+      await fetch('/api/admin/moderation', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...headers },
+        body: JSON.stringify({ entityType: 'job', entityId: jobId, status: 'approved' })
+      }).catch(() => {});
+    }
     loadData();
   };
 
-  const handleRejectJobSubmit = (e: React.FormEvent) => {
+  const handleRejectJobSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!rejectionModalJob) return;
     db.rejectJob(rejectionModalJob.id, rejectionReason, user?.fullName || 'Super Administrator');
+    if (isUuid(rejectionModalJob.id)) {
+      const headers = await getAdminAuthHeaders();
+      await fetch('/api/admin/moderation', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...headers },
+        body: JSON.stringify({
+          entityType: 'job',
+          entityId: rejectionModalJob.id,
+          status: 'rejected',
+          reason: rejectionReason
+        })
+      }).catch(() => {});
+    }
     setRejectionModalJob(null);
     loadData();
   };
 
-  const handleVerifyCompany = (companyId: string, status: 'Verified' | 'Rejected') => {
+  const handleVerifyCompany = async (companyId: string, status: 'Verified' | 'Rejected') => {
     const note = status === 'Verified' ? 'Documents checked and approved' : 'Invalid documents';
     db.verifyEmployer(companyId, status, note, user?.fullName || 'Super Administrator');
+    if (isUuid(companyId)) {
+      const headers = await getAdminAuthHeaders();
+      await fetch('/api/admin/moderation', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...headers },
+        body: JSON.stringify({ entityType: 'company', entityId: companyId, status, reason: note })
+      }).catch(() => {});
+    }
     loadData();
+  };
+
+  const handleToggleCandidateAccess = async (cand: CandidateProfile, grantAccess: boolean) => {
+    setIsUpdatingCandAccess(cand.id);
+    try {
+      if (isUuid(cand.id)) {
+        const headers = await getAdminAuthHeaders();
+        await fetch('/api/admin/candidate-access', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', ...headers },
+          body: JSON.stringify({ candidateId: cand.id, registrationFeePaid: grantAccess })
+        });
+      } else {
+        db.activateCandidateRegistrationFee(cand.id, grantAccess);
+      }
+      await loadData();
+    } finally {
+      setIsUpdatingCandAccess(null);
+    }
   };
 
   const handleSavePlan = (e: React.FormEvent) => {
@@ -296,11 +480,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateHome }
                 <button
                   key={link.id}
                   onClick={() => setActiveTab(link.id)}
-                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-xs font-semibold rounded-xl text-left transition-colors ${
-                    activeTab === link.id
+                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-xs font-semibold rounded-xl text-left transition-colors ${activeTab === link.id
                       ? 'bg-blue-600 text-white'
                       : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                  }`}
+                    }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
                   <span>{link.label}</span>
@@ -317,9 +500,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateHome }
                 {/* 8 Primary Metric Cards (Section 10) */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                   <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-                    <span className="text-xs text-slate-500 font-medium">Total Candidates</span>
+                    <span className="text-xs text-slate-500 font-medium">Total Students / Candidates</span>
                     <p className="text-2xl font-black text-slate-900 mt-1">{totalCandidates}</p>
-                    <span className="text-[10px] text-emerald-600 font-semibold">Free Registered</span>
+                    <span className="text-[10px] text-emerald-600 font-semibold">
+                      {paidCandidatesCount} Paid (₹199) • {pendingCandidatesCount} Pending
+                    </span>
                   </div>
 
                   <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
@@ -341,7 +526,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateHome }
                     <p className="text-2xl font-black text-emerald-700 mt-1">
                       ₹{totalRevenue.toLocaleString('en-IN')}
                     </p>
-                    <span className="text-[10px] text-slate-400">Employer Packages</span>
+                    <span className="text-[10px] text-slate-400">₹199 Registrations + Plans</span>
                   </div>
                 </div>
 
@@ -446,13 +631,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateHome }
                         <div className="flex items-center gap-2">
                           <h4 className="font-bold text-slate-900 text-sm">{job.title}</h4>
                           <span
-                            className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
-                              job.status === 'approved'
+                            className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${job.status === 'approved'
                                 ? 'bg-emerald-100 text-emerald-800'
                                 : job.status === 'pending'
-                                ? 'bg-amber-100 text-amber-800'
-                                : 'bg-red-100 text-red-800'
-                            }`}
+                                  ? 'bg-amber-100 text-amber-800'
+                                  : 'bg-red-100 text-red-800'
+                              }`}
                           >
                             {job.status}
                           </span>
@@ -511,13 +695,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateHome }
                         <div className="flex items-center gap-2">
                           <h4 className="font-bold text-slate-900 text-sm">{comp.name}</h4>
                           <span
-                            className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                              comp.verificationStatus === 'Verified'
+                            className={`px-2 py-0.5 rounded text-[10px] font-bold ${comp.verificationStatus === 'Verified'
                                 ? 'bg-emerald-100 text-emerald-800'
                                 : comp.verificationStatus === 'Pending'
-                                ? 'bg-amber-100 text-amber-800'
-                                : 'bg-red-100 text-red-800'
-                            }`}
+                                  ? 'bg-amber-100 text-amber-800'
+                                  : 'bg-red-100 text-red-800'
+                              }`}
                           >
                             {comp.verificationStatus}
                           </span>
@@ -559,10 +742,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateHome }
               <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
                 <div className="pb-3 border-b border-slate-100">
                   <h3 className="font-bold text-slate-900 text-sm">
-                    Candidate User Accounts ({candidates.length})
+                    Student &amp; Candidate Accounts ({candidates.length})
                   </h3>
                   <p className="text-xs text-slate-500">
-                    All registered job seekers across Maharashtra. Free service guaranteed.
+                    Manage ₹199 student registration fee status and platform access approvals.
                   </p>
                 </div>
 
@@ -570,21 +753,50 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateHome }
                   {candidates.map(cand => (
                     <div
                       key={cand.id}
-                      className="p-4 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-3 text-xs"
+                      className="p-4 rounded-xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
                     >
                       <div>
-                        <h4 className="font-bold text-slate-900 text-sm">{cand.fullName}</h4>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <h4 className="font-bold text-slate-900 text-sm">{cand.fullName}</h4>
+                          {cand.registrationFeePaid ? (
+                            <span className="px-2.5 py-0.5 bg-emerald-100 text-emerald-800 font-bold rounded-full text-[10px]">
+                              ₹199 Paid • Access Active
+                            </span>
+                          ) : (
+                            <span className="px-2.5 py-0.5 bg-amber-100 text-amber-800 font-bold rounded-full text-[10px]">
+                              Pending ₹199 • Locked
+                            </span>
+                          )}
+                        </div>
                         <p className="text-slate-600 mt-0.5">
                           {cand.email} • {cand.mobile} • {cand.district}
                         </p>
                         <p className="text-slate-400 text-[11px]">
-                          Qualification: {cand.education?.highestQualification}
+                          Qualification: {cand.education?.highestQualification || 'Graduate'}
                         </p>
                       </div>
 
-                      <span className="px-2.5 py-1 bg-emerald-50 text-emerald-800 font-semibold rounded-full text-[10px]">
-                        Active
-                      </span>
+                      <div className="flex items-center gap-2 shrink-0">
+                        {cand.registrationFeePaid ? (
+                          <button
+                            type="button"
+                            disabled={isUpdatingCandAccess === cand.id}
+                            onClick={() => handleToggleCandidateAccess(cand, false)}
+                            className="px-3 py-1.5 border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold rounded-lg transition-colors cursor-pointer"
+                          >
+                            {isUpdatingCandAccess === cand.id ? 'Updating...' : 'Revoke Access'}
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={isUpdatingCandAccess === cand.id}
+                            onClick={() => handleToggleCandidateAccess(cand, true)}
+                            className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg transition-colors cursor-pointer"
+                          >
+                            {isUpdatingCandAccess === cand.id ? 'Activating...' : 'Verify ₹199 & Grant Access'}
+                          </button>
+                        )}
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -807,7 +1019,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateHome }
                       {otpStats?.requestsByDate.map((item, idx) => {
                         const maxVal = Math.max(...(otpStats?.requestsByDate.map(d => d.requests) || [1]), 1);
                         const reqHeight = Math.max(15, Math.round((item.requests / maxVal) * 100));
-                        const verHeight = item.requests > 0 
+                        const verHeight = item.requests > 0
                           ? Math.max(10, Math.round((item.verified / maxVal) * 100))
                           : 0;
 
@@ -896,26 +1108,24 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateHome }
                               </td>
                               <td className="px-4 py-3">
                                 <span
-                                  className={`px-2 py-0.5 rounded text-[10px] font-medium ${
-                                    log.purpose === 'candidate_registration'
+                                  className={`px-2 py-0.5 rounded text-[10px] font-medium ${log.purpose === 'candidate_registration'
                                       ? 'bg-blue-100 text-blue-800'
                                       : 'bg-purple-100 text-purple-800'
-                                  }`}
+                                    }`}
                                 >
                                   {log.purpose === 'candidate_registration' ? 'Candidate' : 'Employer'}
                                 </span>
                               </td>
                               <td className="px-4 py-3">
                                 <span
-                                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                                    log.status === 'verified'
+                                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${log.status === 'verified'
                                       ? 'bg-green-100 text-green-800'
                                       : log.status === 'failed'
-                                      ? 'bg-red-100 text-red-800'
-                                      : log.status === 'expired'
-                                      ? 'bg-slate-100 text-slate-600'
-                                      : 'bg-amber-100 text-amber-800'
-                                  }`}
+                                        ? 'bg-red-100 text-red-800'
+                                        : log.status === 'expired'
+                                          ? 'bg-slate-100 text-slate-600'
+                                          : 'bg-amber-100 text-amber-800'
+                                    }`}
                                 >
                                   {log.status === 'verified' && <Check className="w-3 h-3" />}
                                   {log.status === 'failed' && <X className="w-3 h-3" />}

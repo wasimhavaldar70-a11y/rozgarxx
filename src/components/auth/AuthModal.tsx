@@ -40,12 +40,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   onClose,
   initialMode = 'login'
 }) => {
-  const { loginAs, registerCandidate, registerEmployer } = useAuth();
+  const { loginAs, registerCandidate, registerEmployer, activateCandidateAccess, refreshCandidateProfile } = useAuth();
   const [mode, setMode] = useState<'login' | 'register_candidate' | 'register_employer' | 'reset_password'>(initialMode);
   const [selectedRole, setSelectedRole] = useState<UserRole>('candidate');
 
-  // Multi-step Registration State: 1 = Enter Phone, 2 = Enter OTP, 3 = Complete Profile
-  const [regStep, setRegStep] = useState<1 | 2 | 3>(1);
+  // Multi-step Registration State: 1 = Enter Phone, 2 = Enter OTP, 3 = Complete Profile, 4 = ₹199 Fee Activation
+  const [regStep, setRegStep] = useState<1 | 2 | 3 | 4>(1);
+  const [isPayingRegFee, setIsPayingRegFee] = useState<boolean>(false);
 
   // Form Fields
   const [email, setEmail] = useState('');
@@ -313,18 +314,31 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       });
 
       if (res.success) {
-        // Register in client auth context
+        const cleanEmail = email.trim().toLowerCase();
+        let authUserId = res.userId;
+
+        if (isSupabaseConfigured && supabase) {
+          const { data: signInData } = await supabase.auth.signInWithPassword({
+            email: cleanEmail,
+            password
+          });
+          if (signInData?.user?.id) {
+            authUserId = signInData.user.id;
+          }
+        }
+
+        // Register in client auth context as pending ₹199 activation
         registerCandidate({
           fullName,
-          email,
+          email: cleanEmail,
           mobile,
           district,
-          city: city || district
+          city: city || district,
+          registrationFeePaid: false
         });
-        setSuccessMessage('Candidate account created! Mobile verified with MSG91 OTP.');
-        setTimeout(() => {
-          onClose();
-        }, 900);
+        loginAs('candidate', cleanEmail, fullName, undefined, authUserId);
+        setSuccessMessage('Mobile verified & account created! Complete the ₹199 registration fee below to activate platform access.');
+        setRegStep(4);
       } else {
         setErrorMessage(res.error || 'Failed to complete registration');
       }
@@ -526,9 +540,26 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 3
               </div>
               <span className={regStep === 3 ? 'font-semibold text-blue-900' : 'text-slate-500'}>
-                Account Details
+                Details
               </span>
             </div>
+            {mode === 'register_candidate' && (
+              <>
+                <div className="w-5 h-px bg-slate-300" />
+                <div className="flex items-center gap-1.5">
+                  <div
+                    className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] ${
+                      regStep >= 4 ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-600'
+                    }`}
+                  >
+                    4
+                  </div>
+                  <span className={regStep === 4 ? 'font-semibold text-blue-900' : 'text-slate-500'}>
+                    ₹199 Fee
+                  </span>
+                </div>
+              </>
+            )}
           </div>
         )}
 
@@ -946,10 +977,105 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     {isLoading ? (
                       <span className="animate-spin text-base">◌</span>
                     ) : (
-                      'Complete Candidate Registration (₹199)'
+                      'Continue to ₹199 Registration Fee →'
                     )}
                   </button>
                 </form>
+              )}
+
+              {/* STEP 4: ₹199 Student Registration Fee Checkout & Platform Activation */}
+              {regStep === 4 && (
+                <div className="space-y-4">
+                  <div className="p-4 bg-blue-50 border border-blue-200 rounded-xl flex items-center justify-between gap-3">
+                    <div>
+                      <span className="text-[11px] font-bold text-blue-700 uppercase tracking-wider block">
+                        Student Activation Checkout
+                      </span>
+                      <h4 className="text-sm font-bold text-slate-900 mt-0.5">
+                        One-Time Registration Fee
+                      </h4>
+                      <p className="text-[11px] text-slate-600 mt-0.5">
+                        Unlocks all 36-district job applications, employer invitations &amp; smart matching.
+                      </p>
+                    </div>
+                    <span className="text-2xl font-black text-blue-950 shrink-0">₹199</span>
+                  </div>
+
+                  <div className="text-[11px] text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+                    <p className="font-semibold text-slate-800">Included immediately after payment:</p>
+                    <p>✓ Direct applications to verified Maharashtra companies (no placement charges)</p>
+                    <p>✓ Smart Job Match &amp; Employer interview invitations</p>
+                    <p>✓ Profile &amp; Resume hosting inside your Candidate Dashboard</p>
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={isPayingRegFee}
+                    onClick={async () => {
+                      setErrorMessage('');
+                      setIsPayingRegFee(true);
+                      try {
+                        if (isSupabaseConfigured && supabase) {
+                          const { data: sessionData } = await supabase.auth.getSession();
+                          const token = sessionData?.session?.access_token;
+                          if (token) {
+                            const orderRes = await fetch('/api/candidate/registration-fee', {
+                              method: 'POST',
+                              headers: {
+                                'Content-Type': 'application/json',
+                                Authorization: `Bearer ${token}`
+                              },
+                              body: JSON.stringify({ action: 'create_order' })
+                            });
+                            const orderJson = await orderRes.json().catch(() => ({}));
+                            if (!orderRes.ok || !orderJson.success) {
+                              setErrorMessage(orderJson.error || 'Could not initiate ₹199 payment.');
+                              return;
+                            }
+                            if (!orderJson.alreadyPaid && orderJson.gatewayMode !== 'razorpay') {
+                              const verifyRes = await fetch('/api/candidate/registration-fee', {
+                                method: 'POST',
+                                headers: {
+                                  'Content-Type': 'application/json',
+                                  Authorization: `Bearer ${token}`
+                                },
+                                body: JSON.stringify({
+                                  action: 'verify_payment',
+                                  orderId: orderJson.orderId
+                                })
+                              });
+                              const verifyJson = await verifyRes.json().catch(() => ({}));
+                              if (!verifyRes.ok || !verifyJson.success) {
+                                setErrorMessage(verifyJson.error || 'Payment verification failed.');
+                                return;
+                              }
+                            }
+                          }
+                        }
+
+                        activateCandidateAccess(email.trim().toLowerCase(), true);
+                        await refreshCandidateProfile();
+                        setSuccessMessage('₹199 fee paid! Full RozgarX platform access is now active.');
+                        setTimeout(() => onClose(), 1000);
+                      } catch {
+                        setErrorMessage('Payment processing failed. You can also complete ₹199 payment from your Candidate Dashboard.');
+                      } finally {
+                        setIsPayingRegFee(false);
+                      }
+                    }}
+                    className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white font-bold text-sm rounded-lg shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    {isPayingRegFee ? 'Processing ₹199 Activation...' : 'Pay ₹199 & Activate Platform Access'}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => onClose()}
+                    className="w-full text-center text-xs text-slate-500 hover:text-slate-800 hover:underline cursor-pointer"
+                  >
+                    Complete ₹199 payment later from Candidate Dashboard
+                  </button>
+                </div>
               )}
             </div>
           )}
@@ -978,7 +1104,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
                   <div>
                     <label className="block text-xs font-medium text-slate-700 mb-1">
-                      Official Mobile Number (for SMS OTP verification) *
+                      Company Mobile Number (for SMS OTP verification) *
                     </label>
                     <div className="relative flex rounded-lg shadow-xs">
                       <span className="inline-flex items-center px-3 rounded-l-lg border border-r-0 border-slate-300 bg-slate-100 text-slate-600 text-xs font-medium">
@@ -995,7 +1121,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       />
                     </div>
                     <p className="text-[11px] text-slate-500 mt-1">
-                      Official number used for employer identity verification and candidate hiring communications.
+                      Company number used for employer identity verification and candidate hiring communications.
                     </p>
                   </div>
 

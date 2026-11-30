@@ -25,7 +25,7 @@ export default function GlobalError({
             </h1>
 
             <p style={{ fontSize: '0.875rem', color: '#475569', margin: '0 0 1.5rem', lineHeight: '1.5' }}>
-              MahaJobs encountered a fatal system error. We apologize for the inconvenience. Please try refreshing.
+              RozgarX encountered a fatal system error. We apologize for the inconvenience. Please try refreshing.
             </p>
 
             <div style={{ backgroundColor: '#f1f5f9', padding: '0.75rem', borderRadius: '0.5rem', marginBottom: '1.5rem', border: '1px solid #e2e8f0' }}>

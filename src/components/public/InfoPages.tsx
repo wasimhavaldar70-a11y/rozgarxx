@@ -46,7 +46,7 @@ export const ContactUsPage: React.FC<{ onNavigate?: (view: string) => void }> = 
           Contact RozgarX Support
         </h1>
         <p className="text-xs sm:text-sm text-slate-500 mt-1">
-          Assistance for job seekers, verified employers, district recruitment officers, and institutional partners across India.
+          Assistance for job seekers, verified employers, recruiters, and hiring partners across Maharashtra.
         </p>
       </div>
 

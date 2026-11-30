@@ -1255,7 +1255,7 @@ export const LegalHubPage: React.FC<LegalHubPageProps> = ({ initialDoc = 'terms'
                     </div>
 
                     <div className="p-3.5 bg-white rounded-xl border border-slate-200 space-y-1">
-                      <div className="text-slate-400 text-[11px] font-semibold uppercase">Official Grievance Channel</div>
+                      <div className="text-slate-400 text-[11px] font-semibold uppercase">Grievance Support Channel</div>
                       <div className="font-bold text-purple-600 font-mono text-sm flex items-center justify-between">
                         <span>grievance@rozgarx.com</span>
                         <button
