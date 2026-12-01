@@ -18,10 +18,13 @@ import {
   User,
   Shield,
   CreditCard,
+  Phone,
+  Mail,
   Home as HomeIcon
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage, Language } from '../../context/LanguageContext';
+import { SUPPORT_EMAIL, SUPPORT_PHONE_DISPLAY, SUPPORT_HOURS } from '../../lib/legalConstants';
 import { NotificationBell } from '../common/NotificationBell';
 import { MobileDrawer } from '../common/MobileDrawer';
 
@@ -87,6 +90,47 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <>
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/90 pt-[env(safe-area-inset-top)]">
+        {/* Global Customer Support & Legal Compliance Strip (India Consumer Protection E-Commerce Rules) */}
+        <div className="bg-slate-900 text-slate-200 text-[11px] border-b border-slate-800">
+          <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-1 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-0.5 min-w-0">
+              <a
+                href={`mailto:${SUPPORT_EMAIL}`}
+                className="inline-flex items-center gap-1 hover:text-white transition-colors truncate"
+              >
+                <Mail className="w-3 h-3 text-blue-400 shrink-0" />
+                <span>Support: {SUPPORT_EMAIL}</span>
+              </a>
+              <a
+                href={`tel:${SUPPORT_PHONE_DISPLAY.replace(/\s+/g, '')}`}
+                className="inline-flex items-center gap-1 hover:text-white transition-colors whitespace-nowrap"
+              >
+                <Phone className="w-3 h-3 text-emerald-400 shrink-0" />
+                <span>
+                  {SUPPORT_PHONE_DISPLAY} <span className="hidden md:inline text-slate-400">({SUPPORT_HOURS})</span>
+                </span>
+              </a>
+            </div>
+            <div className="hidden sm:flex items-center gap-3 text-[11px] text-slate-300">
+              <button type="button" onClick={() => onNavigate('terms-conditions')} className="hover:text-white cursor-pointer">
+                Terms
+              </button>
+              <span className="text-slate-600">•</span>
+              <button type="button" onClick={() => onNavigate('privacy-policy')} className="hover:text-white cursor-pointer">
+                Privacy
+              </button>
+              <span className="text-slate-600">•</span>
+              <button type="button" onClick={() => onNavigate('refund-policy')} className="hover:text-white cursor-pointer">
+                Refund Policy
+              </button>
+              <span className="text-slate-600">•</span>
+              <button type="button" onClick={() => onNavigate('grievance-redressal')} className="hover:text-white cursor-pointer">
+                Grievance
+              </button>
+            </div>
+          </div>
+        </div>
+
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4 min-w-0">
           {/* Logo + Desktop Nav */}
           <div className="flex items-center gap-6 lg:gap-8 min-w-0">

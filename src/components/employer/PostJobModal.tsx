@@ -109,9 +109,18 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
   const [district, setDistrict] = useState(companyProfile?.district || 'Kolhapur');
   const [city, setCity] = useState(companyProfile?.city || '');
   const [address, setAddress] = useState(companyProfile?.address || '');
-  const [applicationDeadline, setApplicationDeadline] = useState('2026-12-31');
+  const [validityDays, setValidityDays] = useState<number>(30);
+  const [applicationDeadline, setApplicationDeadline] = useState(() =>
+    new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+  );
   const [contactEmail, setContactEmail] = useState(companyProfile?.contactEmail || user?.email || 'hr@company.com');
   const [contactPhone, setContactPhone] = useState(companyProfile?.contactPhone || '9822012345');
+
+  const handleValidityChange = (days: number) => {
+    const clamped = Math.min(30, Math.max(15, days));
+    setValidityDays(clamped);
+    setApplicationDeadline(new Date(Date.now() + clamped * 24 * 60 * 60 * 1000).toISOString().slice(0, 10));
+  };
 
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
@@ -191,6 +200,7 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
 
     const resolvedAddress = address.trim();
     const resolvedCity = city.trim() || (resolvedAddress ? resolvedAddress.split(',')[0].trim() : district);
+    const clampedValidityDays = Math.min(30, Math.max(15, Number(validityDays) || 30));
 
     const jobPayload = {
       employerId,
@@ -215,43 +225,58 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
       district,
       city: resolvedCity,
       address: resolvedAddress,
+      validityDays: clampedValidityDays,
       applicationDeadline,
       contactEmail,
       contactPhone,
       status: 'pending' as const
     };
 
-    // 1. Immediately save to local service state
-    const res = db.createJob(jobPayload);
-
-    // 2. Persist directly to Supabase PostgreSQL database table via API
-    try {
-      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-      if (isSupabaseConfigured && supabase) {
+    // 1. Verify Employer KYC & Persist directly to Supabase PostgreSQL via Server API first
+    let serverJobId: string | null = null;
+    if (isSupabaseConfigured && supabase) {
+      try {
         const { data: sessionData } = await supabase.auth.getSession();
-        if (sessionData?.session?.access_token) {
-          headers['Authorization'] = `Bearer ${sessionData.session.access_token}`;
+        const accessToken = sessionData?.session?.access_token;
+        if (accessToken) {
+          const apiRes = await fetch('/api/jobs/create', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${accessToken}`
+            },
+            body: JSON.stringify(jobPayload)
+          });
+          const apiData = await apiRes.json();
+          if (!apiRes.ok || !apiData?.success) {
+            setIsSubmitting(false);
+            setErrorMessage(
+              apiData?.error || 'Unable to publish vacancy. Ensure your Company KYC (GSTIN / Udyam) is verified.'
+            );
+            return;
+          }
+          if (apiData?.job?.id) {
+            serverJobId = apiData.job.id;
+          }
         }
+      } catch (err) {
+        console.warn('Network error posting job:', err);
+        setIsSubmitting(false);
+        setErrorMessage('Network error submitting job vacancy. Please retry.');
+        return;
       }
+    }
 
-      const apiRes = await fetch('/api/jobs/create', {
-        method: 'POST',
-        headers,
-        body: JSON.stringify(jobPayload)
-      });
-      const apiData = await apiRes.json();
-      if (apiData?.success && apiData?.job?.id && res.job) {
-        // Link server generated DB UUID
-        res.job.id = apiData.job.id;
-      }
-    } catch (err) {
-      console.warn('Network sync to database jobs table queued:', err);
+    // 2. Sync to local service state for immediate UI update
+    const res = db.createJob(jobPayload);
+    if (serverJobId && res.job) {
+      res.job.id = serverJobId;
     }
 
     setIsSubmitting(false);
 
     if (res.success) {
-      setSuccessMessage('Job submitted successfully and saved in database table! 1 credit deducted. Vacancy is now pending Super Admin review.');
+      setSuccessMessage(`Job submitted successfully with ${clampedValidityDays}-day auto-expiry! Vacancy is queued for Admin approval.`);
       setTimeout(() => {
         if (onJobCreated) onJobCreated();
         onClose();
@@ -315,6 +340,16 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
 
         {/* Scrollable Form */}
         <div className="p-4 sm:p-6 overflow-y-auto space-y-4">
+          {user?.role !== 'super_admin' && companyProfile && companyProfile.verificationStatus !== 'Verified' && (
+            <div className="p-3 bg-amber-50 border border-amber-200 text-amber-900 text-xs rounded-xl flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0 text-amber-600 mt-0.5" />
+              <span>
+                <strong>Company KYC Required:</strong> Employers must verify GSTIN, Udyam certificate, or corporate email under{' '}
+                <em>Company Profile &amp; KYC</em> before publishing new jobs.
+              </span>
+            </div>
+          )}
+
           {errorMessage && (
             <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
@@ -691,6 +726,28 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
                   placeholder="e.g. Chakan / Shiroli"
                   className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
                 />
+              </div>
+            </div>
+
+            {/* Auto-Expiry Duration (15-30 Days) */}
+            <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Listing Auto-Expiry Window (15–30 Days) *
+                </label>
+                <select
+                  value={validityDays}
+                  onChange={e => handleValidityChange(Number(e.target.value))}
+                  className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white"
+                >
+                  <option value={15}>15 Days (Auto-expires after 15 days)</option>
+                  <option value={21}>21 Days (Auto-expires after 21 days)</option>
+                  <option value={30}>30 Days (Maximum allowed window)</option>
+                </select>
+              </div>
+              <div className="text-[11px] text-slate-600">
+                <p className="font-semibold text-slate-800">Auto-Close Date: {applicationDeadline}</p>
+                <p>Vacancies automatically close after 15–30 days so candidates only view active openings.</p>
               </div>
             </div>
 

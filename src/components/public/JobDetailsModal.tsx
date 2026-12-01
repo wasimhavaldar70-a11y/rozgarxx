@@ -27,6 +27,7 @@ import {
 import { Job, getJobLocationDisplay } from '../../types';
 import { db } from '../../services/db';
 import { useAuth } from '../../context/AuthContext';
+import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { useModalBehavior } from '../common/MobileDrawer';
 import { hasUnlockedCompanyAccess, PAYWALL_UNLOCK_MESSAGE } from '../../lib/jobAccess';
 import { formatWhatsAppNumber } from '../../lib/pricing';
@@ -159,7 +160,7 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
     window.open(`tel:+${waInfo.waDigits}`, '_self');
   };
 
-  const handleApplySubmit = (e: React.FormEvent) => {
+  const handleApplySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isLoggedIn || !user) {
       onOpenAuth('login');
@@ -167,12 +168,50 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
     }
 
     if (isUnpaidCandidate) {
-      setErrorMsg('Student registration fee (₹199) is required to unlock job applications. Please complete payment in your Candidate Dashboard.');
+      setErrorMsg(
+        'An active ₹199 + 18% GST (₹234.82) Annual Platform Access & Profile Verification Pass is required to apply and connect directly with employers.'
+      );
+      onRequestUnlock?.();
       return;
     }
 
     setIsSubmitting(true);
     setErrorMsg('');
+
+    const isUuidJob = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(job.id);
+    let serverConfirmationText = '';
+
+    if (isUuidJob && isSupabaseConfigured && supabase) {
+      try {
+        const { data: sessionData } = await supabase.auth.getSession();
+        const token = sessionData?.session?.access_token;
+        if (token) {
+          const apiRes = await fetch('/api/jobs/apply', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`
+            },
+            body: JSON.stringify({
+              jobId: job.id,
+              coverMessage,
+              resumeFileName
+            })
+          });
+          const apiData = await apiRes.json();
+          if (!apiRes.ok || !apiData.success) {
+            setIsSubmitting(false);
+            setErrorMsg(apiData?.error || 'Could not submit application.');
+            return;
+          }
+          serverConfirmationText = apiData.message || '';
+        }
+      } catch {
+        setIsSubmitting(false);
+        setErrorMsg('Network error submitting application. Please try again.');
+        return;
+      }
+    }
 
     const res = db.submitApplication({
       jobId: job.id,
@@ -183,8 +222,11 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
 
     setIsSubmitting(false);
 
-    if (res.success) {
-      setSuccessMsg('Your application was submitted successfully! The employer will review your profile.');
+    if (res.success || serverConfirmationText) {
+      setSuccessMsg(
+        serverConfirmationText ||
+          'Your application was submitted successfully! A confirmation email receipt has been logged in your dashboard.'
+      );
       setTimeout(() => {
         if (onApplicationSuccess) onApplicationSuccess();
         onClose();

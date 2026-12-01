@@ -40,6 +40,8 @@ function mapDbJobToAppJob(row: any, unlocked: boolean): Job {
     status: (row.status as Job['status']) || 'approved',
     companyVerified: unlocked ? row.companies?.verification_status === 'Verified' : false,
     applicationDeadline: String(row.application_deadline || '2026-12-31'),
+    validityDays: Number(row.validity_days ?? 30),
+    expiresAt: row.expires_at ? String(row.expires_at) : undefined,
     isFeatured: Boolean(row.is_featured),
     featuredUntil: row.featured_until || undefined,
     viewCount: Number(row.view_count ?? 0),
@@ -122,17 +124,24 @@ export async function GET(req: NextRequest) {
       }
     }
 
+    // Auto-expire jobs older than 15-30 days before serving live vacancies
+    await supabaseAdmin.rpc('auto_expire_old_jobs');
+    const nowIso = new Date().toISOString();
+    const todayDate = nowIso.slice(0, 10);
+
     const { data: dbJobs, error: jobsErr } = await supabaseAdmin
       .from('jobs')
       .select(`
         id, employer_id, company_id, title, category, description, responsibilities,
         required_skills, education_requirement, experience_min_years, experience_max_years,
         salary_min, salary_max, salary_type, vacancies, job_type, work_mode,
-        district, city, address, application_deadline, contact_email, contact_phone, status,
+        district, city, address, application_deadline, validity_days, expires_at, contact_email, contact_phone, status,
         is_featured, featured_until, view_count, application_count, created_at, updated_at,
         companies ( id, name, logo_url, verification_status, district, city, address, contact_email, contact_phone )
       `)
       .eq('status', 'approved')
+      .gt('expires_at', nowIso)
+      .gte('application_deadline', todayDate)
       .order('is_featured', { ascending: false })
       .order('created_at', { ascending: false });
 
@@ -168,6 +177,7 @@ export async function GET(req: NextRequest) {
     const extraSeedJobs: Job[] = [];
     for (const seedJob of INITIAL_JOBS) {
       if (seedJob.status !== 'approved') continue;
+      if (seedJob.applicationDeadline && seedJob.applicationDeadline < todayDate) continue;
       if (dbTitles.has(`${seedJob.title.toLowerCase()}::${seedJob.category.toLowerCase()}`)) continue;
       if (seedJob.district) {
         districtCounts[seedJob.district] = (districtCounts[seedJob.district] || 0) + 1;

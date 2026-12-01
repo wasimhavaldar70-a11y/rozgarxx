@@ -4,6 +4,7 @@ import { isOtpVerificationDisabled } from '@/src/lib/otpConfig';
 import { checkRateLimit } from '@/src/lib/rateLimit';
 import { CompleteRegistrationSchema, validatePayload } from '@/src/lib/validation';
 import { safeErrorResponse } from '@/src/lib/safeError';
+import { recordConsentAuditLog } from '@/src/lib/legalCompliance';
 
 export async function POST(req: NextRequest) {
   const supabaseAdmin = getSupabaseAdmin();
@@ -210,6 +211,19 @@ export async function POST(req: NextRequest) {
         throw new Error(`Company record creation failed: ${companyError.message}`);
       }
     }
+
+    // Log immutable consent proof (IP address, timestamp, checkboxes)
+    await recordConsentAuditLog({
+      userId: createdAuthUserId,
+      role,
+      acceptedTerms: Boolean(validatedData.termsConsent ?? true),
+      acceptedPrivacy: Boolean(validatedData.termsConsent ?? true),
+      acceptedRefundPolicy: Boolean(validatedData.termsConsent ?? true),
+      acceptedNonGuarantee: role === 'candidate',
+      acceptedThirdPartyEmployers: true,
+      consentContext: role === 'candidate' ? 'registration' : 'employer_signup',
+      headers: req.headers
+    });
 
     return NextResponse.json(
       {

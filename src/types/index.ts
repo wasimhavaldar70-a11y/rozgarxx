@@ -489,15 +489,25 @@ export interface CandidateProfile {
   resumeFileName?: string;
   resumeUploadedAt?: string;
   profileCompletionPct?: number;
+  registrationExpiresAt?: string;
+  passPlanName?: string;
+  profileVerifiedBadge?: boolean;
 }
 
 export interface Company {
   isRestrictedLocked?: boolean;
+  gstNumber?: string;
+  udyamNumber?: string;
+  officialDomainVerified?: boolean;
+  kycDocumentPath?: string;
+  kycSubmittedAt?: string;
 }
 
 export interface Job {
   isRestrictedLocked?: boolean;
   whatsappNumber?: string;
+  validityDays?: number;
+  expiresAt?: string;
 }
 
 export interface CandidatePaymentTransaction {

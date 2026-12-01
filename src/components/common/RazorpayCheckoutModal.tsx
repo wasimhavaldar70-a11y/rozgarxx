@@ -15,6 +15,14 @@ import {
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import {
+  ANNUAL_PASS_PLAN_NAME,
+  CURRENT_POLICY_VERSION,
+  PASS_INCLUDED_DIGITAL_TOOLS,
+  CHECKOUT_CONSENT_CLAUSES,
+  SUPPORT_EMAIL,
+  SUPPORT_PHONE_DISPLAY
+} from '../../lib/legalConstants';
+import {
   STUDENT_BASE_FEE_INR,
   GST_RATE_PERCENT,
   STUDENT_GST_AMOUNT_INR,
@@ -72,8 +80,14 @@ export const RazorpayCheckoutModal: React.FC<RazorpayCheckoutModalProps> = ({
   const [errorMsg, setErrorMsg] = useState('');
   const [orderData, setOrderData] = useState<OrderInitData | null>(null);
   const [paymentMethodTab, setPaymentMethodTab] = useState<'upi' | 'card' | 'netbanking'>('upi');
-  const [receiptInfo, setReceiptInfo] = useState<{ receiptNumber: string; paidAt: string } | null>(null);
+  const [receiptInfo, setReceiptInfo] = useState<{ receiptNumber: string; paidAt: string; expiresAt?: string } | null>(null);
   const [verifying, setVerifying] = useState(false);
+
+  // Ironclad pre-payment consent checkboxes (server-verified & logged with IP + timestamp)
+  const [agreeNoGuarantee, setAgreeNoGuarantee] = useState(false);
+  const [agreeThirdParty, setAgreeThirdParty] = useState(false);
+  const [agreeRefundAndPolicy, setAgreeRefundAndPolicy] = useState(false);
+  const allConsented = agreeNoGuarantee && agreeThirdParty && agreeRefundAndPolicy;
 
   useEffect(() => {
     if (isOpen) {
@@ -82,6 +96,9 @@ export const RazorpayCheckoutModal: React.FC<RazorpayCheckoutModalProps> = ({
       setOrderData(null);
       setReceiptInfo(null);
       setVerifying(false);
+      setAgreeNoGuarantee(false);
+      setAgreeThirdParty(false);
+      setAgreeRefundAndPolicy(false);
     }
   }, [isOpen]);
 
@@ -123,7 +140,7 @@ export const RazorpayCheckoutModal: React.FC<RazorpayCheckoutModalProps> = ({
 
       const receiptNum = data.receiptNumber || 'RZX-VERIFIED';
       const paidAt = data.paidAt || new Date().toISOString();
-      setReceiptInfo({ receiptNumber: receiptNum, paidAt });
+      setReceiptInfo({ receiptNumber: receiptNum, paidAt, expiresAt: data.expiresAt });
       setStep('success');
 
       await onPaymentSuccess({
@@ -165,6 +182,10 @@ export const RazorpayCheckoutModal: React.FC<RazorpayCheckoutModalProps> = ({
   };
 
   const handleStartCheckout = async () => {
+    if (!allConsented) {
+      setErrorMsg('Please tick all three "I Agree" compliance declarations before proceeding to payment.');
+      return;
+    }
     setStep('processing');
     setErrorMsg('');
     try {
@@ -179,7 +200,15 @@ export const RazorpayCheckoutModal: React.FC<RazorpayCheckoutModalProps> = ({
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`
         },
-        body: JSON.stringify({ action: 'create_order' })
+        body: JSON.stringify({
+          action: 'create_order',
+          consent: {
+            noJobGuarantee: agreeNoGuarantee,
+            thirdPartyEmployers: agreeThirdParty,
+            refundAndPolicies: agreeRefundAndPolicy,
+            policyVersion: CURRENT_POLICY_VERSION
+          }
+        })
       });
 
       const data = await res.json();
@@ -296,8 +325,8 @@ export const RazorpayCheckoutModal: React.FC<RazorpayCheckoutModalProps> = ({
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-bold text-base leading-tight">RozgarX Registration Checkout</h3>
-              <p className="text-[11px] text-indigo-100">Razorpay Secured Payment • Incl. 18% GST</p>
+              <h3 className="font-bold text-sm sm:text-base leading-tight">{ANNUAL_PASS_PLAN_NAME}</h3>
+              <p className="text-[11px] text-indigo-100">1-Year Validity • Digital Tools + Verified Profile • Incl. 18% GST</p>
             </div>
           </div>
           <button
@@ -310,45 +339,111 @@ export const RazorpayCheckoutModal: React.FC<RazorpayCheckoutModalProps> = ({
           </button>
         </div>
 
-        <div className="p-5 sm:p-6">
+        <div className="p-5 sm:p-6 max-h-[82dvh] overflow-y-auto">
           {/* Breakdown / Confirmation Step */}
           {step === 'breakdown' && (
             <div className="space-y-4">
-              <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Fee Breakdown (INR)</p>
-                <div className="flex justify-between text-sm text-slate-700">
-                  <span>Platform Registration Fee</span>
+              <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  Tax Invoice Breakdown (1-Year Pass)
+                </p>
+                <div className="flex justify-between text-xs sm:text-sm text-slate-700">
+                  <span>{ANNUAL_PASS_PLAN_NAME}</span>
                   <span className="font-semibold">{formatInr(STUDENT_BASE_FEE_INR)}</span>
                 </div>
-                <div className="flex justify-between text-sm text-slate-700">
+                <div className="flex justify-between text-xs sm:text-sm text-slate-700">
                   <span>GST ({GST_RATE_PERCENT}%)</span>
                   <span className="font-semibold">{formatInr(STUDENT_GST_AMOUNT_INR)}</span>
                 </div>
-                <div className="border-t border-slate-200 pt-2.5 flex justify-between items-center">
+                <div className="border-t border-slate-200 pt-2 flex justify-between items-center">
                   <span className="text-sm font-bold text-slate-900">Total Payable</span>
                   <span className="text-xl font-extrabold text-indigo-700">{formatInr(STUDENT_TOTAL_PAYABLE_INR)}</span>
                 </div>
               </div>
 
-              <div className="bg-indigo-50/70 border border-indigo-100 rounded-xl p-3.5 text-xs text-indigo-900 space-y-1.5">
+              <div className="bg-indigo-50/70 border border-indigo-100 rounded-xl p-3 text-[11px] text-indigo-900 space-y-1">
                 <p className="font-bold flex items-center gap-1.5">
-                  <Lock className="w-3.5 h-3.5 text-indigo-600" /> Instant Features Unlocked After Verification:
+                  <Lock className="w-3.5 h-3.5 text-indigo-600 shrink-0" /> Instant Digital Value Delivered Upon Activation:
                 </p>
-                <ul className="space-y-1 text-indigo-800 pl-5 list-disc">
-                  <li>Full verified company names, profiles &amp; office addresses</li>
-                  <li>HR direct phone numbers &amp; 1-click WhatsApp chat</li>
-                  <li>Real-time Direct Chat with Company HR inside Dashboard</li>
-                  <li>GST Tax Receipt &amp; direct job applications across 36 districts</li>
+                <ul className="space-y-1 text-indigo-800 pl-4 list-disc">
+                  {PASS_INCLUDED_DIGITAL_TOOLS.map((tool) => (
+                    <li key={tool}>{tool}</li>
+                  ))}
                 </ul>
               </div>
 
+              {/* Ironclad Pre-Payment Disclaimers & Consent Audit */}
+              <div className="bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 space-y-2.5 text-[11px] text-slate-700">
+                <p className="font-bold text-amber-950 uppercase tracking-wide text-[10px]">
+                  Mandatory Pre-Payment Declarations (IP &amp; Timestamp Logged):
+                </p>
+
+                <label className="flex items-start gap-2 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={agreeNoGuarantee}
+                    onChange={(e) => {
+                      setAgreeNoGuarantee(e.target.checked);
+                      if (errorMsg) setErrorMsg('');
+                    }}
+                    className="w-4 h-4 mt-0.5 rounded text-indigo-600 border-slate-300 shrink-0"
+                  />
+                  <span>
+                    <strong>I Agree (No Job Guarantee):</strong> RozgarX is an online job-board technology platform, not a recruitment agency. Paying {formatInr(STUDENT_TOTAL_PAYABLE_INR)} grants platform access &amp; digital tools only; it does not guarantee an interview or job offer.
+                  </span>
+                </label>
+
+                <label className="flex items-start gap-2 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={agreeThirdParty}
+                    onChange={(e) => {
+                      setAgreeThirdParty(e.target.checked);
+                      if (errorMsg) setErrorMsg('');
+                    }}
+                    className="w-4 h-4 mt-0.5 rounded text-indigo-600 border-slate-300 shrink-0"
+                  />
+                  <span>
+                    <strong>I Agree (Third-Party Employers):</strong> {CHECKOUT_CONSENT_CLAUSES.thirdPartyEmployers.replace('Third-Party Employers: ', '')}
+                  </span>
+                </label>
+
+                <label className="flex items-start gap-2 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={agreeRefundAndPolicy}
+                    onChange={(e) => {
+                      setAgreeRefundAndPolicy(e.target.checked);
+                      if (errorMsg) setErrorMsg('');
+                    }}
+                    className="w-4 h-4 mt-0.5 rounded text-indigo-600 border-slate-300 shrink-0"
+                  />
+                  <span>
+                    <strong>I Agree (Non-Refundable Digital Pass &amp; Legal Terms):</strong> I accept the{' '}
+                    <a href="/terms-conditions" target="_blank" rel="noopener noreferrer" className="text-indigo-700 underline font-semibold">Terms</a>,{' '}
+                    <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" className="text-indigo-700 underline font-semibold">Privacy Policy</a>, and{' '}
+                    <a href="/refund-policy" target="_blank" rel="noopener noreferrer" className="text-indigo-700 underline font-semibold">Refund Policy</a>. Once activated, instant digital pass access is non-refundable except for duplicate/technical errors.
+                  </span>
+                </label>
+              </div>
+
+              {errorMsg && (
+                <div className="p-2.5 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-lg flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{errorMsg}</span>
+                </div>
+              )}
+
               <button
                 type="button"
+                disabled={!allConsented}
                 onClick={handleStartCheckout}
-                className="w-full py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold text-sm shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 transition-all cursor-pointer"
+                className="w-full py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 disabled:from-slate-300 disabled:to-slate-300 disabled:cursor-not-allowed text-white font-bold text-sm shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 transition-all cursor-pointer"
               >
                 <CreditCard className="w-4 h-4" />
-                Pay {formatInr(STUDENT_TOTAL_PAYABLE_INR)} with Razorpay
+                {allConsented
+                  ? `Activate Pass & Pay ${formatInr(STUDENT_TOTAL_PAYABLE_INR)}`
+                  : 'Tick All 3 Agreements Above to Unlock Payment'}
               </button>
               <button
                 type="button"
@@ -357,6 +452,9 @@ export const RazorpayCheckoutModal: React.FC<RazorpayCheckoutModalProps> = ({
               >
                 Cancel &amp; Continue Free Browse
               </button>
+              <p className="text-[10px] text-center text-slate-500">
+                Support: {SUPPORT_EMAIL} • Helpline: {SUPPORT_PHONE_DISPLAY}
+              </p>
             </div>
           )}
 
@@ -463,20 +561,20 @@ export const RazorpayCheckoutModal: React.FC<RazorpayCheckoutModalProps> = ({
                 <CheckCircle2 className="w-8 h-8" />
               </div>
               <div>
-                <h4 className="text-lg font-extrabold text-slate-900">Registration Activated!</h4>
+                <h4 className="text-lg font-extrabold text-slate-900">Annual Pass &amp; Digital Tools Activated!</h4>
                 <p className="text-xs text-slate-600 mt-1">
-                  Payment of <strong>{formatInr(STUDENT_TOTAL_PAYABLE_INR)}</strong> (incl. 18% GST) has been verified on the server.
+                  <strong>{ANNUAL_PASS_PLAN_NAME}</strong> ({formatInr(STUDENT_TOTAL_PAYABLE_INR)} incl. 18% GST) verified on server. Invoice logged for {candidateEmail || 'your account'}.
                 </p>
               </div>
               {receiptInfo && (
                 <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-left space-y-1">
                   <div className="flex justify-between">
-                    <span className="text-slate-500 flex items-center gap-1"><Receipt className="w-3.5 h-3.5" /> Receipt No:</span>
+                    <span className="text-slate-500 flex items-center gap-1"><Receipt className="w-3.5 h-3.5" /> Invoice No:</span>
                     <span className="font-mono font-bold text-slate-900">{receiptInfo.receiptNumber}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-500">Status:</span>
-                    <span className="font-bold text-emerald-700">Paid &amp; Verified</span>
+                    <span className="text-slate-500">Badge &amp; Tools:</span>
+                    <span className="font-bold text-emerald-700">Verified Pass Active (1 Year)</span>
                   </div>
                 </div>
               )}

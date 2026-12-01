@@ -18,6 +18,17 @@ import {
   PAYWALL_UNLOCK_MESSAGE
 } from './jobAccess';
 import { validateSourceImageFile } from './imageCompression';
+import {
+  ANNUAL_PASS_PLAN_NAME,
+  PASS_INCLUDED_DIGITAL_TOOLS,
+  CHECKOUT_CONSENT_CLAUSES,
+  SUPPORT_EMAIL,
+  SUPPORT_PHONE_DISPLAY,
+  isValidGstin,
+  isValidUdyamNumber,
+  isCorporateEmailDomain
+} from './legalConstants';
+import { CreateJobSchema, CheckoutConsentSchema } from './validation';
 import { CandidateProfile, Company, Job } from '../types';
 
 test('GST registration fee calculation equals Rs 199 + 18% GST = Rs 234.82', () => {
@@ -217,4 +228,50 @@ test('Profile picture source validator rejects invalid mime types cleanly', () =
     type: 'image/webp'
   });
   assert.equal(validateSourceImageFile(webpFile), null);
+});
+
+test('Legal compliance: Annual Pass rebrand, KYC validators, 15-30d expiry & consent schemas', () => {
+  assert.equal(ANNUAL_PASS_PLAN_NAME, 'Annual Platform Access & Profile Verification Pass');
+  assert.equal(PASS_INCLUDED_DIGITAL_TOOLS.length, 4);
+  assert.ok(CHECKOUT_CONSENT_CLAUSES.noJobGuarantee.includes('does not guarantee'));
+  assert.ok(CHECKOUT_CONSENT_CLAUSES.thirdPartyEmployers.includes('third-party'));
+  assert.ok(CHECKOUT_CONSENT_CLAUSES.refundAndPolicies.includes('non-refundable'));
+  assert.equal(SUPPORT_EMAIL, 'support@rozgarx.com');
+  assert.equal(SUPPORT_PHONE_DISPLAY, '1800 220 555');
+
+  assert.equal(isValidGstin('27AABCA1234B1Z5'), true);
+  assert.equal(isValidGstin('INVALID_GST'), false);
+  assert.equal(isValidUdyamNumber('UDYAM-MH-15-0012345'), true);
+  assert.equal(isValidUdyamNumber('UDYAM-123'), false);
+  assert.equal(isCorporateEmailDomain('hr@apexauto.com'), true);
+  assert.equal(isCorporateEmailDomain('hr@gmail.com'), false);
+
+  assert.equal(
+    CheckoutConsentSchema.safeParse({
+      noJobGuarantee: true,
+      thirdPartyEmployers: true,
+      refundAndPolicies: false
+    }).success,
+    false
+  );
+  assert.equal(
+    CheckoutConsentSchema.safeParse({
+      noJobGuarantee: true,
+      thirdPartyEmployers: true,
+      refundAndPolicies: true
+    }).success,
+    true
+  );
+
+  const baseJob = {
+    title: 'CNC Operator',
+    category: 'Manufacturing',
+    description: 'Operate precision CNC machine safely.',
+    salaryMin: 18000,
+    salaryMax: 25000
+  };
+  assert.equal(CreateJobSchema.safeParse({ ...baseJob, validityDays: 14 }).success, false);
+  assert.equal(CreateJobSchema.safeParse({ ...baseJob, validityDays: 31 }).success, false);
+  assert.equal(CreateJobSchema.safeParse({ ...baseJob, validityDays: 15 }).success, true);
+  assert.equal(CreateJobSchema.safeParse({ ...baseJob, validityDays: 30 }).success, true);
 });

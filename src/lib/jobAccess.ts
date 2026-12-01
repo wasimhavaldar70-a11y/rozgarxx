@@ -2,7 +2,7 @@ import { Company, Job, CandidateProfile, UserRole } from '../types';
 import { formatWhatsAppNumber } from './pricing';
 
 export const PAYWALL_UNLOCK_MESSAGE =
-  'Register for ₹199 + 18% GST to unlock company details and connect directly with employers.';
+  'Activate your ₹199 + 18% GST (₹234.82) Annual Platform Access & Profile Verification Pass to unlock verified company details, ATS tools, and direct HR chat.';
 
 /**
  * Determines whether the current viewer is allowed to see full company details,

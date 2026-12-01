@@ -6,6 +6,13 @@ import { checkRateLimit } from '@/src/lib/rateLimit';
 import { safeErrorResponse } from '@/src/lib/safeError';
 import { RegistrationFeeActionSchema, validatePayload } from '@/src/lib/validation';
 import {
+  ANNUAL_PASS_PLAN_NAME,
+  PASS_INCLUDED_DIGITAL_TOOLS,
+  extractClientIp,
+  recordConsentAuditLog
+} from '@/src/lib/legalCompliance';
+import { sendAndLogPaymentInvoiceEmail } from '@/src/lib/emailService';
+import {
   STUDENT_BASE_FEE_INR,
   GST_RATE_PERCENT,
   STUDENT_GST_AMOUNT_INR,
@@ -35,25 +42,46 @@ export async function GET(req: NextRequest) {
     const supabaseAdmin = getSupabaseAdmin();
     const { data: candidate } = await supabaseAdmin
       .from('candidates')
-      .select('id, full_name, email, mobile, district, registration_fee_paid, registration_fee_amount, registration_paid_at')
+      .select('id, full_name, email, mobile, district, registration_fee_paid, registration_fee_amount, registration_paid_at, registration_expires_at, pass_plan_name, profile_verified_badge')
       .eq('profile_id', user.id)
       .maybeSingle();
 
-    const { data: transactions } = await supabaseAdmin
-      .from('candidate_payments')
-      .select('id, candidate_id, user_id, base_amount, gst_rate, gst_amount, amount, currency, payment_purpose, payment_gateway, order_id, payment_id, status, receipt_number, failure_reason, verified_at, created_at')
-      .eq('user_id', user.id)
-      .order('created_at', { ascending: false })
-      .limit(20);
+    const [{ data: transactions }, { data: emailReceipts }, { data: consentLogs }] = await Promise.all([
+      supabaseAdmin
+        .from('candidate_payments')
+        .select('id, candidate_id, user_id, base_amount, gst_rate, gst_amount, amount, currency, payment_purpose, payment_gateway, order_id, payment_id, status, receipt_number, failure_reason, verified_at, created_at')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+        .limit(20),
+      supabaseAdmin
+        .from('email_delivery_logs')
+        .select('id, email_type, subject, reference_id, delivery_status, provider, client_ip, payload_snapshot, sent_at')
+        .eq('user_id', user.id)
+        .order('sent_at', { ascending: false })
+        .limit(15),
+      supabaseAdmin
+        .from('legal_acceptances')
+        .select('id, policy_version, consent_context, payment_order_id, ip_address, accepted_non_guarantee, accepted_third_party_employers, accepted_refund_policy, accepted_at')
+        .eq('user_id', user.id)
+        .order('accepted_at', { ascending: false })
+        .limit(10)
+    ]);
 
     const txList = transactions || [];
     const latestPaid = txList.find((t) => t.status === 'paid') || null;
-    const feePaid = Boolean(candidate?.registration_fee_paid) || Boolean(latestPaid);
+    const notExpired =
+      !candidate?.registration_expires_at ||
+      new Date(candidate.registration_expires_at).getTime() > Date.now();
+    const feePaid = (Boolean(candidate?.registration_fee_paid) || Boolean(latestPaid)) && notExpired;
 
     return NextResponse.json({
       success: true,
+      planName: candidate?.pass_plan_name || ANNUAL_PASS_PLAN_NAME,
+      includedDigitalTools: PASS_INCLUDED_DIGITAL_TOOLS,
       feeBreakdown: getStudentRegistrationFeeBreakdown(),
       feePaid,
+      profileVerifiedBadge: Boolean(candidate?.profile_verified_badge) && feePaid,
+      expiresAt: candidate?.registration_expires_at || null,
       paidAmount: Number(candidate?.registration_fee_amount || latestPaid?.amount || (feePaid ? STUDENT_TOTAL_PAYABLE_INR : 0)),
       paidAt: candidate?.registration_paid_at || latestPaid?.verified_at || latestPaid?.created_at || null,
       candidate: candidate
@@ -66,7 +94,9 @@ export async function GET(req: NextRequest) {
           }
         : null,
       latestPayment: latestPaid,
-      transactions: txList
+      transactions: txList,
+      emailReceipts: emailReceipts || [],
+      consentLogs: consentLogs || []
     });
   } catch (err: unknown) {
     return safeErrorResponse({
@@ -173,7 +203,9 @@ export async function POST(req: NextRequest) {
     // ACTION 1: CREATE ORDER (Rs. 199.00 + 18% GST Rs. 35.82 = Rs. 234.82)
     // =========================================================================
     if (payload.action === 'create_order') {
-      // Duplicate payment guard
+      const consent = payload.consent;
+
+      // Duplicate payment guard (unless previous pass already expired after 1 year)
       const { data: existingPaid } = await supabaseAdmin
         .from('candidate_payments')
         .select('id, order_id, payment_id, receipt_number, verified_at, amount')
@@ -189,7 +221,7 @@ export async function POST(req: NextRequest) {
             alreadyPaid: true,
             feePaid: true,
             receiptNumber: existingPaid?.receipt_number || null,
-            error: 'Registration fee has already been paid. Duplicate payment blocked.'
+            error: 'Your Annual Platform Access Pass is already active. Duplicate payment blocked.'
           },
           { status: 409 }
         );
@@ -213,6 +245,7 @@ export async function POST(req: NextRequest) {
               candidate_id: candidate.id,
               user_id: user.id,
               purpose: 'candidate_registration',
+              plan_name: ANNUAL_PASS_PLAN_NAME,
               base_amount: String(STUDENT_BASE_FEE_INR),
               gst_rate: String(GST_RATE_PERCENT),
               gst_amount: String(STUDENT_GST_AMOUNT_INR)
@@ -230,6 +263,19 @@ export async function POST(req: NextRequest) {
           });
         }
 
+        const consentAudit = await recordConsentAuditLog({
+          userId: user.id,
+          role: 'candidate',
+          acceptedTerms: consent.refundAndPolicies,
+          acceptedPrivacy: consent.refundAndPolicies,
+          acceptedRefundPolicy: consent.refundAndPolicies,
+          acceptedNonGuarantee: consent.noJobGuarantee,
+          acceptedThirdPartyEmployers: consent.thirdPartyEmployers,
+          consentContext: 'checkout_payment',
+          paymentOrderId: rzpData.id,
+          headers: req.headers
+        });
+
         const { error: insertOrderErr } = await supabaseAdmin.from('candidate_payments').insert({
           candidate_id: candidate.id,
           user_id: user.id,
@@ -242,7 +288,12 @@ export async function POST(req: NextRequest) {
           payment_gateway: 'razorpay',
           order_id: rzpData.id,
           status: 'pending',
-          metadata: { receiptCode }
+          metadata: {
+            receiptCode,
+            planName: ANNUAL_PASS_PLAN_NAME,
+            consentId: consentAudit?.id || null,
+            consentIp: consentAudit?.ip_address || extractClientIp(req.headers)
+          }
         });
 
         if (insertOrderErr) {
@@ -259,6 +310,9 @@ export async function POST(req: NextRequest) {
           gatewayMode: 'razorpay_live',
           keyId: razorpayKeyId,
           orderId: rzpData.id,
+          planName: ANNUAL_PASS_PLAN_NAME,
+          includedDigitalTools: PASS_INCLUDED_DIGITAL_TOOLS,
+          consentAuditId: consentAudit?.id || null,
           amount: STUDENT_TOTAL_PAISE,
           amountPaise: STUDENT_TOTAL_PAISE,
           amountInr: STUDENT_TOTAL_PAYABLE_INR,
@@ -274,6 +328,19 @@ export async function POST(req: NextRequest) {
 
       // Sandbox Test Gateway Order (still tracked & server-verified in candidate_payments)
       const sandboxOrderId = `order_sandbox_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
+      const consentAudit = await recordConsentAuditLog({
+        userId: user.id,
+        role: 'candidate',
+        acceptedTerms: consent.refundAndPolicies,
+        acceptedPrivacy: consent.refundAndPolicies,
+        acceptedRefundPolicy: consent.refundAndPolicies,
+        acceptedNonGuarantee: consent.noJobGuarantee,
+        acceptedThirdPartyEmployers: consent.thirdPartyEmployers,
+        consentContext: 'checkout_payment',
+        paymentOrderId: sandboxOrderId,
+        headers: req.headers
+      });
+
       const { error: sandboxInsertErr } = await supabaseAdmin.from('candidate_payments').insert({
         candidate_id: candidate.id,
         user_id: user.id,
@@ -286,7 +353,12 @@ export async function POST(req: NextRequest) {
         payment_gateway: 'razorpay_test_mode',
         order_id: sandboxOrderId,
         status: 'pending',
-        metadata: { mode: 'sandbox_test' }
+        metadata: {
+          mode: 'sandbox_test',
+          planName: ANNUAL_PASS_PLAN_NAME,
+          consentId: consentAudit?.id || null,
+          consentIp: consentAudit?.ip_address || extractClientIp(req.headers)
+        }
       });
 
       if (sandboxInsertErr) {
@@ -303,6 +375,9 @@ export async function POST(req: NextRequest) {
         gatewayMode: 'sandbox_test',
         keyId: null,
         orderId: sandboxOrderId,
+        planName: ANNUAL_PASS_PLAN_NAME,
+        includedDigitalTools: PASS_INCLUDED_DIGITAL_TOOLS,
+        consentAuditId: consentAudit?.id || null,
         amount: STUDENT_TOTAL_PAISE,
         amountPaise: STUDENT_TOTAL_PAISE,
         amountInr: STUDENT_TOTAL_PAYABLE_INR,
@@ -468,7 +543,9 @@ export async function POST(req: NextRequest) {
       }
 
       const paidNowIso = new Date().toISOString();
+      const expiresAtIso = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
       const receiptNumber = generateReceiptNumber(verifiedPaymentId);
+      const clientIp = extractClientIp(req.headers);
 
       const { data: updatedPayment, error: payUpdateErr } = await supabaseAdmin
         .from('candidate_payments')
@@ -499,6 +576,9 @@ export async function POST(req: NextRequest) {
           registration_fee_paid: true,
           registration_fee_amount: STUDENT_TOTAL_PAYABLE_INR,
           registration_paid_at: paidNowIso,
+          registration_expires_at: expiresAtIso,
+          pass_plan_name: ANNUAL_PASS_PLAN_NAME,
+          profile_verified_badge: true,
           updated_at: paidNowIso
         })
         .eq('id', candidate.id);
@@ -512,12 +592,26 @@ export async function POST(req: NextRequest) {
         });
       }
 
+      const emailReceipt = candidate.email
+        ? await sendAndLogPaymentInvoiceEmail({
+            userId: user.id,
+            recipientEmail: candidate.email,
+            studentName: candidate.full_name || 'Student Candidate',
+            receiptNumber,
+            orderId,
+            paymentId: verifiedPaymentId,
+            paidAtIso: paidNowIso,
+            expiresAtIso,
+            clientIp
+          })
+        : null;
+
       // Write notification and audit log
       await supabaseAdmin.from('notifications').insert({
         user_id: user.id,
         role: 'candidate',
-        title: 'Registration Payment Confirmed',
-        message: `Paid Rs ${STUDENT_TOTAL_PAYABLE_INR.toFixed(2)} (incl. 18% GST). Receipt ${receiptNumber}. All employer company details, WhatsApp, and HR Direct Chat are now unlocked.`,
+        title: 'Annual Platform Access Pass Activated',
+        message: `Paid Rs ${STUDENT_TOTAL_PAYABLE_INR.toFixed(2)} (incl. 18% GST) for ${ANNUAL_PASS_PLAN_NAME}. Invoice ${receiptNumber}. Verified company details, WhatsApp, ATS Resume Builder & Direct HR Chat unlocked for 1 year.`,
         type: 'success',
         link: '/candidate/dashboard'
       });
@@ -528,13 +622,17 @@ export async function POST(req: NextRequest) {
         action: 'CANDIDATE_REGISTRATION_PAID',
         target_type: 'payment',
         target_id: candidate.id,
-        details: `Verified ${orderRow.payment_gateway} payment Rs ${STUDENT_TOTAL_PAYABLE_INR.toFixed(2)} (Base Rs ${STUDENT_BASE_FEE_INR.toFixed(2)} + 18% GST Rs ${STUDENT_GST_AMOUNT_INR.toFixed(2)}) | Order ${orderId} | Receipt ${receiptNumber}`
+        details: `Verified ${orderRow.payment_gateway} payment Rs ${STUDENT_TOTAL_PAYABLE_INR.toFixed(2)} (${ANNUAL_PASS_PLAN_NAME}) | Order ${orderId} | Receipt ${receiptNumber} | IP ${clientIp} | InvoiceLog ${emailReceipt?.id || 'recorded'}`
       });
 
       return NextResponse.json({
         success: true,
         verified: true,
         feePaid: true,
+        profileVerifiedBadge: true,
+        planName: ANNUAL_PASS_PLAN_NAME,
+        includedDigitalTools: PASS_INCLUDED_DIGITAL_TOOLS,
+        expiresAt: expiresAtIso,
         amount: STUDENT_TOTAL_PAYABLE_INR,
         baseAmount: STUDENT_BASE_FEE_INR,
         gstRate: GST_RATE_PERCENT,
@@ -542,7 +640,8 @@ export async function POST(req: NextRequest) {
         receiptNumber,
         paidAt: paidNowIso,
         gatewayMode: isSandboxOrder ? 'sandbox_test' : 'razorpay_live',
-        payment: updatedPayment
+        payment: updatedPayment,
+        emailReceipt
       });
     }
 

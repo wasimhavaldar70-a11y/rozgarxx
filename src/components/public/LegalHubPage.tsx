@@ -198,31 +198,23 @@ export const LEGAL_DOCS = [
         ]
       },
       {
-        "title": "10. Fees and Payments",
+        "title": "10. Fees, Annual Access Pass & Pre-Payment Consent",
         "content": [
-          "RozgarX may provide free and paid services for job seekers and employers.",
-          "### Candidate Registration Fee – ₹199",
-          "RozgarX may charge candidates a registration fee of ₹199 for access to designated candidate registration and profile-related services.",
-          "The fee and the services included will be clearly displayed before the candidate completes payment.",
-          "The registration service may include:",
-          "1. Candidate account registration.",
-          "2. Candidate profile creation.",
-          "3. Professional information and skill submission.",
-          "4. Eligibility for candidate-job matching.",
-          "5. Profile discoverability by verified employers, subject to candidate consent and visibility settings.",
-          "6. Access to applicable job discovery and application features.",
-          "**Payment Conditions:**",
-          "- The registration fee is ₹199.",
-          "- The payment is for the specified platform services, not for securing employment.",
+          "RozgarX may provide free job browsing and optional paid digital career tools for job seekers and employers.",
+          "### Annual Platform Access & Profile Verification Pass (₹199.00 + 18% GST = ₹234.82)",
+          "Candidates may purchase a 1-year (365-day) Annual Platform Access & Profile Verification Pass for ₹199.00 + 18% GST (₹35.82) = ₹234.82 total payable.",
+          "Upon verified Razorpay checkout, RozgarX immediately delivers tangible digital tools:",
+          "1. Automated ATS Resume / CV Builder & Private Resume Vault.",
+          "2. Verified Annual Pass Profile Badge highlighted across verified employer search.",
+          "3. Full 1-year access to KYC-verified employer company names, office locations, HR phone & WhatsApp numbers, and Direct HR Chat.",
+          "4. Automated Tax Invoice email receipt & timestamped job application confirmation emails.",
+          "**Mandatory Pre-Payment Checkboxes & Conditions:**",
+          "- Before initiating Razorpay checkout, every student must affirmatively tick three separate 'I Agree' boxes acknowledging: (a) No Job Guarantee, (b) Third-Party Employer Independence, and (c) Non-Refundable Digital Service Policy upon pass activation.",
+          "- RozgarX records the user's client IP address, UTC timestamp, user-agent, and consent snapshot as an immutable Proof of Delivery audit trail.",
           "- Payment does not guarantee interviews, employer responses, job offers or selection.",
-          "- No recurring subscription will be charged unless separately disclosed and expressly authorized.",
-          "- Applicable taxes, if any, will be disclosed at checkout.",
-          "- A payment receipt or confirmation will be provided.",
-          "- Refund requests will be evaluated under the published Refund & Cancellation Policy and applicable consumer laws.",
-          "RozgarX will not represent payment as a guarantee of employment.",
-          "### Employer Subscriptions & Services",
-          "Applicable charges for employer job posting credits, featured listings, or subscription packages will be displayed before purchase.",
-          "Payment does not guarantee candidate selection or hiring outcomes."
+          "- No recurring auto-debit will be charged without separate explicit authorization.",
+          "### Employer KYC, Auto-Expiry & Subscriptions",
+          "Employers must complete KYC (15-digit GSTIN, Udyam Registration Certificate, or verified corporate email domain + proof document) before publishing jobs. All published vacancies carry a strict 15 to 30 day auto-expiry limit to prevent stale or filled postings."
         ]
       },
       {
@@ -347,13 +339,11 @@ export const LEGAL_DOCS = [
           "- Company details.",
           "- Business verification documents, where required.",
           "- Job postings and recruitment information.",
-          "### C. Technical Information",
-          "- IP address.",
-          "- Browser information.",
-          "- Device information.",
-          "- Website activity.",
-          "- Login timestamps.",
-          "- Cookies and similar technologies."
+          "### C. Technical & Proof-of-Delivery Audit Information",
+          "- Client IP address, HTTP headers, and user-agent string logged upon legal consent acceptance.",
+          "- UTC timestamps of signup and pre-payment checkbox agreements (No Job Guarantee, Third-Party Employers, Refund Policy).",
+          "- GST Invoice receipts, Razorpay order/payment IDs, and job application confirmation email delivery logs.",
+          "- Browser/device diagnostics, login timestamps, and security cookies."
         ]
       },
       {
@@ -516,15 +506,15 @@ export const LEGAL_DOCS = [
         ]
       },
       {
-        "title": "Candidate Registration Fee (₹199)",
+        "title": "Annual Platform Access & Profile Verification Pass (₹199 + 18% GST)",
         "content": [
-          "RozgarX may charge candidates a registration fee of ₹199 for access to designated candidate registration and profile-related services.",
-          "The registration service includes: Account registration, profile creation, professional skill submission, eligibility for candidate-job matching, opt-in profile discoverability by verified employers, and job application features.",
+          "RozgarX offers an optional 1-year Annual Platform Access & Profile Verification Pass (₹199.00 + ₹35.82 GST = ₹234.82 total).",
+          "Instant digital deliverables unlocked on activation: Automated ATS Resume Builder, Verified Profile Badge, Verified Employer Contact/WhatsApp & Direct HR Chat Access, and Email Delivery Receipts.",
           "**Important Conditions:**",
-          "- The ₹199 fee is strictly for specified platform access and profile features, NOT for securing employment.",
-          "- Payment does not guarantee interviews, employer callbacks, or job offers.",
-          "- No recurring subscription will be charged without separate affirmative disclosure and authorization.",
-          "- Refund requests are assessed under our Refund & Cancellation Policy."
+          "- The ₹234.82 Annual Pass pays for 1-year platform access and digital tools ONLY, NOT for securing employment or guaranteed interviews.",
+          "- All hiring decisions, salary packages, and interview scheduling belong exclusively to independent KYC-verified third-party employers.",
+          "- Your checkbox consent IP address, timestamp, tax invoice, and application email confirmations are logged as audit proof.",
+          "- Once activated, this digital pass is non-refundable except in verified duplicate payment or technical failure cases."
         ]
       },
       {
@@ -566,11 +556,11 @@ export const LEGAL_DOCS = [
         ]
       },
       {
-        "title": "Candidate Discovery Access & Verification",
+        "title": "Mandatory Business KYC & 15–30 Day Listing Expiry",
         "content": [
-          "Access to search and discover candidate profiles is restricted strictly to verified employers.",
-          "Candidate profiles are searchable only when the candidate has actively granted opt-in discoverability.",
-          "RozgarX reserves the right to request business verification documents (Udyam, GSTIN, CIN) and to revoke or suspend employer search privileges immediately if misuse or unauthorized access is detected."
+          "To protect job seekers against fake or expired vacancies, job posting on RozgarX is restricted strictly to employers who pass mandatory Company KYC verification (valid 15-digit GSTIN, Udyam Registration number, verified corporate email domain, and business registration document upload).",
+          "Candidate profile discovery is granted only when the candidate has explicitly opted into discoverability.",
+          "Every published job listing carries an automated 15 to 30 day validity window and automatically transitions to 'Expired' once its deadline or 30-day maximum window elapses."
         ]
       }
     ]
@@ -587,53 +577,55 @@ export const LEGAL_DOCS = [
     "rawText": "REFUND & CANCELLATION POLICY\n\n## 1. General Policy\n\nRozgarX may provide free and paid services.\n\nAll applicable prices and service conditions will be displayed before payment.\n\n## 2. Paid Services\n\nPaid services may include:\n\n- Premium candidate services.\n- Profile-related services.\n- Employer subscriptions.\n- Featured job listings.\n- Promotional recruitment services.\n\nThe exact services included in each purchase will be communicated at checkout.\n\n## 3. Refund Eligibility\n\nRefund requests will be assessed according to:\n\n- The service purchased.\n- Whether the service was delivered.\n- Duplicate or incorrect transactions.\n- Unauthorized transactions.\n- Technical failures.\n- Applicable consumer protection laws.\n\n## 4. Non-Guarantee of Employment\n\nPayment for a RozgarX service does not guarantee:\n\n- A job.\n- An interview.\n- Employer contact.\n- Candidate selection.\n- A particular salary.\n- Employment within a specified period.\n\n## 5. Refund Requests\n\nUsers may submit refund requests through:\n\nEmail: support@rozgarx.com\n\nRequests should include:\n\n- Registered mobile number.\n- Transaction reference.\n- Payment date.\n- Reason for requesting a refund.\n\nApproved refunds will be processed through the original payment method or another lawful method, subject to applicable payment-provider timelines.\n\n## 6. Statutory Rights\n\nNothing in this policy removes any consumer rights available under applicable Indian law.\n\n---\n\n",
     "sections": [
       {
-        "title": "1. Payment & Registration Fee",
+        "title": "1. Annual Platform Access & Non-Refundable Digital Service Policy",
         "content": [
-          "Candidates may be charged ₹199 for the registration services displayed on the RozgarX website.",
-          "The applicable fee and included services will be disclosed before payment."
+          "Students may optionally purchase the 1-year Annual Platform Access & Profile Verification Pass for ₹199.00 + 18% GST (₹35.82) = ₹234.82 total.",
+          "Upon verified payment, RozgarX immediately activates digital tools on your account: Automated ATS Resume Builder, Verified Profile Badge, KYC-Verified Company Directory, WhatsApp & Direct HR Chat Access, and Tax Invoice Email Proof.",
+          "**Non-Refundable Once Activated:** Because these digital platform tools and verified access rights are provisioned instantaneously, the ₹234.82 Annual Pass is strictly non-refundable once the account tools are activated, except for the verified exception grounds in Section 2."
         ]
       },
       {
-        "title": "2. Eligible Refund Situations",
+        "title": "2. Eligible Exception Grounds for Refund",
         "content": [
-          "A refund request may be considered in the following situations:",
-          "- Duplicate payment for the same registration.",
-          "- Payment deducted but registration not successfully activated.",
-          "- Technical failure preventing delivery of the purchased service.",
-          "- Unauthorized transactions, subject to investigation.",
-          "- Other circumstances where a refund is required under applicable law."
+          "A full refund request will be honored only in the following verified exception situations:",
+          "- Duplicate payment deducted twice for the same student account / Annual Pass.",
+          "- Payment debited from bank/UPI while account pass remained unactivated due to gateway/server failure.",
+          "- Verified technical error preventing delivery of the digital platform tools within 24 hours of reporting.",
+          "- Proven unauthorized/fraudulent card transaction reported through banking channels.",
+          "- Other circumstances where a refund is mandated under applicable Indian Consumer Protection law."
         ]
       },
       {
-        "title": "3. Refund Assessment",
+        "title": "3. Audit Trail & Chargeback Dispute Verification",
         "content": [
-          "Refund requests will be reviewed using transaction records, payment gateway information and service activation records."
+          "To ensure transparency and prevent payment disputes, RozgarX logs an immutable Proof-of-Delivery record for every paid pass: client IP address, UTC consent timestamp, the 3 checked disclaimer agreements, server Razorpay verification signature, Tax Invoice email log, and subsequent job application confirmation email logs.",
+          "All refund reviews verify transaction records, webhook capture events, and pass activation logs."
         ]
       },
       {
-        "title": "4. Refund Procedure",
+        "title": "4. Refund Request Procedure & Timeline",
         "content": [
-          "Candidates may contact RozgarX with:",
-          "- Registered mobile number.",
-          "- Transaction ID.",
-          "- Payment date.",
-          "- Description of the issue.",
-          "Approved refunds will be processed through the original payment method wherever possible, subject to payment provider procedures and applicable law."
+          "Eligible refund requests must be submitted within 7 days of transaction to Customer Support with:",
+          "- Registered mobile number and email address.",
+          "- Razorpay Order ID / Payment ID / Invoice Number.",
+          "- Bank/UPI debit date and reason for exception claim.",
+          "Verified refunds are credited back to the original payment source within 5–7 business days via Razorpay."
         ]
       },
       {
-        "title": "5. No Employment Guarantee",
+        "title": "5. No Employment or Interview Guarantee",
         "content": [
-          "The ₹199 registration fee is for the specified RozgarX platform services.",
-          "It is not a payment for guaranteed employment, interviews or selection."
+          "The ₹199.00 + 18% GST (₹234.82) fee pays strictly for 1-year access to RozgarX digital career tools and employer contact directory.",
+          "It is never a fee or guarantee for interviews, shortlisting, employer callbacks, or job placement."
         ]
       },
       {
-        "title": "6. Statutory Rights & Support",
+        "title": "6. Mandatory Consumer Protection Support Contact",
         "content": [
-          "Nothing in this policy restricts consumer rights available under applicable Indian law.",
-          "Support Email: support@rozgarx.com",
-          "Postal Address: Peth Vadgaon, Kolhapur, Maharashtra 416112, India"
+          "In compliance with India's Consumer Protection (E-Commerce) Rules, 2020:",
+          "Customer Support Email: support@rozgarx.com",
+          "Toll-Free Helpline: 1800 220 555 (Mon–Sat, 9:00 AM – 6:00 PM IST)",
+          "Postal Address: Main Road, Peth Vadgaon, Kolhapur, Maharashtra 416112, India"
         ]
       }
     ]
@@ -653,15 +645,11 @@ export const LEGAL_DOCS = [
         "title": "",
         "content": [
           "DISCLAIMER",
-          "RozgarX is a technology platform that facilitates connections between job seekers and employers.",
-          "RozgarX does not guarantee employment, candidate selection, interviews or successful recruitment.",
-          "Job descriptions, employer information, salary details and vacancy availability may be supplied by third parties.",
-          "Although RozgarX may implement verification and moderation processes, it cannot guarantee the accuracy or legitimacy of every employer, vacancy or candidate submission.",
-          "Users should independently verify important information before making employment-related decisions.",
-          "Employers are solely responsible for their recruitment and hiring decisions.",
-          "Candidates are responsible for reviewing employment conditions before accepting any offer.",
-          "RozgarX does not act as an employer for vacancies advertised by third-party employers.",
-          "---"
+          "RozgarX is an online job-board technology intermediary platform under Section 79 of the Information Technology Act, 2000 — NOT a recruitment agency or manpower contractor.",
+          "Paying ₹199.00 + 18% GST (₹234.82) for the Annual Platform Access & Profile Verification Pass provides 1-year access to instant digital tools (Automated ATS Resume Builder, Verified Profile Badge, Verified Employer Directory, WhatsApp/HR Chat) and does NOT guarantee an interview, callback, or job offer.",
+          "Hiring decisions, salary offers, interview scheduling, and employment contracts are determined solely by the respective third-party employers.",
+          "Every employer is required to complete business KYC (GSTIN, Udyam Registration Certificate, or verified corporate email) prior to publishing jobs, and all active listings automatically expire after 15 to 30 days to minimize stale or inactive vacancies.",
+          "Users must independently verify final employment letters before accepting an offer or making financial commitments."
         ]
       }
     ]
@@ -732,7 +720,7 @@ export const LEGAL_DOCS = [
           "- Incorrect candidate or company information.",
           "- Privacy violations or unauthorized access to candidate profiles.",
           "- Unauthorized account activity or security breaches.",
-          "- Payment-related issues or refund disputes regarding the ₹199 registration fee.",
+          "- Payment-related issues, GST invoices, or duplicate-charge refund claims regarding the ₹199 + 18% GST (₹234.82) Annual Platform Access & Profile Verification Pass.",
           "- Misuse of personal information or resume scraping.",
           "- Harassment or unprofessional communication."
         ]
@@ -741,7 +729,9 @@ export const LEGAL_DOCS = [
         "title": "2. How to Submit a Grievance",
         "content": [
           "Users can submit formal complaints through:",
-          "Email: grievance@rozgarx.com",
+          "Customer Support Email: support@rozgarx.com",
+          "Grievance Email: grievance@rozgarx.com",
+          "Toll-Free Customer Helpline: 1800 220 555 (Mon–Sat, 9:00 AM – 6:00 PM IST)",
           "Website: https://rozgarx.com/grievance-redressal",
           "Postal Address: RozgarX Grievance Redressal, Peth Vadgaon, Kolhapur, Maharashtra 416112, India.",
           "Please provide your registered mobile number, email, transaction reference (if applicable), and full description of the issue."
@@ -866,7 +856,7 @@ export const LegalHubPage: React.FC<LegalHubPageProps> = ({ initialDoc = 'terms'
                 India Jurisdiction • Kolhapur, Maharashtra
               </span>
               <span className="text-slate-400 text-xs hidden sm:inline">
-                Last Updated: 16 Nov 2026
+                Last Updated: 01 Dec 2026
               </span>
             </div>
           </div>
@@ -877,7 +867,7 @@ export const LegalHubPage: React.FC<LegalHubPageProps> = ({ initialDoc = 'terms'
                 RozgarX Legal & Compliance Hub
               </h1>
               <p className="text-slate-400 text-sm mt-1 max-w-2xl">
-                Official terms, candidate registration fee (₹199), opt-in discoverability standards, refund policies, and statutory grievance mechanisms.
+                Official terms for the Annual Platform Access &amp; Profile Verification Pass (₹199 + 18% GST), employer GSTIN/Udyam KYC, 15–30 day job auto-expiry, IP consent audit trails, and Consumer Protection E-Commerce Rules compliance.
               </p>
             </div>
 
@@ -1003,20 +993,20 @@ export const LegalHubPage: React.FC<LegalHubPageProps> = ({ initialDoc = 'terms'
               </div>
             </div>
 
-            {/* Candidate Registration Fee & Non-Guarantee Notice */}
+            {/* Annual Pass & Non-Guarantee Notice */}
             <div className="bg-gradient-to-br from-blue-50 to-indigo-50/60 p-4 rounded-2xl border border-blue-200/80 space-y-2.5">
               <div className="flex items-center gap-2 text-blue-900 font-bold text-xs">
                 <CreditCard className="w-4 h-4 text-blue-600 shrink-0" />
-                <span>Candidate Registration Fee – ₹199</span>
+                <span>Annual Platform Access Pass (₹199 + 18% GST)</span>
               </div>
               <p className="text-[11px] text-blue-950 leading-relaxed">
-                The ₹199 fee provides platform account creation, profile management, and candidate matching eligibility. <strong>Payment does not guarantee interviews or employment.</strong>
+                Provides 1-year digital tools (ATS Resume Builder, Verified Profile Badge, Verified Employer Contacts &amp; HR Chat). <strong>Not a job guarantee; hiring rests solely with third-party employers.</strong>
               </p>
               <button
                 onClick={() => handleSelectDoc('refund')}
                 className="text-[11px] font-bold text-blue-700 hover:text-blue-900 inline-flex items-center gap-1"
               >
-                Read ₹199 Refund Terms →
+                Read Pass Refund Policy →
               </button>
             </div>
 
@@ -1090,7 +1080,7 @@ export const LegalHubPage: React.FC<LegalHubPageProps> = ({ initialDoc = 'terms'
                 <div className="flex items-center gap-3 text-xs text-slate-500">
                   <span className="flex items-center gap-1">
                     <Clock className="w-3.5 h-3.5 text-slate-400" />
-                    Last Updated: 16 Nov 2026
+                    Last Updated: 01 Dec 2026
                   </span>
                   <span>•</span>
                   <span>Jurisdiction: India (Kolhapur, Maharashtra)</span>
@@ -1112,10 +1102,10 @@ export const LegalHubPage: React.FC<LegalHubPageProps> = ({ initialDoc = 'terms'
                 <div className="p-4 bg-amber-50/80 border border-amber-200/80 rounded-xl space-y-2 text-xs text-amber-950 leading-relaxed">
                   <div className="flex items-center gap-2 font-bold text-amber-900">
                     <Info className="w-4 h-4 text-amber-700 shrink-0" />
-                    <span>Platform Operator & Business Status Disclosure</span>
+                    <span>Consumer Protection (E-Commerce) Rules &amp; Audit Trail Disclosure</span>
                   </div>
                   <p>
-                    RozgarX is a recruitment technology platform operated by an individual operator based in <strong>Peth Vadgaon, Kolhapur, Maharashtra, India</strong>. RozgarX is currently a brand name and is not represented as an incorporated company, LLP or other registered corporate legal entity. All applicable agreements are entered into with the actual legal person operating RozgarX.
+                    RozgarX is operated from <strong>Main Road, Peth Vadgaon, Kolhapur, Maharashtra 416112, India</strong> (Customer Support: <strong>support@rozgarx.com</strong> | Helpline: <strong>1800 220 555</strong>). Every employer completes GSTIN/Udyam/Domain KYC and vacancies auto-expire within 15–30 days. Student IP addresses, UTC timestamps, checkbox consent proofs, and Tax Invoice emails are stored immutably.
                   </p>
                 </div>
               )}
@@ -1124,10 +1114,10 @@ export const LegalHubPage: React.FC<LegalHubPageProps> = ({ initialDoc = 'terms'
                 <div className="p-4 bg-blue-50/80 border border-blue-200/80 rounded-xl space-y-1.5 text-xs text-blue-950 leading-relaxed">
                   <div className="flex items-center gap-2 font-bold text-blue-900">
                     <CreditCard className="w-4 h-4 text-blue-700 shrink-0" />
-                    <span>Candidate Registration Fee: ₹199 – Clear Non-Guarantee Mandate</span>
+                    <span>Annual Platform Access &amp; Profile Verification Pass (₹199 + 18% GST = ₹234.82)</span>
                   </div>
                   <p>
-                    The ₹199 candidate registration fee covers platform services, profile hosting, and matching eligibility. <strong>Payment does not guarantee job placement, interview calls, or employer selection.</strong> Refunds are governed exclusively by Section 2 (Duplicate transactions, non-activation, or technical failures).
+                    Upon checkout verification, digital tools (Automated ATS Resume Builder, Verified Profile Badge, Verified Employer Directory, WhatsApp &amp; Direct HR Chat) are immediately delivered to the user account, triggering instant email GST invoice &amp; IP consent archival. <strong>Because this constitutes a fulfilled digital service, the Annual Pass is non-refundable once activated</strong>, except in verified duplicate payment or technical failure cases. Paying for the pass does not guarantee job offers or interviews.
                   </p>
                 </div>
               )}

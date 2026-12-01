@@ -49,6 +49,12 @@ import { HRChatPanel } from '../chat/HRChatPanel';
 import { calculateProfileCompletion } from '../../lib/profileCompletion';
 import { compressImageToWebpUnder50KB } from '../../lib/imageCompression';
 import {
+  ANNUAL_PASS_PLAN_NAME,
+  PASS_INCLUDED_DIGITAL_TOOLS,
+  SUPPORT_EMAIL,
+  SUPPORT_PHONE_DISPLAY
+} from '../../lib/legalConstants';
+import {
   STUDENT_BASE_FEE_INR,
   GST_RATE_PERCENT,
   STUDENT_GST_AMOUNT_INR,
@@ -91,6 +97,18 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
   const [paymentSuccessMsg, setPaymentSuccessMsg] = useState('');
   const [showRazorpayModal, setShowRazorpayModal] = useState(false);
   const [paymentTransactions, setPaymentTransactions] = useState<CandidatePaymentTransaction[]>([]);
+  const [passExpiresAt, setPassExpiresAt] = useState<string | null>(null);
+  const [emailReceipts, setEmailReceipts] = useState<
+    Array<{
+      id: string;
+      email_type: string;
+      subject: string;
+      reference_id?: string | null;
+      delivery_status: string;
+      provider: string;
+      sent_at: string;
+    }>
+  >([]);
   const [chatUnreadCount, setChatUnreadCount] = useState(0);
 
   // Photo Upload State (< 50 KB WebP)
@@ -181,6 +199,12 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
         const feeData = await feeRes.json();
         if (feeData.success && Array.isArray(feeData.transactions)) {
           setPaymentTransactions(feeData.transactions);
+        }
+        if (feeData.expiresAt) {
+          setPassExpiresAt(feeData.expiresAt);
+        }
+        if (Array.isArray(feeData.emailReceipts)) {
+          setEmailReceipts(feeData.emailReceipts);
         }
       }
 
@@ -523,12 +547,13 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                   Welcome back, {profile?.fullName || user?.fullName}!
                 </h1>
                 {isAccessUnlocked ? (
-                  <span className="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap">
-                    Active Verified Access (₹234.82 Paid)
+                  <span className="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 whitespace-nowrap">
+                    <ShieldCheck className="w-3 h-3 text-emerald-700" />
+                    Verified Annual Pass Badge {passExpiresAt ? `(Valid till ${new Date(passExpiresAt).toLocaleDateString('en-IN')})` : ''}
                   </span>
                 ) : (
                   <span className="bg-amber-100 text-amber-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap">
-                    Registration Payment Pending (₹199 + 18% GST)
+                    Annual Access Pass Pending (₹199 + 18% GST)
                   </span>
                 )}
                 <span className="bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap">
@@ -703,27 +728,27 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
               </div>
             )}
 
-            {/* RAZORPAY REGISTRATION FEE GATE (₹199 + 18% GST = ₹234.82) */}
+            {/* RAZORPAY ANNUAL ACCESS PASS GATE (₹199 + 18% GST = ₹234.82) */}
             {!isAccessUnlocked && !['profile', 'resume', 'settings'].includes(activeTab) && (
               <div className="bg-white rounded-2xl border-2 border-amber-200 shadow-xs p-4 sm:p-7 space-y-5">
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-slate-100 pb-5">
                   <div className="min-w-0 space-y-1.5">
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold uppercase tracking-wider">
                       <Lock className="w-3.5 h-3.5 shrink-0" />
-                      Registration Payment Required
+                      {ANNUAL_PASS_PLAN_NAME}
                     </span>
                     <h2 className="text-lg sm:text-xl font-bold text-slate-900 leading-snug">
-                      Register for ₹199 + 18% GST to unlock company details and connect directly with employers.
+                      Activate the ₹199 + 18% GST (₹234.82) Annual Platform Access &amp; Profile Verification Pass.
                     </h2>
                     <p className="text-xs sm:text-sm text-slate-600 max-w-2xl leading-relaxed">
-                      Unlock verified employer names, office locations, HR mobile numbers, WhatsApp contact, and real-time Direct HR Chat across all 36 Maharashtra districts.
+                      Grants 1-year access to instant digital career tools, ATS Resume Builder, Verified Profile Badge, verified employer contacts, WhatsApp connect &amp; Direct HR Chat. Note: RozgarX is a job-board platform; hiring decisions rest solely with employers.
                     </p>
                   </div>
 
                   {/* GST Fee Breakdown Box */}
                   <div className="bg-indigo-50/90 border border-indigo-200 rounded-2xl px-4 py-3 text-xs space-y-1 shrink-0 min-w-[215px]">
                     <div className="flex justify-between text-slate-700">
-                      <span>Registration Fee:</span>
+                      <span>1-Year Annual Pass Fee:</span>
                       <span className="font-semibold">{formatInr(STUDENT_BASE_FEE_INR)}</span>
                     </div>
                     <div className="flex justify-between text-slate-700">
@@ -738,22 +763,12 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-700">
-                  <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                    <span>View full company profiles, exact office addresses &amp; locations</span>
-                  </div>
-                  <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                    <span>Chat directly with Company HR in real time &amp; message via WhatsApp</span>
-                  </div>
-                  <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                    <span>Unlock Smart Job Match, direct employer invitations &amp; GST receipt</span>
-                  </div>
-                  <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-start gap-2.5">
-                    <ShieldCheck className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
-                    <span>Razorpay server-verified payment • Zero extra placement commissions</span>
-                  </div>
+                  {PASS_INCLUDED_DIGITAL_TOOLS.map((tool) => (
+                    <div key={tool} className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-start gap-2.5">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                      <span>{tool}</span>
+                    </div>
+                  ))}
                 </div>
 
                 {paymentError && (
@@ -773,7 +788,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                     className="w-full sm:w-auto px-6 min-h-[46px] bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold text-sm rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <ShieldCheck className="w-4 h-4" />
-                    <span>Continue to Registration Payment ({formatInr(STUDENT_TOTAL_PAYABLE_INR)})</span>
+                    <span>Review Disclaimers &amp; Pay ({formatInr(STUDENT_TOTAL_PAYABLE_INR)})</span>
                   </button>
 
                   <div className="flex flex-wrap items-center justify-center sm:justify-end gap-3 text-xs">
@@ -1827,20 +1842,20 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                   </p>
                 </div>
 
-                {/* Registration Payment Receipts & Transaction History */}
+                {/* Annual Pass GST Invoices & Delivery Proof Receipts */}
                 <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <p className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                        <Receipt className="w-4 h-4 text-indigo-600" /> Registration Payment History &amp; GST Receipts
+                        <Receipt className="w-4 h-4 text-indigo-600" /> {ANNUAL_PASS_PLAN_NAME} — GST Invoices &amp; Proof of Delivery
                       </p>
                       <p className="text-[11px] text-slate-500">
-                        Platform Fee ₹199.00 + 18% GST ₹35.82 = ₹234.82 total.
+                        1-Year Pass Base ₹199.00 + 18% GST ₹35.82 = ₹234.82 total • Support: {SUPPORT_EMAIL} / {SUPPORT_PHONE_DISPLAY}
                       </p>
                     </div>
                   </div>
                   {paymentTransactions.length === 0 ? (
-                    <p className="text-xs text-slate-500">No registration payment transactions recorded yet.</p>
+                    <p className="text-xs text-slate-500">No pass payment transactions recorded yet.</p>
                   ) : (
                     <div className="space-y-2">
                       {paymentTransactions.map((tx) => (
@@ -1850,7 +1865,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                         >
                           <div>
                             <p className="font-bold text-slate-900">
-                              {tx.receiptNumber || tx.orderId || 'Registration Transaction'}
+                              {tx.receiptNumber || tx.orderId || 'Annual Pass Transaction'}
                             </p>
                             <p className="text-[11px] text-slate-500">
                               {new Date(tx.createdAt).toLocaleString('en-IN')} • {tx.paymentGateway}
@@ -1871,6 +1886,30 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                               {tx.status}
                             </span>
                           </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {emailReceipts.length > 0 && (
+                    <div className="pt-3 border-t border-slate-200 space-y-2">
+                      <p className="text-[11px] font-bold text-slate-800">
+                        Automated Email Receipts &amp; Confirmation Audit Log:
+                      </p>
+                      {emailReceipts.map((rec) => (
+                        <div
+                          key={rec.id}
+                          className="p-2.5 bg-white rounded-lg border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px]"
+                        >
+                          <div className="min-w-0">
+                            <p className="font-semibold text-slate-800 truncate">{rec.subject}</p>
+                            <p className="text-slate-500">
+                              Ref: {rec.reference_id || rec.id} • {new Date(rec.sent_at).toLocaleString('en-IN')}
+                            </p>
+                          </div>
+                          <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-bold uppercase text-[10px] shrink-0">
+                            {rec.delivery_status}
+                          </span>
                         </div>
                       ))}
                     </div>
@@ -2010,7 +2049,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
           await refreshCandidateProfile();
           await loadCandidateEnhancements();
           setPaymentSuccessMsg(
-            `Registration verified (${res.receiptNumber || 'Confirmed'})! Paid ₹234.82 (incl. 18% GST). Company details & Direct HR Chat unlocked.`
+            `${ANNUAL_PASS_PLAN_NAME} activated (${res.receiptNumber || 'Confirmed'})! Paid ₹234.82 (incl. 18% GST). Verified badge, ATS Resume Builder & Direct HR Chat unlocked.`
           );
         }}
         onPaymentFailure={(reason) => {

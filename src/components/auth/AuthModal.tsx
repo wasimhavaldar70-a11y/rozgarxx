@@ -331,7 +331,9 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
         password,
         mobile,
         district,
-        city: city || district
+        city: city || district,
+        termsConsent: agreeTerms,
+        ageConfirmed: confirmAdult
       });
 
       if (res.success) {
@@ -621,7 +623,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                             4
                           </div>
                           <span className={`${regStep === 4 ? 'font-semibold text-blue-900' : 'text-slate-500 hidden min-[370px]:inline'} whitespace-nowrap`}>
-                            ₹234.82 Fee
+                            ₹234.82 Annual Pass
                           </span>
                         </div>
                       </>
@@ -651,7 +653,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                         2
                       </div>
                       <span className={`${regStep === 4 ? 'font-semibold text-blue-900' : 'text-slate-500'} whitespace-nowrap`}>
-                        ₹199 + 18% GST Payment
+                        ₹234.82 Annual Pass
                       </span>
                     </div>
                   </>
@@ -1041,9 +1043,9 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                       </div>
 
                       <div className="p-3 bg-blue-50/70 border border-blue-200 rounded-xl text-[11px] text-slate-700 leading-relaxed space-y-1">
-                        <p className="font-bold text-slate-900">Registration Fee Breakdown:</p>
-                        <p>Platform Registration Fee: <strong>{formatInr(STUDENT_BASE_FEE_INR)}</strong> + GST ({GST_RATE_PERCENT}%): <strong>{formatInr(STUDENT_GST_AMOUNT_INR)}</strong> = Total Payable: <strong className="text-indigo-700">{formatInr(STUDENT_TOTAL_PAYABLE_INR)}</strong>.</p>
-                        <p className="text-slate-600">Unlocks company names, addresses, HR mobile/WhatsApp &amp; direct HR chat. Zero extra placement fees apply.</p>
+                        <p className="font-bold text-slate-900">Annual Platform Access &amp; Profile Verification Pass:</p>
+                        <p>1-Year Annual Pass Base Fee: <strong>{formatInr(STUDENT_BASE_FEE_INR)}</strong> + GST ({GST_RATE_PERCENT}%): <strong>{formatInr(STUDENT_GST_AMOUNT_INR)}</strong> = Total Payable: <strong className="text-indigo-700">{formatInr(STUDENT_TOTAL_PAYABLE_INR)}</strong>.</p>
+                        <p className="text-slate-600">Includes Automated ATS Resume Builder, Verified Profile Badge, instant WhatsApp/company unlock &amp; Direct HR Chat. Not a job guarantee.</p>
                       </div>
 
                       {/* Legal, Consent & Age Verification (India DPDP Act & GDPR Compliant) */}
@@ -1124,10 +1126,10 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                     <div className="space-y-4">
                       <div className="p-4 bg-gradient-to-br from-indigo-50 to-blue-50 border border-indigo-200 rounded-xl space-y-2.5">
                         <span className="text-[11px] font-bold text-indigo-700 uppercase tracking-wider block">
-                          Payment Breakdown
+                          Annual Platform Access &amp; Profile Verification Pass
                         </span>
                         <div className="flex justify-between text-xs text-slate-700">
-                          <span>Platform Registration Fee</span>
+                          <span>1-Year Platform Access &amp; Tools Pass</span>
                           <span className="font-semibold">{formatInr(STUDENT_BASE_FEE_INR)}</span>
                         </div>
                         <div className="flex justify-between text-xs text-slate-700">
@@ -1141,10 +1143,10 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                       </div>
 
                       <div className="text-[11px] text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
-                        <p className="font-semibold text-slate-800">Unlocks immediately after Razorpay verification:</p>
-                        <p>✓ Full verified company names, profiles &amp; office locations</p>
-                        <p>✓ HR mobile numbers &amp; direct WhatsApp contact</p>
-                        <p>✓ Real-time Direct HR Chat inside Student Dashboard</p>
+                        <p className="font-semibold text-slate-800">Digital perks activated immediately after review &amp; Razorpay payment:</p>
+                        <p>✓ Automated ATS Resume / CV Builder &amp; Verified Annual Pass Badge</p>
+                        <p>✓ Full verified company names, office locations &amp; WhatsApp connect (1 Year)</p>
+                        <p>✓ Real-time Direct HR Chat + GST Invoice &amp; application receipt emails</p>
                       </div>
 
                       <button
@@ -1155,7 +1157,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                         }}
                         className="w-full py-3 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
                       >
-                        Continue to Razorpay Payment ({formatInr(STUDENT_TOTAL_PAYABLE_INR)})
+                        Review Disclaimers &amp; Pay ({formatInr(STUDENT_TOTAL_PAYABLE_INR)})
                       </button>
 
                       <button

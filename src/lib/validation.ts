@@ -264,7 +264,9 @@ export const CreateJobSchema = z
     employerId: z.string().uuid('Employer ID must be a valid UUID').optional(),
     contactEmail: z.string().trim().email('Invalid contact email format').optional(),
     contactPhone: z.string().trim().regex(INDIAN_MOBILE_REGEX, 'Invalid contact phone format').optional(),
-    status: z.enum(['pending', 'approved', 'rejected', 'paused', 'closed']).optional()
+    validityDays: z.number().int().min(15, 'Job validity must be at least 15 days').max(30, 'Job validity cannot exceed 30 days').optional().default(30),
+    applicationDeadline: z.string().trim().max(32).optional(),
+    status: z.enum(['pending', 'approved', 'rejected', 'paused', 'closed', 'expired']).optional()
   })
   .strict()
   .refine((data) => data.experienceMaxYears >= data.experienceMinYears, {
@@ -316,10 +318,26 @@ export function validatePayload<T>(
 // ----------------------------------------------------------------------
 // 6. Registration Payment Action Schemas (POST /api/candidate/registration-fee)
 // ----------------------------------------------------------------------
+export const CheckoutConsentSchema = z
+  .object({
+    noJobGuarantee: z.literal(true, {
+      errorMap: () => ({ message: 'You must acknowledge the No Job Guarantee disclaimer before payment.' })
+    }),
+    thirdPartyEmployers: z.literal(true, {
+      errorMap: () => ({ message: 'You must acknowledge Third-Party Employer responsibility before payment.' })
+    }),
+    refundAndPolicies: z.literal(true, {
+      errorMap: () => ({ message: 'You must accept the Terms of Service, Privacy Policy, and Refund Policy.' })
+    }),
+    policyVersion: z.string().trim().max(40).optional()
+  })
+  .strict();
+
 export const RegistrationFeeActionSchema = z.discriminatedUnion('action', [
   z
     .object({
-      action: z.literal('create_order')
+      action: z.literal('create_order'),
+      consent: CheckoutConsentSchema
     })
     .strict(),
   z
@@ -339,6 +357,17 @@ export const RegistrationFeeActionSchema = z.discriminatedUnion('action', [
     })
     .strict()
 ]);
+
+// ----------------------------------------------------------------------
+// 9. Job Application Submission Schema (POST /api/jobs/apply)
+// ----------------------------------------------------------------------
+export const ApplyJobSchema = z
+  .object({
+    jobId: z.string().uuid('Valid database job UUID is required'),
+    coverMessage: z.string().trim().max(2000).optional().default(''),
+    resumeFileName: z.string().trim().max(200).optional()
+  })
+  .strict();
 
 // ----------------------------------------------------------------------
 // 7. Student Profile Update Schema (POST/PATCH /api/candidate/profile)

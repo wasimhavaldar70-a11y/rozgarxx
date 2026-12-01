@@ -44,6 +44,8 @@ export interface CompleteRegistrationCandidateParams {
   mobile: string;
   district: string;
   city?: string;
+  termsConsent?: boolean;
+  ageConfirmed?: boolean;
 }
 
 export interface CompleteRegistrationEmployerParams {
@@ -57,6 +59,8 @@ export interface CompleteRegistrationEmployerParams {
   district: string;
   city?: string;
   industry?: string;
+  termsConsent?: boolean;
+  ageConfirmed?: boolean;
 }
 
 export type CompleteRegistrationParams =

@@ -109,6 +109,106 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
   const [candSkillFilter, setCandSkillFilter] = useState('');
   const [candDistrictFilter, setCandDistrictFilter] = useState('All');
 
+  // Company KYC Compliance State
+  const [gstNumber, setGstNumber] = useState(companyProfile?.gstNumber || '');
+  const [udyamNumber, setUdyamNumber] = useState(companyProfile?.udyamNumber || '');
+  const [kycFile, setKycFile] = useState<File | null>(null);
+  const [kycSubmitting, setKycSubmitting] = useState(false);
+  const [kycStatusMsg, setKycStatusMsg] = useState('');
+  const [kycErrorMsg, setKycErrorMsg] = useState('');
+
+  useEffect(() => {
+    if (activeTab === 'company' && isSupabaseConfigured && supabase) {
+      supabase.auth.getSession().then(async ({ data }) => {
+        const token = data?.session?.access_token;
+        if (!token) return;
+        try {
+          const res = await fetch('/api/employer/kyc', {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          const json = await res.json();
+          if (res.ok && json?.company) {
+            setGstNumber(json.company.gst_number || '');
+            setUdyamNumber(json.company.udyam_number || '');
+            setCompany((prev) =>
+              prev
+                ? {
+                    ...prev,
+                    verificationStatus: json.company.verification_status || prev.verificationStatus,
+                    gstNumber: json.company.gst_number || prev.gstNumber,
+                    udyamNumber: json.company.udyam_number || prev.udyamNumber,
+                    officialDomainVerified: Boolean(json.company.official_domain_verified),
+                    kycDocumentPath: json.company.kyc_document_path || prev.kycDocumentPath,
+                    kycSubmittedAt: json.company.kyc_submitted_at || prev.kycSubmittedAt
+                  }
+                : prev
+            );
+          }
+        } catch {
+          // non-blocking
+        }
+      });
+    }
+  }, [activeTab]);
+
+  const handleSubmitCompanyKyc = async (overrideFile?: File | null) => {
+    if (!company) return;
+    setKycSubmitting(true);
+    setKycStatusMsg('');
+    setKycErrorMsg('');
+    try {
+      if (isSupabaseConfigured && supabase) {
+        const { data } = await supabase.auth.getSession();
+        const token = data?.session?.access_token;
+        if (token) {
+          const fd = new FormData();
+          fd.append('gstNumber', gstNumber.trim().toUpperCase());
+          fd.append('udyamNumber', udyamNumber.trim().toUpperCase());
+          fd.append('officialEmail', (company.contactEmail || user?.email || '').trim());
+          fd.append('documentType', 'GST / Udyam Business Certificate');
+          const fileToSend = overrideFile ?? kycFile;
+          if (fileToSend) fd.append('document', fileToSend);
+
+          const res = await fetch('/api/employer/kyc', {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${token}` },
+            body: fd
+          });
+          const json = await res.json();
+          if (!res.ok || !json.success) {
+            setKycErrorMsg(json.error || 'Failed to submit Company KYC.');
+            setKycSubmitting(false);
+            return;
+          }
+          if (json.company) {
+            setCompany({
+              ...company,
+              gstNumber: json.company.gst_number || gstNumber.trim().toUpperCase(),
+              udyamNumber: json.company.udyam_number || udyamNumber.trim().toUpperCase(),
+              officialDomainVerified: Boolean(json.company.official_domain_verified),
+              kycDocumentPath: json.company.kyc_document_path || company.kycDocumentPath,
+              verificationStatus: json.company.verification_status || company.verificationStatus
+            });
+          }
+          setKycStatusMsg(json.message || 'KYC submitted successfully for compliance verification.');
+          setKycFile(null);
+          setKycSubmitting(false);
+          return;
+        }
+      }
+      db.updateCompany(company.id, {
+        ...company,
+        gstNumber: gstNumber.trim().toUpperCase(),
+        udyamNumber: udyamNumber.trim().toUpperCase()
+      });
+      setKycStatusMsg('Company KYC saved locally.');
+    } catch {
+      setKycErrorMsg('Network error while submitting KYC verification.');
+    } finally {
+      setKycSubmitting(false);
+    }
+  };
+
   // Smart Talent Pool state
   const [selectedMatchingJobId, setSelectedMatchingJobId] = useState<string>('');
   const [invitationSuccessMsg, setInvitationSuccessMsg] = useState<string>('');
@@ -1104,11 +1204,11 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
             {/* COMPANY PROFILE & KYC VERIFICATION TAB (Section 7) */}
             {activeTab === 'company' && company && (
               <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-6">
-                <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
                   <div>
-                    <h3 className="font-bold text-slate-900 text-base">Company Profile & KYC</h3>
+                    <h3 className="font-bold text-slate-900 text-base">Company Profile &amp; Mandatory KYC</h3>
                     <p className="text-xs text-slate-500">
-                      Submit business documents (GSTIN / Udyam / Incorporation) to receive the verified badge.
+                      To prevent fake vacancies, job posting is unlocked only after GSTIN, Udyam Registration, or Official Business Email KYC verification.
                     </p>
                   </div>
                   <span
@@ -1118,9 +1218,32 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                         : 'bg-amber-100 text-amber-800'
                     }`}
                   >
-                    Status: {company.verificationStatus}
+                    KYC Status: {company.verificationStatus}
                   </span>
                 </div>
+
+                {company.verificationStatus !== 'Verified' && (
+                  <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2.5">
+                    <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                    <div>
+                      <p className="font-bold">Employer KYC Required Before Publishing Jobs</p>
+                      <p className="mt-0.5 text-amber-800">
+                        Enter a valid 15-digit GSTIN, Udyam Certificate number (UDYAM-XX-00-0000000), corporate HR email, or upload registration proof below.
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {kycErrorMsg && (
+                  <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium">
+                    {kycErrorMsg}
+                  </div>
+                )}
+                {kycStatusMsg && (
+                  <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-medium">
+                    {kycStatusMsg}
+                  </div>
+                )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                   <div>
@@ -1142,7 +1265,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="block text-slate-700 font-semibold mb-1">Contact Email</label>
+                    <label className="block text-slate-700 font-semibold mb-1">Official HR / Business Email</label>
                     <input
                       type="email"
                       value={company.contactEmail}
@@ -1159,6 +1282,28 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                       className="w-full p-2 border rounded-lg"
                     />
                   </div>
+                  <div>
+                    <label className="block text-slate-700 font-semibold mb-1">GSTIN (15-Digit Indian GST Number)</label>
+                    <input
+                      type="text"
+                      value={gstNumber}
+                      onChange={e => setGstNumber(e.target.value.toUpperCase())}
+                      placeholder="e.g. 27AABCA1234B1Z5"
+                      maxLength={15}
+                      className="w-full p-2 border rounded-lg uppercase font-mono"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-slate-700 font-semibold mb-1">Udyam / MSME Registration Number</label>
+                    <input
+                      type="text"
+                      value={udyamNumber}
+                      onChange={e => setUdyamNumber(e.target.value.toUpperCase())}
+                      placeholder="e.g. UDYAM-MH-15-0012345"
+                      maxLength={25}
+                      className="w-full p-2 border rounded-lg uppercase font-mono"
+                    />
+                  </div>
                   <div className="sm:col-span-2">
                     <label className="block text-slate-700 font-semibold mb-1">About Company</label>
                     <textarea
@@ -1173,42 +1318,54 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                 {/* Document Upload Section */}
                 <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
                   <h4 className="text-xs font-bold text-slate-900">
-                    Business Verification Document (Certificate / Udyam / GST)
+                    Business Verification Document (GST Certificate / Udyam / Incorporation PDF or Image)
                   </h4>
                   <p className="text-[11px] text-slate-500">
-                    Current Document: <strong>{company.verificationDocumentType || 'Incorporation Certificate'}</strong>
+                    Stored File:{' '}
+                    <strong>{kycFile?.name || company.kycDocumentPath || company.verificationDocumentType || 'No file uploaded yet'}</strong>
                   </p>
-                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold cursor-pointer hover:bg-slate-50">
-                    <Upload className="w-3.5 h-3.5" />
-                    <span>Upload New Business Proof</span>
-                    <input
-                      type="file"
-                      accept=".pdf,.jpg,.png"
-                      className="hidden"
-                      onChange={e => {
-                        if (e.target.files?.[0]) {
-                          const f = e.target.files[0];
-                          db.updateCompany(company.id, {
-                            verificationDocumentType: f.name,
-                            verificationStatus: 'Pending'
-                          });
-                          refreshData();
-                          alert('Business proof document uploaded and sent for Admin verification.');
-                        }
-                      }}
-                    />
-                  </label>
+                  <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                    <label className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold cursor-pointer hover:bg-slate-50">
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>Select Certificate (PDF / JPG / PNG)</span>
+                      <input
+                        type="file"
+                        accept=".pdf,.jpg,.jpeg,.png"
+                        className="hidden"
+                        onChange={e => {
+                          const f = e.target.files?.[0];
+                          if (f) {
+                            setKycFile(f);
+                            handleSubmitCompanyKyc(f);
+                          }
+                        }}
+                      />
+                    </label>
+                  </div>
                 </div>
 
-                <div className="flex justify-end">
+                <div className="flex flex-wrap items-center justify-end gap-3">
                   <button
-                    onClick={() => {
-                      db.updateCompany(company.id, company);
-                      alert('Company profile saved successfully!');
-                    }}
-                    className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-xl"
+                    type="button"
+                    disabled={kycSubmitting}
+                    onClick={() => handleSubmitCompanyKyc()}
+                    className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-semibold text-xs rounded-xl cursor-pointer"
                   >
-                    Save Changes
+                    {kycSubmitting ? 'Submitting KYC...' : 'Submit / Update Company KYC'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      db.updateCompany(company.id, {
+                        ...company,
+                        gstNumber: gstNumber.trim().toUpperCase(),
+                        udyamNumber: udyamNumber.trim().toUpperCase()
+                      });
+                      handleSubmitCompanyKyc();
+                    }}
+                    className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-xl cursor-pointer"
+                  >
+                    Save Profile Changes
                   </button>
                 </div>
               </div>

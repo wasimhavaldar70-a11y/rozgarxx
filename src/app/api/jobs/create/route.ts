@@ -185,7 +185,7 @@ export async function POST(req: NextRequest) {
       if (companyId && isUuid(companyId)) {
         const { data: compRecord } = await supabaseAdmin
           .from('companies')
-          .select('id, employer_id')
+          .select('id, employer_id, verification_status, gst_number, udyam_number, official_domain_verified')
           .eq('id', companyId)
           .maybeSingle();
 
@@ -200,58 +200,57 @@ export async function POST(req: NextRequest) {
           );
         }
 
+        const hasKycProof = Boolean(
+          compRecord.gst_number || compRecord.udyam_number || compRecord.official_domain_verified
+        );
+        if (compRecord.verification_status !== 'Verified' || !hasKycProof) {
+          return NextResponse.json(
+            {
+              success: false,
+              code: 'COMPANY_KYC_REQUIRED',
+              error:
+                'Company KYC Verification Required: Please verify your official business email, GSTIN, or Udyam certificate under Company Profile & KYC before posting vacancies.'
+            },
+            { status: 403 }
+          );
+        }
+
         resolvedCompanyId = compRecord.id;
       } else {
-        // Resolve company by name, ensuring it belongs to this employer
-        const cleanName = (companyName || '').trim();
-        const { data: existingComp } = await supabaseAdmin
+        // Resolve existing company owned by this employer & strictly require KYC verification
+        const { data: employerComp } = await supabaseAdmin
           .from('companies')
-          .select('id, employer_id')
-          .ilike('name', cleanName)
+          .select('id, employer_id, name, verification_status, gst_number, udyam_number, official_domain_verified')
+          .eq('employer_id', resolvedEmployerId)
           .maybeSingle();
 
-        if (existingComp) {
-          if (existingComp.employer_id !== resolvedEmployerId) {
-            return NextResponse.json(
-              {
-                success: false,
-                error: `Forbidden: Company "${cleanName}" belongs to another registered organization.`
-              },
-              { status: 403 }
-            );
-          }
-          resolvedCompanyId = existingComp.id;
-        } else {
-          // Create company owned strictly by this authenticated employer
-          const { data: newComp, error: compErr } = await supabaseAdmin
-            .from('companies')
-            .insert({
-              employer_id: resolvedEmployerId,
-              name: cleanName || 'Maharashtra Enterprise',
-              tagline: `${cleanName || 'Maharashtra'} Recruitment Division`,
-              industry: category || 'General Business',
-              company_type: 'Private Limited',
-              district: district,
-              city: city || district,
-              address: address || `${city}, ${district}, Maharashtra`,
-              contact_email: contactEmail || userData.user.email,
-              contact_phone: contactPhone || '+91 98220 12345',
-              verification_status: 'Pending'
-            })
-            .select('id')
-            .single();
-
-          if (compErr || !newComp) {
-            return safeErrorResponse({
-              context: 'jobs_create_auto_company',
-              internalError: compErr,
-              userMessage: 'Unable to initialize employer company profile. Please try again.',
-              status: 500
-            });
-          }
-
-          resolvedCompanyId = newComp.id;
+        if (!employerComp) {
+          return NextResponse.json(
+            {
+              success: false,
+              code: 'COMPANY_KYC_REQUIRED',
+              error: 'Company profile and KYC verification (GSTIN / Udyam / Corporate Email) required before posting jobs.'
+            },
+            { status: 403 }
+          );
         }
+
+        const hasKycProof = Boolean(
+          employerComp.gst_number || employerComp.udyam_number || employerComp.official_domain_verified
+        );
+        if (employerComp.verification_status !== 'Verified' || !hasKycProof) {
+          return NextResponse.json(
+            {
+              success: false,
+              code: 'COMPANY_KYC_REQUIRED',
+              error:
+                'Company KYC Verification Required: Complete GSTIN, Udyam certificate, or corporate email KYC approval in Employer Dashboard before posting vacancies.'
+            },
+            { status: 403 }
+          );
+        }
+
+        resolvedCompanyId = employerComp.id;
       }
     } else {
       // Super Admin override path
@@ -293,8 +292,21 @@ export async function POST(req: NextRequest) {
       (resolvedAddress ? resolvedAddress.split(',')[0].trim() : resolvedDistrict);
 
     // -------------------------------------------------------------
-    // 5. ATOMIC VACANCY INSERTION
+    // 5. ENFORCE 15-30 DAY AUTO-EXPIRY & ATOMIC VACANCY INSERTION
     // -------------------------------------------------------------
+    const validityDays = Math.min(30, Math.max(15, Number(validatedJob.validityDays || 30)));
+    const expiresAtDate = new Date(Date.now() + validityDays * 24 * 60 * 60 * 1000);
+    const maxDeadlineIso = expiresAtDate.toISOString().slice(0, 10);
+
+    let finalDeadlineIso = maxDeadlineIso;
+    if (validatedJob.applicationDeadline && /^\d{4}-\d{2}-\d{2}$/.test(validatedJob.applicationDeadline)) {
+      const requestedTime = new Date(`${validatedJob.applicationDeadline}T23:59:59Z`).getTime();
+      const tomorrowTime = Date.now() + 24 * 60 * 60 * 1000;
+      if (requestedTime >= tomorrowTime && requestedTime <= expiresAtDate.getTime()) {
+        finalDeadlineIso = validatedJob.applicationDeadline;
+      }
+    }
+
     const { data: insertedJob, error: jobErr } = await supabaseAdmin
       .from('jobs')
       .insert({
@@ -317,6 +329,9 @@ export async function POST(req: NextRequest) {
         district: resolvedDistrict,
         city: resolvedCity,
         address: resolvedAddress,
+        validity_days: validityDays,
+        expires_at: expiresAtDate.toISOString(),
+        application_deadline: finalDeadlineIso,
         status: finalStatus,
         is_featured: false,
         view_count: 0,
@@ -324,7 +339,7 @@ export async function POST(req: NextRequest) {
         contact_email: contactEmail || userData.user.email,
         contact_phone: contactPhone
       })
-      .select('id, title, category, district, city, salary_min, salary_max, status, created_at')
+      .select('id, title, category, district, city, salary_min, salary_max, validity_days, application_deadline, expires_at, status, created_at')
       .single();
 
     if (jobErr) {

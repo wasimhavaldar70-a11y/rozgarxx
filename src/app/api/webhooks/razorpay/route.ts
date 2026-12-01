@@ -2,6 +2,8 @@ import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseAdmin, sha256 } from '@/src/lib/otpServer';
 import { safeErrorResponse } from '@/src/lib/safeError';
+import { ANNUAL_PASS_PLAN_NAME } from '@/src/lib/legalCompliance';
+import { sendAndLogPaymentInvoiceEmail } from '@/src/lib/emailService';
 import {
   STUDENT_BASE_FEE_INR,
   GST_RATE_PERCENT,
@@ -119,6 +121,7 @@ export async function POST(req: NextRequest) {
 
       if (paymentRow.status !== 'paid') {
         const nowIso = new Date().toISOString();
+        const expiresAtIso = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
         const receiptNumber = generateReceiptNumber(paymentId || orderId);
 
         await supabaseAdmin
@@ -138,22 +141,41 @@ export async function POST(req: NextRequest) {
           .eq('id', paymentRow.id);
 
         if (paymentRow.candidate_id) {
-          await supabaseAdmin
+          const { data: candInfo } = await supabaseAdmin
             .from('candidates')
             .update({
               registration_fee_paid: true,
               registration_fee_amount: STUDENT_TOTAL_PAYABLE_INR,
               registration_paid_at: nowIso,
+              registration_expires_at: expiresAtIso,
+              pass_plan_name: ANNUAL_PASS_PLAN_NAME,
+              profile_verified_badge: true,
               updated_at: nowIso
             })
-            .eq('id', paymentRow.candidate_id);
+            .eq('id', paymentRow.candidate_id)
+            .select('full_name, email')
+            .maybeSingle();
+
+          if (candInfo?.email && paymentRow.user_id) {
+            await sendAndLogPaymentInvoiceEmail({
+              userId: paymentRow.user_id,
+              recipientEmail: candInfo.email,
+              studentName: candInfo.full_name || 'Student Candidate',
+              receiptNumber,
+              orderId,
+              paymentId: paymentId || orderId,
+              paidAtIso: nowIso,
+              expiresAtIso,
+              clientIp: 'razorpay-webhook'
+            });
+          }
         }
 
         await supabaseAdmin.from('notifications').insert({
           user_id: paymentRow.user_id,
           role: 'candidate',
-          title: 'Registration Payment Confirmed',
-          message: `Webhook verified Rs ${STUDENT_TOTAL_PAYABLE_INR.toFixed(2)} payment (${receiptNumber}). Employer details & HR chat unlocked.`,
+          title: 'Annual Platform Access Pass Activated',
+          message: `Webhook verified Rs ${STUDENT_TOTAL_PAYABLE_INR.toFixed(2)} (${ANNUAL_PASS_PLAN_NAME}). Receipt ${receiptNumber}. All employer details & digital tools unlocked for 1 year.`,
           type: 'success',
           link: '/candidate/dashboard'
         });
