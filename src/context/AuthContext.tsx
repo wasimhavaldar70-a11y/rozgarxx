@@ -75,11 +75,42 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const { data: sessionData } = await supabase.auth.getSession();
       const sessionUser = sessionData?.session?.user;
+      const accessToken = sessionData?.session?.access_token;
       if (!sessionUser) return;
+
+      // Primary: hydrate full signed profile (avatar, CV metadata, education, experience, skills, completion %)
+      if (accessToken && typeof fetch !== 'undefined') {
+        try {
+          const res = await fetch('/api/candidate/profile', {
+            headers: { Authorization: `Bearer ${accessToken}` }
+          });
+          if (res.ok) {
+            const payload = await res.json();
+            if (payload?.success && payload?.profile) {
+              const hydrated: CandidateProfile = {
+                ...payload.profile,
+                phoneVerified: payload.profile.phoneVerified ?? !isOtpVerificationDisabled()
+              };
+              const synced = db.upsertSyncedCandidate(hydrated);
+              setCandidateProfile(synced);
+              if (hydrated.profilePhoto) {
+                setUser((prev) =>
+                  prev && prev.id === authUser.id && prev.avatarUrl !== hydrated.profilePhoto
+                    ? { ...prev, avatarUrl: hydrated.profilePhoto, candidateId: hydrated.id }
+                    : prev
+                );
+              }
+              return;
+            }
+          }
+        } catch {
+          // Fall back to direct query if API transient error occurs
+        }
+      }
 
       const { data: row } = await supabase
         .from('candidates')
-        .select('id, profile_id, full_name, email, mobile, district, city, address, is_discoverable, registration_fee_paid, registration_paid_at, created_at, updated_at')
+        .select('id, profile_id, full_name, email, mobile, district, city, address, profile_photo_url, profile_photo_path, resume_url, resume_file_name, resume_uploaded_at, profile_completion_pct, is_discoverable, registration_fee_paid, registration_paid_at, created_at, updated_at')
         .eq('profile_id', sessionUser.id)
         .maybeSingle();
 
@@ -99,10 +130,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           fullName: row.full_name || authUser.fullName,
           email: row.email || authUser.email,
           mobile: row.mobile || '',
-          address: row.address || `${row.city || row.district || 'Pune'}, Maharashtra`,
+          address: row.address || existingLocal?.address || '',
           district: row.district || 'Pune',
           city: row.city || row.district || 'Pune',
           pincode: existingLocal?.pincode || '',
+          profilePhoto: row.profile_photo_url || existingLocal?.profilePhoto,
+          profilePhotoPath: row.profile_photo_path || existingLocal?.profilePhotoPath,
+          resumeUrl: row.resume_url || existingLocal?.resumeUrl,
+          resumeFileName: row.resume_file_name || existingLocal?.resumeFileName,
+          resumeUploadedAt: row.resume_uploaded_at || existingLocal?.resumeUploadedAt,
+          profileCompletionPct: row.profile_completion_pct ?? existingLocal?.profileCompletionPct,
           education: existingLocal?.education || {
             id: `edu_${row.id}`,
             highestQualification: 'Graduate',

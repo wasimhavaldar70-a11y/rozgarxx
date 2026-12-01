@@ -20,12 +20,16 @@ import {
   AlertCircle,
   CheckCircle2,
   Layers,
-  HeartHandshake
+  HeartHandshake,
+  Lock,
+  MessageSquare
 } from 'lucide-react';
 import { Job, getJobLocationDisplay } from '../../types';
 import { db } from '../../services/db';
 import { useAuth } from '../../context/AuthContext';
 import { useModalBehavior } from '../common/MobileDrawer';
+import { hasUnlockedCompanyAccess, PAYWALL_UNLOCK_MESSAGE } from '../../lib/jobAccess';
+import { formatWhatsAppNumber } from '../../lib/pricing';
 
 interface JobDetailsModalProps {
   job: Job | null;
@@ -34,6 +38,8 @@ interface JobDetailsModalProps {
   initialApplyMode?: boolean;
   onApplicationSuccess?: () => void;
   onOpenAuth: (mode?: 'login' | 'register_candidate') => void;
+  onRequestUnlock?: () => void;
+  onStartHRChat?: (job: Job) => void;
 }
 
 // WhatsApp brand icon SVG
@@ -64,7 +70,9 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
   onClose,
   initialApplyMode = false,
   onApplicationSuccess,
-  onOpenAuth
+  onOpenAuth,
+  onRequestUnlock,
+  onStartHRChat
 }) => {
   const { user, isLoggedIn, candidateProfile } = useAuth();
   const [isApplying, setIsApplying] = useState(initialApplyMode);
@@ -86,7 +94,16 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
 
   if (!isOpen || !job) return null;
 
-  const locationDisplay = getJobLocationDisplay(job);
+  const hasAccess =
+    hasUnlockedCompanyAccess({ isLoggedIn, role: user?.role, candidateProfile }) &&
+    !job.isRestrictedLocked;
+
+  const locationDisplay = hasAccess
+    ? getJobLocationDisplay(job)
+    : 'Location Protected (Unlock with ₹199 + 18% GST)';
+  const companyDisplay = hasAccess
+    ? job.companyName
+    : 'Protected Employer (Register to View)';
   const postedDate = formatNumericDate(job.createdAt || '2026-11-16');
 
   // Derive smart attributes matching user screenshot
@@ -106,29 +123,40 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
       : 'No predefined skills necessary';
   const additionalInfoDisplay =
     job.additionalInfo ||
-    'Manual Tasks Jaise Lifting, Packing Aur Assembling Karo. Instructions Follow Karke Projects Complete Karo Aur Workplace Safety Maintain Karo. Material Handling Mein Assist Karo. Direct Company Interview & On-Spot Selection Available.';
+    'Direct employer vacancy posted on RozgarX Maharashtra. View verified job responsibilities, shift timings, and salary terms below.';
 
-  const cleanPhone = (job.whatsappNumber || job.contactPhone || '+919822011223').replace(/[^\d+]/g, '');
+  const waInfo = hasAccess
+    ? formatWhatsAppNumber(job.whatsappNumber || job.contactPhone)
+    : { waDigits: '', displayPhone: '', isValid: false };
   const isUnpaidCandidate = Boolean(isLoggedIn && user?.role === 'candidate' && !candidateProfile?.registrationFeePaid);
 
   const handleWhatsApp = () => {
-    if (isUnpaidCandidate) {
-      setErrorMsg('Please complete the ₹199 student registration fee in your Candidate Dashboard to contact employers directly.');
+    if (!hasAccess) {
+      setErrorMsg(PAYWALL_UNLOCK_MESSAGE);
+      onRequestUnlock?.();
       return;
     }
-    const phoneDigits = cleanPhone.replace(/\D/g, '');
+    if (!waInfo.isValid) {
+      setErrorMsg('Employer WhatsApp number is not available for this posting.');
+      return;
+    }
     const msg = encodeURIComponent(
       `Hello, I saw your job post for "${job.title}" at ${job.companyName} on RozgarX. I would like to apply for this vacancy. Please let me know the interview details.`
     );
-    window.open(`https://wa.me/${phoneDigits}?text=${msg}`, '_blank');
+    window.open(`https://wa.me/${waInfo.waDigits}?text=${msg}`, '_blank');
   };
 
   const handleCall = () => {
-    if (isUnpaidCandidate) {
-      setErrorMsg('Please complete the ₹199 student registration fee in your Candidate Dashboard to view/call direct employer contacts.');
+    if (!hasAccess) {
+      setErrorMsg(PAYWALL_UNLOCK_MESSAGE);
+      onRequestUnlock?.();
       return;
     }
-    window.open(`tel:${cleanPhone}`, '_self');
+    if (!waInfo.isValid) {
+      setErrorMsg('Employer phone number is not listed for this vacancy.');
+      return;
+    }
+    window.open(`tel:+${waInfo.waDigits}`, '_self');
   };
 
   const handleApplySubmit = (e: React.FormEvent) => {
@@ -179,7 +207,7 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
         className="relative w-full max-w-3xl bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-0 sm:my-6 max-h-[92dvh] sm:max-h-[90dvh] flex flex-col overscroll-contain"
       >
         
-        {/* JSON-LD Schema for Google Search Indexing */}
+        {/* JSON-LD Schema for Google Search Indexing (omits restricted org/location when locked) */}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -188,28 +216,32 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
               '@type': 'JobPosting',
               title: job.title,
               description: job.description,
-              identifier: {
-                '@type': 'PropertyValue',
-                name: job.companyName,
-                value: job.id
-              },
               datePosted: job.createdAt,
               validThrough: job.applicationDeadline || '2026-12-31',
               employmentType: job.jobType === 'Full Time' ? 'FULL_TIME' : 'OTHER',
-              hiringOrganization: {
-                '@type': 'Organization',
-                name: job.companyName,
-                logo: job.companyLogo
-              },
-              jobLocation: {
-                '@type': 'Place',
-                address: {
-                  '@type': 'PostalAddress',
-                  addressLocality: job.city,
-                  addressRegion: job.district,
-                  addressCountry: 'IN'
-                }
-              },
+              ...(hasAccess
+                ? {
+                    identifier: {
+                      '@type': 'PropertyValue',
+                      name: job.companyName,
+                      value: job.id
+                    },
+                    hiringOrganization: {
+                      '@type': 'Organization',
+                      name: job.companyName,
+                      logo: job.companyLogo
+                    },
+                    jobLocation: {
+                      '@type': 'Place',
+                      address: {
+                        '@type': 'PostalAddress',
+                        addressLocality: job.city,
+                        addressRegion: job.district,
+                        addressCountry: 'IN'
+                      }
+                    }
+                  }
+                : {}),
               baseSalary: {
                 '@type': 'MonetaryAmount',
                 currency: 'INR',
@@ -255,25 +287,50 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
 
             {/* Top Right Action Buttons (Desktop quick links + always visible 44px Close button) */}
             <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={handleWhatsApp}
-                className="hidden sm:inline-flex items-center gap-1.5 px-3.5 min-h-[40px] rounded-full border border-emerald-500 text-emerald-700 bg-emerald-50/70 hover:bg-emerald-100 font-bold text-xs transition-colors shadow-2xs cursor-pointer"
-                title="Chat with Employer on WhatsApp"
-              >
-                <WhatsAppIcon className="w-4 h-4 text-emerald-600" />
-                <span>WhatsApp</span>
-              </button>
+              {hasAccess ? (
+                <>
+                  {onStartHRChat && (
+                    <button
+                      type="button"
+                      onClick={() => onStartHRChat(job)}
+                      className="hidden sm:inline-flex items-center gap-1.5 px-3.5 min-h-[40px] rounded-full border border-indigo-500 text-indigo-700 bg-indigo-50 hover:bg-indigo-100 font-bold text-xs transition-colors shadow-2xs cursor-pointer"
+                      title="Direct Chat with Company HR"
+                    >
+                      <MessageSquare className="w-3.5 h-3.5" />
+                      <span>Chat with HR</span>
+                    </button>
+                  )}
 
-              <button
-                type="button"
-                onClick={handleCall}
-                className="hidden sm:inline-flex items-center gap-1.5 px-4 min-h-[40px] rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-bold text-xs transition-all shadow-2xs cursor-pointer"
-                title="Call Employer Directly"
-              >
-                <Phone className="w-3.5 h-3.5 fill-current" />
-                <span>Call</span>
-              </button>
+                  {waInfo.isValid && (
+                    <button
+                      type="button"
+                      onClick={handleWhatsApp}
+                      className="hidden sm:inline-flex items-center gap-1.5 px-3.5 min-h-[40px] rounded-full border border-emerald-500 text-emerald-700 bg-emerald-50/70 hover:bg-emerald-100 font-bold text-xs transition-colors shadow-2xs cursor-pointer"
+                      title="Chat with Employer on WhatsApp"
+                    >
+                      <WhatsAppIcon className="w-4 h-4 text-emerald-600" />
+                      <span>Chat on WhatsApp</span>
+                    </button>
+                  )}
+
+                  {waInfo.isValid && (
+                    <button
+                      type="button"
+                      onClick={handleCall}
+                      className="hidden sm:inline-flex items-center gap-1.5 px-4 min-h-[40px] rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-bold text-xs transition-all shadow-2xs cursor-pointer"
+                      title="Call Employer Directly"
+                    >
+                      <Phone className="w-3.5 h-3.5 fill-current" />
+                      <span>Call</span>
+                    </button>
+                  )}
+                </>
+              ) : (
+                <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 font-bold text-xs">
+                  <Lock className="w-3.5 h-3.5 text-amber-600" />
+                  <span>Contacts Locked</span>
+                </span>
+              )}
 
               <button
                 type="button"
@@ -285,6 +342,29 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
               </button>
             </div>
           </div>
+
+          {!hasAccess && (
+            <div className="mt-4 p-3.5 bg-gradient-to-r from-amber-50 to-indigo-50 border border-amber-200 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-start gap-2.5 text-xs text-slate-800">
+                <Lock className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                <span className="font-medium leading-relaxed">{PAYWALL_UNLOCK_MESSAGE}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!isLoggedIn) {
+                    onClose();
+                    onOpenAuth('register_candidate');
+                  } else {
+                    onRequestUnlock?.();
+                  }
+                }}
+                className="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs whitespace-nowrap cursor-pointer shrink-0"
+              >
+                Unlock for ₹234.82
+              </button>
+            </div>
+          )}
 
           {errorMsg && !isApplying && (
             <div className="mt-4 p-3 bg-amber-50 border border-amber-200 text-amber-800 text-xs rounded-xl flex items-start gap-2 font-medium">
@@ -319,10 +399,22 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
             <div className="space-y-2.5">
               <div className="flex items-center gap-2">
                 <Building2 className="w-4 h-4 text-slate-400 shrink-0" />
-                <span className="truncate font-semibold text-slate-800" title={job.companyName}>
-                  {job.companyName}
+                <span className={`truncate font-semibold ${hasAccess ? 'text-slate-800' : 'text-amber-700'}`} title={companyDisplay}>
+                  {companyDisplay}
                 </span>
               </div>
+              {hasAccess && job.address && (
+                <div className="flex items-center gap-2 text-slate-600">
+                  <MapPin className="w-4 h-4 text-emerald-500 shrink-0" />
+                  <span className="truncate">{job.address}</span>
+                </div>
+              )}
+              {hasAccess && waInfo.isValid && (
+                <div className="flex items-center gap-2 text-emerald-700 font-semibold">
+                  <Phone className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span>{waInfo.displayPhone}</span>
+                </div>
+              )}
               <div className="flex items-center gap-2">
                 <GraduationCap className="w-4 h-4 text-slate-400 shrink-0" />
                 <span className="truncate">{educationDisplay}</span>
@@ -607,7 +699,7 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
               type="button"
               onClick={() => {
                 const reason = window.prompt(
-                  `Report Job Vacancy: "${job.title}" at ${job.companyName}\n\nPlease specify the reason (e.g. Asking for money, false salary, expired vacancy, harassment):`
+                  `Report Job Vacancy: "${job.title}" (${companyDisplay})\n\nPlease specify the reason (e.g. Asking for money, false salary, expired vacancy, harassment):`
                 );
                 if (reason && reason.trim()) {
                   alert(
@@ -634,57 +726,96 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
           </div>
         </div>
 
-        {/* FOOTER BAR (Quick Apply, WhatsApp, Call) */}
+        {/* FOOTER BAR (Quick Apply, WhatsApp, Call, HR Chat / Unlock) */}
         <div className="px-4 sm:px-6 pt-3.5 pb-[calc(0.875rem+env(safe-area-inset-bottom))] sm:py-4 border-t border-slate-200 bg-slate-50 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3 shrink-0">
-          {/* Direct Connect Pills */}
-          <div className="grid grid-cols-2 sm:flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleWhatsApp}
-              className="inline-flex items-center justify-center gap-1.5 px-4 min-h-[44px] sm:min-h-[40px] rounded-xl border border-emerald-500 text-emerald-700 bg-white hover:bg-emerald-50 font-bold text-xs transition-colors shadow-2xs whitespace-nowrap cursor-pointer"
-            >
-              <WhatsAppIcon className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span>WhatsApp</span>
-            </button>
+          {hasAccess ? (
+            <>
+              <div className="grid grid-cols-2 sm:flex items-center gap-2">
+                {waInfo.isValid && (
+                  <button
+                    type="button"
+                    onClick={handleWhatsApp}
+                    className="inline-flex items-center justify-center gap-1.5 px-3.5 min-h-[44px] sm:min-h-[40px] rounded-xl border border-emerald-500 text-emerald-700 bg-white hover:bg-emerald-50 font-bold text-xs transition-colors shadow-2xs whitespace-nowrap cursor-pointer"
+                  >
+                    <WhatsAppIcon className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <span>Chat on WhatsApp</span>
+                  </button>
+                )}
 
-            <button
-              type="button"
-              onClick={handleCall}
-              className="inline-flex items-center justify-center gap-1.5 px-4 min-h-[44px] sm:min-h-[40px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-all shadow-2xs whitespace-nowrap cursor-pointer"
-            >
-              <Phone className="w-3.5 h-3.5 fill-current shrink-0" />
-              <span>Call Direct</span>
-            </button>
-          </div>
+                {waInfo.isValid && (
+                  <button
+                    type="button"
+                    onClick={handleCall}
+                    className="inline-flex items-center justify-center gap-1.5 px-4 min-h-[44px] sm:min-h-[40px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-all shadow-2xs whitespace-nowrap cursor-pointer"
+                  >
+                    <Phone className="w-3.5 h-3.5 fill-current shrink-0" />
+                    <span>Call Direct</span>
+                  </button>
+                )}
 
-          {/* Apply Button */}
-          {!isApplying ? (
-            <button
-              type="button"
-              onClick={() => {
-                if (!isLoggedIn || !user) {
-                  onOpenAuth('login');
-                  return;
-                }
-                if (isUnpaidCandidate) {
-                  setErrorMsg('Student registration fee (₹199) must be paid in your Candidate Dashboard before submitting job applications.');
-                  return;
-                }
-                setIsApplying(true);
-              }}
-              className="px-6 min-h-[44px] bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm rounded-xl shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap"
-            >
-              <Send className="w-3.5 h-3.5 shrink-0" />
-              <span>{isUnpaidCandidate ? 'Unlock via ₹199 Registration' : 'Apply Now'}</span>
-            </button>
+                {onStartHRChat && (
+                  <button
+                    type="button"
+                    onClick={() => onStartHRChat(job)}
+                    className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-4 min-h-[44px] sm:min-h-[40px] rounded-xl border border-indigo-500 text-indigo-700 bg-indigo-50 hover:bg-indigo-100 font-bold text-xs transition-colors shadow-2xs whitespace-nowrap cursor-pointer"
+                  >
+                    <MessageSquare className="w-3.5 h-3.5 shrink-0" />
+                    <span>Chat with HR</span>
+                  </button>
+                )}
+              </div>
+
+              {!isApplying ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!isLoggedIn || !user) {
+                      onOpenAuth('login');
+                      return;
+                    }
+                    setIsApplying(true);
+                  }}
+                  className="px-6 min-h-[44px] bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm rounded-xl shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap"
+                >
+                  <Send className="w-3.5 h-3.5 shrink-0" />
+                  <span>Apply Now</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setIsApplying(false)}
+                  className="px-4 min-h-[44px] border border-slate-300 text-slate-700 font-semibold text-xs rounded-xl hover:bg-white transition-colors whitespace-nowrap"
+                >
+                  Back to Details
+                </button>
+              )}
+            </>
           ) : (
-            <button
-              type="button"
-              onClick={() => setIsApplying(false)}
-              className="px-4 min-h-[44px] border border-slate-300 text-slate-700 font-semibold text-xs rounded-xl hover:bg-white transition-colors whitespace-nowrap"
-            >
-              Back to Details
-            </button>
+            <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <p className="text-xs text-slate-600 font-medium flex items-center gap-1.5">
+                <Lock className="w-4 h-4 text-amber-600 shrink-0" />
+                <span>Company name, location, WhatsApp &amp; HR Chat locked</span>
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!isLoggedIn || !user) {
+                    onClose();
+                    onOpenAuth('register_candidate');
+                  } else {
+                    onRequestUnlock?.();
+                  }
+                }}
+                className="px-5 min-h-[44px] bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold text-xs sm:text-sm rounded-xl shadow-sm transition-colors cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap"
+              >
+                <ShieldCheck className="w-4 h-4 shrink-0" />
+                <span>
+                  {isUnpaidCandidate
+                    ? 'Pay ₹234.82 (₹199 + 18% GST) to Unlock'
+                    : 'Register (₹199 + 18% GST) to Unlock'}
+                </span>
+              </button>
+            </div>
           )}
         </div>
       </div>

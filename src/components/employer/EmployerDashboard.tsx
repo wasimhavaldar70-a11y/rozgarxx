@@ -29,7 +29,8 @@ import {
   CheckCircle2,
   Upload,
   ArrowRight,
-  X
+  X,
+  MessageSquare
 } from 'lucide-react';
 import { db } from '../../services/db';
 import { isOtpVerificationDisabled } from '../../lib/otpConfig';
@@ -41,6 +42,7 @@ import { SubscriptionModal } from './SubscriptionModal';
 import { MAHARASHTRA_DISTRICTS } from '../../data/maharashtra';
 import { findMatchingCandidates } from '../../services/matchingService';
 import { DashboardMobileNav, useModalBehavior } from '../common/MobileDrawer';
+import { HRChatPanel } from '../chat/HRChatPanel';
 
 interface EmployerDashboardProps {
   initialTab?: string;
@@ -203,6 +205,33 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
     refreshData();
   };
 
+  const [chatUnreadCount, setChatUnreadCount] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    const loadUnreadChats = async () => {
+      try {
+        if (!supabase || !isSupabaseConfigured) return;
+        const { data } = await supabase.auth.getSession();
+        const token = data?.session?.access_token;
+        if (!token) return;
+        const res = await fetch('/api/chat/conversations', {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        const payload = await res.json();
+        if (active && res.ok && payload.success) {
+          setChatUnreadCount(Number(payload.totalUnread || 0));
+        }
+      } catch {
+        // ignore transient errors
+      }
+    };
+    loadUnreadChats();
+    return () => {
+      active = false;
+    };
+  }, [user?.id, activeTab]);
+
   const handleFeatureJob = (jobId: string, days: number, price: number) => {
     db.featureJob(jobId, days, price);
     refreshData();
@@ -212,6 +241,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
     { id: 'jobs', label: `Manage Jobs (${jobs.length})`, icon: Briefcase },
     { id: 'applications', label: `Applications (${totalApps})`, icon: Users },
+    { id: 'messages', label: chatUnreadCount > 0 ? `Candidate Messages (${chatUnreadCount})` : 'Candidate Messages', icon: MessageSquare },
     { id: 'smart-talent-pool', label: 'Smart Talent Pool (AI)', icon: Sparkles },
     { id: 'candidate-search', label: 'Candidate Search', icon: Search },
     { id: 'plans', label: 'Subscription & Credits', icon: CreditCard },
@@ -1217,6 +1247,28 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                     </div>
                   ))}
                 </div>
+              </div>
+            )}
+
+            {/* CANDIDATE DIRECT MESSAGES TAB (Real-Time HR Chat) */}
+            {activeTab === 'messages' && (
+              <div className="space-y-4">
+                <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                      <MessageSquare className="w-4 h-4 text-indigo-600" />
+                      Real-Time Student &amp; Candidate Chat
+                    </h2>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Respond directly to verified, active candidates messaging about your open vacancies.
+                    </p>
+                  </div>
+                </div>
+                <HRChatPanel
+                  viewerRole="employer"
+                  currentUserId={user?.id || ''}
+                  onUnreadCountChange={setChatUnreadCount}
+                />
               </div>
             )}
 

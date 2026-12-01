@@ -27,16 +27,34 @@ import {
   AlertCircle,
   Phone,
   Mail,
-  Send
+  Send,
+  Camera,
+  MessageSquare,
+  Receipt,
+  Check,
+  X,
+  Loader2,
+  Lock
 } from 'lucide-react';
 import { db } from '../../services/db';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { useAuth } from '../../context/AuthContext';
-import { CandidateProfile, JobApplication, Job, JobInvitation } from '../../types';
+import { CandidateProfile, JobApplication, Job, JobInvitation, CandidatePaymentTransaction } from '../../types';
 import { MAHARASHTRA_DISTRICTS } from '../../data/maharashtra';
 import { findMatchingJobs } from '../../services/matchingService';
 import { ResumeBuilder } from './ResumeBuilder';
 import { DashboardMobileNav } from '../common/MobileDrawer';
+import { RazorpayCheckoutModal } from '../common/RazorpayCheckoutModal';
+import { HRChatPanel } from '../chat/HRChatPanel';
+import { calculateProfileCompletion } from '../../lib/profileCompletion';
+import { compressImageToWebpUnder50KB } from '../../lib/imageCompression';
+import {
+  STUDENT_BASE_FEE_INR,
+  GST_RATE_PERCENT,
+  STUDENT_GST_AMOUNT_INR,
+  STUDENT_TOTAL_PAYABLE_INR,
+  formatInr
+} from '../../lib/pricing';
 
 interface CandidateDashboardProps {
   initialTab?: string;
@@ -44,6 +62,19 @@ interface CandidateDashboardProps {
   onNavigateToFindJobs: () => void;
   onViewJob: (job: Job) => void;
   onNavigateHome?: () => void;
+  jobs?: Job[];
+  initialConversationId?: string | null;
+}
+
+interface UploadedResumeMeta {
+  id?: string | null;
+  fileName: string;
+  storagePath: string;
+  fileSizeBytes?: number | null;
+  mimeType?: string | null;
+  uploadedAt?: string | null;
+  previewUrl?: string | null;
+  downloadUrl?: string | null;
 }
 
 export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
@@ -51,12 +82,33 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
   onTabChange,
   onNavigateToFindJobs,
   onViewJob,
-  onNavigateHome
+  onNavigateHome,
+  jobs: providedJobs,
+  initialConversationId = null
 }) => {
-  const { user, candidateProfile, logout, savedJobIds, toggleSaveJob, refreshCandidateProfile, activateCandidateAccess } = useAuth();
-  const [isPayingFee, setIsPayingFee] = useState(false);
+  const { user, candidateProfile, logout, savedJobIds, toggleSaveJob, refreshCandidateProfile } = useAuth();
   const [paymentError, setPaymentError] = useState('');
   const [paymentSuccessMsg, setPaymentSuccessMsg] = useState('');
+  const [showRazorpayModal, setShowRazorpayModal] = useState(false);
+  const [paymentTransactions, setPaymentTransactions] = useState<CandidatePaymentTransaction[]>([]);
+  const [chatUnreadCount, setChatUnreadCount] = useState(0);
+
+  // Photo Upload State (< 50 KB WebP)
+  const [photoUploading, setPhotoUploading] = useState(false);
+  const [photoError, setPhotoError] = useState('');
+  const [photoStatusMsg, setPhotoStatusMsg] = useState('');
+
+  // Resume / CV Upload State
+  const [uploadedResume, setUploadedResume] = useState<UploadedResumeMeta | null>(null);
+  const [resumeUploading, setResumeUploading] = useState(false);
+  const [resumeError, setResumeError] = useState('');
+  const [resumeSuccessMsg, setResumeSuccessMsg] = useState('');
+  const [resumePreviewModalOpen, setResumePreviewModalOpen] = useState(false);
+
+  // Skill input & saving indicator
+  const [skillDraft, setSkillDraft] = useState('');
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [profileSaveError, setProfileSaveError] = useState('');
 
   const handleSignOut = () => {
     logout();
@@ -101,115 +153,321 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
     }
   };
 
+  const loadCandidateEnhancements = async () => {
+    try {
+      if (!isSupabaseConfigured || !supabase) return;
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData?.session?.access_token;
+      if (!token) return;
+
+      const [profRes, feeRes, resumeRes] = await Promise.all([
+        fetch('/api/candidate/profile', { headers: { Authorization: `Bearer ${token}` } }),
+        fetch('/api/candidate/registration-fee', { headers: { Authorization: `Bearer ${token}` } }),
+        fetch('/api/candidate/resume', { headers: { Authorization: `Bearer ${token}` } })
+      ]);
+
+      if (profRes.ok) {
+        const profData = await profRes.json();
+        if (profData.success && profData.profile) {
+          setProfile(profData.profile);
+          db.upsertSyncedCandidate(profData.profile);
+        }
+        if (profData.resumeMeta) {
+          setUploadedResume(profData.resumeMeta);
+        }
+      }
+
+      if (feeRes.ok) {
+        const feeData = await feeRes.json();
+        if (feeData.success && Array.isArray(feeData.transactions)) {
+          setPaymentTransactions(feeData.transactions);
+        }
+      }
+
+      if (resumeRes.ok) {
+        const resData = await resumeRes.json();
+        if (resData.success && resData.hasResume && resData.resume) {
+          setUploadedResume(resData.resume);
+        } else if (resData.success && !resData.hasResume) {
+          setUploadedResume(null);
+        }
+      }
+    } catch {
+      // Non-fatal fallback to synced local profile
+    }
+  };
+
   useEffect(() => {
     refreshCandidateData();
-  }, [user, activeTab]);
+    loadCandidateEnhancements();
+  }, [user?.id, activeTab]);
 
   // Matching & Statistics
-  const matchedJobs = profile ? findMatchingJobs(profile, allJobs) : [];
+  const effectiveJobs = providedJobs && providedJobs.length > 0 ? providedJobs : allJobs;
+  const matchedJobs = profile ? findMatchingJobs(profile, effectiveJobs) : [];
   const pendingInvitations = invitations.filter(inv => inv.status === 'pending');
   const totalApps = applications.length;
   const underReview = applications.filter(a => a.status === 'Applied' || a.status === 'Viewed').length;
   const shortlisted = applications.filter(a => a.status === 'Shortlisted' || a.status === 'Interview Scheduled').length;
   const rejected = applications.filter(a => a.status === 'Rejected').length;
-  const savedJobsList = db.getJobs().filter(j => savedJobIds.includes(j.id));
+  const savedJobsList = effectiveJobs.filter(j => savedJobIds.includes(j.id));
+
+  const completion = calculateProfileCompletion(profile);
 
   const handleRespondInvitation = (inv: JobInvitation, status: 'accepted' | 'declined') => {
     db.respondToJobInvitation(inv.id, status);
     refreshCandidateData();
     if (status === 'accepted') {
-      const targetJob = allJobs.find(j => j.id === inv.jobId);
+      const targetJob = effectiveJobs.find(j => j.id === inv.jobId);
       if (targetJob) {
         onViewJob(targetJob);
       }
     }
   };
 
-  const handleProfileSave = (e: React.FormEvent) => {
+  const handleProfileSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!profile) return;
-    db.updateCandidateProfile(profile.id, {
-      ...profile,
-      resumeSummary: resumeText
-    });
-    setSaveSuccess(true);
-    setTimeout(() => setSaveSuccess(false), 2000);
+    setProfileSaving(true);
+    setProfileSaveError('');
+    try {
+      const nextCompletion = calculateProfileCompletion({ ...profile, resumeSummary: resumeText });
+      const updatedLocal = {
+        ...profile,
+        resumeSummary: resumeText,
+        profileCompletionPct: nextCompletion.percentage
+      };
+      db.updateCandidateProfile(profile.id, updatedLocal);
+      setProfile(updatedLocal);
+
+      if (isSupabaseConfigured && supabase) {
+        const { data: sessionData } = await supabase.auth.getSession();
+        const token = sessionData?.session?.access_token;
+        if (token) {
+          const res = await fetch('/api/candidate/profile', {
+            method: 'PATCH',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`
+            },
+            body: JSON.stringify({
+              fullName: profile.fullName,
+              mobile: profile.mobile,
+              district: profile.district,
+              city: profile.city || '',
+              address: profile.address || '',
+              pincode: profile.pincode || '',
+              skills: profile.skills || [],
+              languagesKnown: profile.languagesKnown || ['Marathi', 'English'],
+              preferredDistricts: profile.preferredDistricts || [profile.district],
+              education: {
+                highestQualification: profile.education.highestQualification || 'Graduate',
+                degreeName: profile.education.degreeName || '',
+                institute: profile.education.institute || '',
+                passingYear: profile.education.passingYear || '',
+                percentageOrCgpa: profile.education.percentageOrCgpa || ''
+              },
+              experience: {
+                isFresher: Boolean(profile.experience.isFresher),
+                totalExperienceYears: Number(profile.experience.totalExperienceYears || 0),
+                currentCompany: profile.experience.currentCompany || '',
+                designation: profile.experience.designation || '',
+                expectedSalary: Number(profile.experience.expectedSalary || 0)
+              },
+              profileCompletionPct: nextCompletion.percentage
+            })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.success) {
+            throw new Error(data.error || 'Failed to save changes to database.');
+          }
+          if (data.profile) {
+            setProfile(data.profile);
+            db.upsertSyncedCandidate(data.profile);
+          }
+          await refreshCandidateProfile();
+        }
+      }
+
+      setSaveSuccess(true);
+      setTimeout(() => setSaveSuccess(false), 2500);
+    } catch (err: any) {
+      setProfileSaveError(err?.message || 'Unable to save profile.');
+    } finally {
+      setProfileSaving(false);
+    }
+  };
+
+  const handlePhotoFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setPhotoError('');
+    setPhotoStatusMsg('');
+    setPhotoUploading(true);
+    try {
+      const compressed = await compressImageToWebpUnder50KB(file);
+      if (compressed.sizeBytes >= 51200) {
+        throw new Error('Compressed WebP photo still exceeds 50 KB limit.');
+      }
+
+      if (!isSupabaseConfigured || !supabase) {
+        // Local preview when no Supabase session
+        setProfile((prev) => (prev ? { ...prev, profilePhoto: compressed.previewDataUrl } : prev));
+        setPhotoStatusMsg(`Converted to ${(compressed.sizeBytes / 1024).toFixed(1)} KB WebP`);
+        return;
+      }
+
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData?.session?.access_token;
+      if (!token) {
+        throw new Error('Please sign in again to upload your profile picture.');
+      }
+
+      const formData = new FormData();
+      formData.append('photo', compressed.file);
+
+      const res = await fetch('/api/candidate/profile-photo', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Upload failed.');
+      }
+
+      setProfile((prev) =>
+        prev
+          ? {
+              ...prev,
+              profilePhoto: data.url,
+              profilePhotoPath: data.storagePath,
+              profilePhotoUpdatedAt: data.updatedAt
+            }
+          : prev
+      );
+      setPhotoStatusMsg(`Saved to student-profiles (${(data.sizeBytes / 1024).toFixed(1)} KB WebP)`);
+      await refreshCandidateProfile();
+    } catch (err: any) {
+      setPhotoError(err?.message || 'Profile picture upload failed.');
+    } finally {
+      setPhotoUploading(false);
+    }
+  };
+
+  const handleDeletePhoto = async () => {
+    setPhotoError('');
+    setPhotoStatusMsg('');
+    setPhotoUploading(true);
+    try {
+      if (isSupabaseConfigured && supabase) {
+        const { data: sessionData } = await supabase.auth.getSession();
+        const token = sessionData?.session?.access_token;
+        if (token) {
+          await fetch('/api/candidate/profile-photo', {
+            method: 'DELETE',
+            headers: { Authorization: `Bearer ${token}` }
+          });
+        }
+      }
+      setProfile((prev) =>
+        prev
+          ? { ...prev, profilePhoto: undefined, profilePhotoPath: undefined, profilePhotoUpdatedAt: undefined }
+          : prev
+      );
+      setPhotoStatusMsg('Profile picture removed.');
+      await refreshCandidateProfile();
+    } catch {
+      setPhotoError('Unable to remove profile picture.');
+    } finally {
+      setPhotoUploading(false);
+    }
+  };
+
+  const handleResumeFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setResumeError('');
+    setResumeSuccessMsg('');
+    setResumeUploading(true);
+    try {
+      const { data: sessionData } = await (supabase?.auth.getSession() || Promise.resolve({ data: { session: null } }));
+      const token = sessionData?.session?.access_token;
+      if (!token) {
+        throw new Error('Please sign in to upload your CV to secure storage.');
+      }
+
+      const formData = new FormData();
+      formData.append('resume', file);
+
+      const res = await fetch('/api/candidate/resume', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success || !data.resume) {
+        throw new Error(data.error || 'Resume upload failed.');
+      }
+
+      setUploadedResume(data.resume);
+      setProfile((prev) =>
+        prev
+          ? {
+              ...prev,
+              resumeUrl: data.resume.storagePath,
+              resumeFileName: data.resume.fileName,
+              resumeUploadedAt: data.resume.uploadedAt
+            }
+          : prev
+      );
+      setResumeSuccessMsg(`Uploaded "${data.resume.fileName}" cleanly.`);
+      await refreshCandidateProfile();
+    } catch (err: any) {
+      setResumeError(err?.message || 'Unable to upload resume.');
+    } finally {
+      setResumeUploading(false);
+    }
+  };
+
+  const handleDeleteResume = async () => {
+    setResumeError('');
+    setResumeSuccessMsg('');
+    setResumeUploading(true);
+    try {
+      if (isSupabaseConfigured && supabase) {
+        const { data: sessionData } = await supabase.auth.getSession();
+        const token = sessionData?.session?.access_token;
+        if (token) {
+          const res = await fetch('/api/candidate/resume', {
+            method: 'DELETE',
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            throw new Error(errData.error || 'Could not delete resume.');
+          }
+        }
+      }
+      setUploadedResume(null);
+      setProfile((prev) =>
+        prev ? { ...prev, resumeUrl: undefined, resumeFileName: undefined, resumeUploadedAt: undefined } : prev
+      );
+      setResumeSuccessMsg('Resume deleted cleanly.');
+      await refreshCandidateProfile();
+    } catch (err: any) {
+      setResumeError(err?.message || 'Failed to delete resume.');
+    } finally {
+      setResumeUploading(false);
+    }
   };
 
   const handleWithdraw = (appId: string) => {
     if (confirm('Are you sure you want to withdraw this application?')) {
       db.updateApplicationStatus(appId, 'Withdrawn', 'Candidate withdrew application');
       setApplications(db.getApplications({ candidateId: profile?.id }));
-    }
-  };
-
-  const handlePayRegistrationFee = async () => {
-    setPaymentError('');
-    setPaymentSuccessMsg('');
-    setIsPayingFee(true);
-
-    try {
-      if (isSupabaseConfigured && supabase) {
-        const { data: sessionData } = await supabase.auth.getSession();
-        const token = sessionData?.session?.access_token;
-        if (token) {
-          const orderRes = await fetch('/api/candidate/registration-fee', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${token}`
-            },
-            body: JSON.stringify({ action: 'create_order' })
-          });
-          const orderJson = await orderRes.json().catch(() => ({}));
-          if (!orderRes.ok || !orderJson.success) {
-            setPaymentError(orderJson.error || 'Could not initiate ₹199 registration payment.');
-            return;
-          }
-
-          if (orderJson.alreadyPaid) {
-            activateCandidateAccess(profile?.id || user?.id || '', true);
-            await refreshCandidateProfile();
-            setPaymentSuccessMsg('Student registration fee (₹199) is verified. Platform access is active!');
-            return;
-          }
-
-          if (orderJson.gatewayMode === 'razorpay') {
-            setPaymentError('Live Razorpay checkout order created cleanly; complete verification callback from Razorpay SDK.');
-            return;
-          }
-
-          const verifyRes = await fetch('/api/candidate/registration-fee', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${token}`
-            },
-            body: JSON.stringify({
-              action: 'verify_payment',
-              orderId: orderJson.orderId
-            })
-          });
-          const verifyJson = await verifyRes.json().catch(() => ({}));
-          if (!verifyRes.ok || !verifyJson.success) {
-            setPaymentError(verifyJson.error || 'Unable to verify ₹199 payment.');
-            return;
-          }
-
-          activateCandidateAccess(profile?.id || user?.id || '', true);
-          await refreshCandidateProfile();
-          setPaymentSuccessMsg(verifyJson.message || '₹199 student registration fee paid! Full platform access unlocked.');
-          return;
-        }
-      }
-
-      // Local preview fallback when operating without active Supabase auth session
-      activateCandidateAccess(profile?.id || user?.id || '', true);
-      setPaymentSuccessMsg('₹199 student registration fee recorded! Full platform access unlocked.');
-    } catch {
-      setPaymentError('Network error during ₹199 payment verification. Please try again.');
-    } finally {
-      setIsPayingFee(false);
     }
   };
 
@@ -223,10 +481,11 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
 
   const sidebarLinks = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+    { id: 'chat', label: chatUnreadCount > 0 ? `Direct HR Chat (${chatUnreadCount})` : 'Direct HR Chat', icon: MessageSquare },
     { id: 'smart-jobs', label: `Smart Job Match (${matchedJobs.length})`, icon: Sparkles },
     { id: 'invitations', label: `Employer Invitations (${pendingInvitations.length})`, icon: Mail },
     { id: 'applications', label: `My Applications (${totalApps})`, icon: Briefcase },
-    { id: 'profile', label: 'My Profile', icon: User },
+    { id: 'profile', label: `My Profile (${completion.percentage}%)`, icon: User },
     { id: 'resume', label: 'My Resume & CV', icon: FileText },
     { id: 'saved', label: `Saved Jobs (${savedJobIds.length})`, icon: Bookmark },
     { id: 'settings', label: 'Account Settings', icon: Settings }
@@ -238,31 +497,47 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
         {/* Header Greeting */}
         <div className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-xs mb-5 sm:mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start sm:items-center gap-3.5 sm:gap-4 min-w-0">
-            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-lg sm:text-xl overflow-hidden shrink-0">
+            <label
+              className="relative group w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-lg sm:text-xl overflow-hidden shrink-0 cursor-pointer border-2 border-indigo-100 shadow-xs"
+              title="Upload or change profile picture (<50 KB WebP)"
+            >
               {profile?.profilePhoto ? (
-                <img src={profile.profilePhoto} alt="" className="w-full h-full object-cover" />
+                <img src={profile.profilePhoto} alt={profile.fullName || 'Student'} className="w-full h-full object-cover" />
               ) : (
                 profile?.fullName?.charAt(0) || 'S'
               )}
-            </div>
+              <span className="absolute inset-0 bg-slate-900/55 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                {photoUploading ? <Loader2 className="w-4 h-4 animate-spin text-white" /> : <Camera className="w-4 h-4 text-white" />}
+              </span>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handlePhotoFileChange}
+                className="sr-only"
+                aria-label="Upload student profile photo"
+              />
+            </label>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 flex-wrap">
                 <h1 className="text-lg sm:text-xl font-bold text-slate-900 break-words">
                   Welcome back, {profile?.fullName || user?.fullName}!
                 </h1>
                 {isAccessUnlocked ? (
-                  <span className="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap">
-                    Platform Access Active (₹199 Paid)
+                  <span className="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap">
+                    Active Verified Access (₹234.82 Paid)
                   </span>
                 ) : (
-                  <span className="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap">
-                    Pending ₹199 Registration Fee
+                  <span className="bg-amber-100 text-amber-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap">
+                    Registration Payment Pending (₹199 + 18% GST)
                   </span>
                 )}
+                <span className="bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap">
+                  Profile {completion.percentage}% Completed
+                </span>
                 {profile?.phoneVerified !== false ? (
                   <span className="bg-blue-100 text-blue-800 text-[10px] font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1 whitespace-nowrap">
                     <Phone className="w-2.5 h-2.5 text-blue-600" />
-                    Phone Verified (SMS OTP)
+                    Phone Verified
                   </span>
                 ) : (
                   <span className="bg-slate-100 text-slate-700 text-[10px] font-semibold px-2 py-0.5 rounded-full inline-flex items-center gap-1 whitespace-nowrap">
@@ -345,44 +620,139 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
               </div>
             )}
 
-            {/* ₹199 STUDENT PLATFORM ACCESS GATE (Unlocks all tabs except DPDP Settings) */}
-            {!isAccessUnlocked && activeTab !== 'settings' && (
-              <div className="bg-white rounded-2xl border-2 border-amber-200 shadow-xs p-4 sm:p-8 space-y-5 sm:space-y-6">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
-                  <div className="min-w-0">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold uppercase tracking-wider mb-2">
-                      <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                      Registration Activation Required
-                    </span>
-                    <h2 className="text-lg sm:text-xl font-bold text-slate-900 leading-snug">
-                      Pay ₹199 One-Time Student Registration Fee to Unlock Access
-                    </h2>
-                    <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-2xl leading-relaxed">
-                      Your mobile number and profile are verified. Complete the one-time ₹199 registration fee to unlock job applications, employer invitations, smart job matching, and profile saving on RozgarX.
+            {/* PROFILE COMPLETION PROGRESS BANNER (Prominent on Overview & Profile) */}
+            {(activeTab === 'overview' || activeTab === 'profile') && (
+              <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h2 className="text-base sm:text-lg font-extrabold text-slate-900">
+                        Profile Completion: {completion.percentage}% Completed
+                      </h2>
+                      <span
+                        className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+                          completion.percentage >= 85
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : completion.percentage >= 50
+                              ? 'bg-indigo-100 text-indigo-800'
+                              : 'bg-amber-100 text-amber-800'
+                        }`}
+                      >
+                        {completion.statusLabel} ({completion.completedCount}/{completion.totalCount} Sections)
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-500 mt-1">
+                      {completion.missingItems.length === 0
+                        ? 'Your student profile is 100% complete and ready for top Maharashtra recruiters.'
+                        : `Complete ${completion.missingItems.length} remaining detail${completion.missingItems.length > 1 ? 's' : ''} to boost employer shortlisting.`}
                     </p>
                   </div>
-                  <div className="bg-blue-50 border border-blue-200 rounded-2xl px-5 py-3 text-center shrink-0 self-start sm:self-center">
-                    <span className="text-[11px] font-semibold text-blue-700 block uppercase">One-Time Fee</span>
-                    <span className="text-2xl font-black text-blue-950">₹199</span>
+
+                  {completion.missingItems.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => switchTab(completion.missingItems[0].targetTab)}
+                      className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-xs whitespace-nowrap cursor-pointer shrink-0"
+                    >
+                      Complete Your Profile →
+                    </button>
+                  )}
+                </div>
+
+                {/* Visual Animated Progress Bar */}
+                <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200/80">
+                  <div
+                    className={`h-full rounded-full transition-all duration-500 ${
+                      completion.percentage >= 85
+                        ? 'bg-gradient-to-r from-emerald-500 to-teal-500'
+                        : completion.percentage >= 50
+                          ? 'bg-gradient-to-r from-indigo-600 to-blue-500'
+                          : 'bg-gradient-to-r from-amber-500 to-orange-500'
+                    }`}
+                    style={{ width: `${Math.max(4, completion.percentage)}%` }}
+                    role="progressbar"
+                    aria-valuenow={completion.percentage}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                  />
+                </div>
+
+                {/* Highlighted Missing Information Chips */}
+                {completion.missingItems.length > 0 && (
+                  <div className="pt-1">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-amber-800 mb-2">
+                      Missing Information:
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {completion.missingItems.map((item) => (
+                        <button
+                          key={item.key}
+                          type="button"
+                          onClick={() => switchTab(item.targetTab)}
+                          title={item.hint}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-semibold transition-colors cursor-pointer"
+                        >
+                          <AlertCircle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                          <span>{item.label}</span>
+                          <span className="text-[10px] font-bold text-amber-700">(+{item.weight}%)</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* RAZORPAY REGISTRATION FEE GATE (₹199 + 18% GST = ₹234.82) */}
+            {!isAccessUnlocked && !['profile', 'resume', 'settings'].includes(activeTab) && (
+              <div className="bg-white rounded-2xl border-2 border-amber-200 shadow-xs p-4 sm:p-7 space-y-5">
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-slate-100 pb-5">
+                  <div className="min-w-0 space-y-1.5">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold uppercase tracking-wider">
+                      <Lock className="w-3.5 h-3.5 shrink-0" />
+                      Registration Payment Required
+                    </span>
+                    <h2 className="text-lg sm:text-xl font-bold text-slate-900 leading-snug">
+                      Register for ₹199 + 18% GST to unlock company details and connect directly with employers.
+                    </h2>
+                    <p className="text-xs sm:text-sm text-slate-600 max-w-2xl leading-relaxed">
+                      Unlock verified employer names, office locations, HR mobile numbers, WhatsApp contact, and real-time Direct HR Chat across all 36 Maharashtra districts.
+                    </p>
+                  </div>
+
+                  {/* GST Fee Breakdown Box */}
+                  <div className="bg-indigo-50/90 border border-indigo-200 rounded-2xl px-4 py-3 text-xs space-y-1 shrink-0 min-w-[215px]">
+                    <div className="flex justify-between text-slate-700">
+                      <span>Registration Fee:</span>
+                      <span className="font-semibold">{formatInr(STUDENT_BASE_FEE_INR)}</span>
+                    </div>
+                    <div className="flex justify-between text-slate-700">
+                      <span>GST ({GST_RATE_PERCENT}%):</span>
+                      <span className="font-semibold">{formatInr(STUDENT_GST_AMOUNT_INR)}</span>
+                    </div>
+                    <div className="pt-1 border-t border-indigo-200 flex justify-between items-center">
+                      <span className="font-bold text-slate-900">Total Payable:</span>
+                      <span className="text-lg font-black text-indigo-800">{formatInr(STUDENT_TOTAL_PAYABLE_INR)}</span>
+                    </div>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-700">
                   <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-start gap-2.5">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                    <span>Apply directly to verified employers across all 36 Maharashtra districts</span>
+                    <span>View full company profiles, exact office addresses &amp; locations</span>
                   </div>
                   <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-start gap-2.5">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                    <span>Unlock Smart Job Matching & receive direct employer interview invitations</span>
+                    <span>Chat directly with Company HR in real time &amp; message via WhatsApp</span>
                   </div>
                   <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-start gap-2.5">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                    <span>Zero hidden placement commissions or per-application charges</span>
+                    <span>Unlock Smart Job Match, direct employer invitations &amp; GST receipt</span>
                   </div>
                   <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-start gap-2.5">
-                    <ShieldCheck className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
-                    <span>Non-guarantee policy: Fee covers platform services only, not guaranteed placement</span>
+                    <ShieldCheck className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
+                    <span>Razorpay server-verified payment • Zero extra placement commissions</span>
                   </div>
                 </div>
 
@@ -393,38 +763,77 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                   </div>
                 )}
 
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
                   <button
                     type="button"
-                    disabled={isPayingFee}
-                    onClick={handlePayRegistrationFee}
-                    className="w-full sm:w-auto px-6 min-h-[46px] bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white font-bold text-sm rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                    onClick={() => {
+                      setPaymentError('');
+                      setShowRazorpayModal(true);
+                    }}
+                    className="w-full sm:w-auto px-6 min-h-[46px] bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold text-sm rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    {isPayingFee ? (
-                      <span>Verifying ₹199 Payment...</span>
-                    ) : (
-                      <span>Pay ₹199 &amp; Unlock Platform Access</span>
-                    )}
+                    <ShieldCheck className="w-4 h-4" />
+                    <span>Continue to Registration Payment ({formatInr(STUDENT_TOTAL_PAYABLE_INR)})</span>
                   </button>
 
                   <div className="flex flex-wrap items-center justify-center sm:justify-end gap-3 text-xs">
                     <button
                       type="button"
-                      onClick={() => switchTab('settings')}
-                      className="min-h-[40px] text-slate-600 hover:text-slate-900 underline cursor-pointer"
+                      onClick={() => switchTab('profile')}
+                      className="min-h-[38px] text-indigo-600 hover:underline font-semibold cursor-pointer"
                     >
-                      Privacy &amp; Account Settings
+                      Edit Profile &amp; Photo
+                    </button>
+                    <span className="text-slate-300">•</span>
+                    <button
+                      type="button"
+                      onClick={() => switchTab('resume')}
+                      className="min-h-[38px] text-indigo-600 hover:underline font-semibold cursor-pointer"
+                    >
+                      Upload CV
                     </button>
                     <span className="text-slate-300">•</span>
                     <button
                       type="button"
                       onClick={handleSignOut}
-                      className="min-h-[40px] text-rose-600 hover:underline font-medium cursor-pointer"
+                      className="min-h-[38px] text-rose-600 hover:underline font-medium cursor-pointer"
                     >
                       Sign Out
                     </button>
                   </div>
                 </div>
+              </div>
+            )}
+
+            {/* DIRECT HR CHAT TAB */}
+            {activeTab === 'chat' && (
+              <div className="space-y-4">
+                <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                      <MessageSquare className="w-4 h-4 text-indigo-600" />
+                      Direct Chat with Company HR
+                    </h2>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Real-time direct messaging with verified employers &amp; HR teams hiring across Maharashtra.
+                    </p>
+                  </div>
+                  {isAccessUnlocked && (
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full self-start sm:self-center">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Verified Paid Messaging Active
+                    </span>
+                  )}
+                </div>
+
+                <HRChatPanel
+                  viewerRole="candidate"
+                  currentUserId={user?.id || ''}
+                  isPaidStudent={isAccessUnlocked}
+                  onRequestPayment={() => setShowRazorpayModal(true)}
+                  initialConversationId={initialConversationId}
+                  availableJobs={effectiveJobs}
+                  onUnreadCountChange={setChatUnreadCount}
+                />
               </div>
             )}
 
@@ -897,27 +1306,83 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
               </div>
             )}
 
-            {/* MY PROFILE TAB */}
-            {isAccessUnlocked && activeTab === 'profile' && profile && (
-              <form onSubmit={handleProfileSave} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-5">
-                <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            {/* MY PROFILE TAB (Accessible for profile completion, WebP photo upload, education & skills) */}
+            {activeTab === 'profile' && profile && (
+              <form onSubmit={handleProfileSave} className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-2">
                   <div>
-                    <h3 className="font-bold text-slate-900 text-base">Candidate Profile Information</h3>
+                    <h3 className="font-bold text-slate-900 text-base">Student Profile &amp; Picture</h3>
                     <p className="text-xs text-slate-500">
-                      Keep your details current so verified employers across Maharashtra can contact you.
+                      Update your personal, education, experience, and skill details to boost completion score.
                     </p>
                   </div>
                   {saveSuccess && (
-                    <span className="text-xs text-emerald-600 font-semibold flex items-center gap-1">
-                      <CheckCircle2 className="w-4 h-4" /> Profile Updated!
+                    <span className="text-xs text-emerald-600 font-bold flex items-center gap-1 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
+                      <CheckCircle2 className="w-4 h-4" /> Saved! Profile {completion.percentage}% Complete
                     </span>
                   )}
+                </div>
+
+                {profileSaveError && (
+                  <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl">
+                    {profileSaveError}
+                  </div>
+                )}
+
+                {/* Student Profile Picture (< 50 KB WebP in Supabase student-profiles bucket) */}
+                <div className="p-4 sm:p-5 rounded-2xl border border-indigo-100 bg-indigo-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="flex items-center gap-4">
+                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-indigo-600 text-white font-bold text-2xl flex items-center justify-center overflow-hidden shrink-0 border-2 border-white shadow-sm">
+                      {profile.profilePhoto ? (
+                        <img src={profile.profilePhoto} alt={profile.fullName} className="w-full h-full object-cover" />
+                      ) : (
+                        profile.fullName?.charAt(0) || 'S'
+                      )}
+                    </div>
+                    <div>
+                      <h4 className="text-sm font-bold text-slate-900">Student Profile Picture</h4>
+                      <p className="text-xs text-slate-600 mt-0.5">
+                        Auto-converted &amp; compressed to <strong>WebP (&lt; 50 KB)</strong> and stored in private <code>student-profiles</code> bucket.
+                      </p>
+                      {photoStatusMsg && (
+                        <p className="text-[11px] font-semibold text-emerald-700 mt-1">{photoStatusMsg}</p>
+                      )}
+                      {photoError && (
+                        <p className="text-[11px] font-semibold text-rose-700 mt-1">{photoError}</p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    <label className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-xs cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap">
+                      {photoUploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Camera className="w-3.5 h-3.5" />}
+                      <span>{profile.profilePhoto ? 'Change Photo' : 'Upload Photo'}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        disabled={photoUploading}
+                        onChange={handlePhotoFileChange}
+                        className="sr-only"
+                      />
+                    </label>
+                    {profile.profilePhoto && (
+                      <button
+                        type="button"
+                        disabled={photoUploading}
+                        onClick={handleDeletePhoto}
+                        className="p-2 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 text-xs font-semibold cursor-pointer"
+                        title="Remove profile photo"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
                 </div>
 
                 {/* Personal Information */}
                 <div>
                   <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider mb-3">
-                    Personal Information
+                    Personal &amp; Location Details
                   </h4>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                     <div>
@@ -926,7 +1391,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                         type="text"
                         value={profile.fullName}
                         onChange={e => setProfile({ ...profile, fullName: e.target.value })}
-                        className="w-full p-2 border rounded-lg"
+                        className="w-full p-2.5 border border-slate-200 rounded-xl"
                       />
                     </div>
                     <div>
@@ -934,8 +1399,8 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                       <input
                         type="email"
                         value={profile.email}
-                        onChange={e => setProfile({ ...profile, email: e.target.value })}
-                        className="w-full p-2 border rounded-lg"
+                        readOnly
+                        className="w-full p-2.5 border border-slate-200 rounded-xl bg-slate-50 text-slate-500"
                       />
                     </div>
                     <div>
@@ -944,7 +1409,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                         type="tel"
                         value={profile.mobile}
                         onChange={e => setProfile({ ...profile, mobile: e.target.value })}
-                        className="w-full p-2 border rounded-lg"
+                        className="w-full p-2.5 border border-slate-200 rounded-xl"
                       />
                     </div>
                     <div>
@@ -952,7 +1417,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                       <select
                         value={profile.district}
                         onChange={e => setProfile({ ...profile, district: e.target.value })}
-                        className="w-full p-2 border rounded-lg bg-white"
+                        className="w-full p-2.5 border border-slate-200 rounded-xl bg-white"
                       >
                         {MAHARASHTRA_DISTRICTS.map(d => (
                           <option key={d.id} value={d.name}>
@@ -961,15 +1426,35 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                         ))}
                       </select>
                     </div>
+                    <div>
+                      <label className="block text-slate-700 font-medium mb-1">City / Taluka</label>
+                      <input
+                        type="text"
+                        value={profile.city || ''}
+                        onChange={e => setProfile({ ...profile, city: e.target.value })}
+                        placeholder="e.g. Kothrud / Hinjewadi"
+                        className="w-full p-2.5 border border-slate-200 rounded-xl"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-slate-700 font-medium mb-1">Full Address</label>
+                      <input
+                        type="text"
+                        value={profile.address || ''}
+                        onChange={e => setProfile({ ...profile, address: e.target.value })}
+                        placeholder="Area, landmark, pincode"
+                        className="w-full p-2.5 border border-slate-200 rounded-xl"
+                      />
+                    </div>
                   </div>
                 </div>
 
                 {/* Education */}
                 <div className="pt-3 border-t border-slate-100">
                   <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider mb-3">
-                    Education & Qualification
+                    Education &amp; Qualification
                   </h4>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
                     <div>
                       <label className="block text-slate-700 font-medium mb-1">Highest Qualification</label>
                       <input
@@ -981,11 +1466,26 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                             education: { ...profile.education, highestQualification: e.target.value }
                           })
                         }
-                        className="w-full p-2 border rounded-lg"
+                        className="w-full p-2.5 border border-slate-200 rounded-xl"
                       />
                     </div>
                     <div>
-                      <label className="block text-slate-700 font-medium mb-1">College / University</label>
+                      <label className="block text-slate-700 font-medium mb-1">Degree / Course</label>
+                      <input
+                        type="text"
+                        value={profile.education.degreeName}
+                        onChange={e =>
+                          setProfile({
+                            ...profile,
+                            education: { ...profile.education, degreeName: e.target.value }
+                          })
+                        }
+                        placeholder="e.g. B.E. Mechanical / B.Com"
+                        className="w-full p-2.5 border border-slate-200 rounded-xl"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-slate-700 font-medium mb-1">College / Institute</label>
                       <input
                         type="text"
                         value={profile.education.institute}
@@ -995,7 +1495,23 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                             education: { ...profile.education, institute: e.target.value }
                           })
                         }
-                        className="w-full p-2 border rounded-lg"
+                        placeholder="e.g. COEP / Savitribai Phule Pune University"
+                        className="w-full p-2.5 border border-slate-200 rounded-xl"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-slate-700 font-medium mb-1">Passing Year</label>
+                      <input
+                        type="text"
+                        value={profile.education.passingYear}
+                        onChange={e =>
+                          setProfile({
+                            ...profile,
+                            education: { ...profile.education, passingYear: e.target.value }
+                          })
+                        }
+                        placeholder="e.g. 2025"
+                        className="w-full p-2.5 border border-slate-200 rounded-xl"
                       />
                     </div>
                   </div>
@@ -1004,7 +1520,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                 {/* Experience */}
                 <div className="pt-3 border-t border-slate-100">
                   <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider mb-3">
-                    Experience & Employment
+                    Experience &amp; Salary Expectation
                   </h4>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                     <div>
@@ -1012,6 +1528,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                       <input
                         type="number"
                         step="0.5"
+                        min="0"
                         value={profile.experience.totalExperienceYears}
                         onChange={e =>
                           setProfile({
@@ -1023,28 +1540,29 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                             }
                           })
                         }
-                        className="w-full p-2 border rounded-lg"
+                        className="w-full p-2.5 border border-slate-200 rounded-xl"
                       />
                     </div>
                     <div>
-                      <label className="block text-slate-700 font-medium mb-1">Current Company</label>
+                      <label className="block text-slate-700 font-medium mb-1">Current / Target Role</label>
                       <input
                         type="text"
-                        value={profile.experience.currentCompany || ''}
+                        value={profile.experience.designation || ''}
                         onChange={e =>
                           setProfile({
                             ...profile,
-                            experience: { ...profile.experience, currentCompany: e.target.value }
+                            experience: { ...profile.experience, designation: e.target.value }
                           })
                         }
-                        placeholder="e.g. Infotech Kolhapur"
-                        className="w-full p-2 border rounded-lg"
+                        placeholder="e.g. Junior Engineer / Tally Executive"
+                        className="w-full p-2.5 border border-slate-200 rounded-xl"
                       />
                     </div>
                     <div>
-                      <label className="block text-slate-700 font-medium mb-1">Expected Salary (₹ / Yr)</label>
+                      <label className="block text-slate-700 font-medium mb-1">Expected Monthly Salary (₹)</label>
                       <input
                         type="number"
+                        min="0"
                         value={profile.experience.expectedSalary}
                         onChange={e =>
                           setProfile({
@@ -1052,26 +1570,196 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                             experience: { ...profile.experience, expectedSalary: Number(e.target.value) }
                           })
                         }
-                        className="w-full p-2 border rounded-lg"
+                        placeholder="e.g. 25000"
+                        className="w-full p-2.5 border border-slate-200 rounded-xl"
                       />
                     </div>
+                  </div>
+                </div>
+
+                {/* Skills Tag Editor */}
+                <div className="pt-3 border-t border-slate-100 space-y-2.5">
+                  <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+                    Core Skills (Add 2+ Skills)
+                  </h4>
+                  <div className="flex flex-wrap gap-2">
+                    {(profile.skills || []).map((skill) => (
+                      <span
+                        key={skill}
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-semibold"
+                      >
+                        <span>{skill}</span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setProfile({
+                              ...profile,
+                              skills: (profile.skills || []).filter((s) => s !== skill)
+                            })
+                          }
+                          className="text-indigo-500 hover:text-rose-600 cursor-pointer"
+                          aria-label={`Remove skill ${skill}`}
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                  <div className="flex items-center gap-2 max-w-md">
+                    <input
+                      type="text"
+                      value={skillDraft}
+                      onChange={(e) => setSkillDraft(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          const trimmed = skillDraft.trim();
+                          if (trimmed && !(profile.skills || []).includes(trimmed)) {
+                            setProfile({ ...profile, skills: [...(profile.skills || []), trimmed] });
+                            setSkillDraft('');
+                          }
+                        }
+                      }}
+                      placeholder="Add a skill (e.g. React, Tally Prime, CNC)"
+                      className="flex-1 p-2.5 text-xs border border-slate-200 rounded-xl"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const trimmed = skillDraft.trim();
+                        if (trimmed && !(profile.skills || []).includes(trimmed)) {
+                          setProfile({ ...profile, skills: [...(profile.skills || []), trimmed] });
+                          setSkillDraft('');
+                        }
+                      }}
+                      className="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer inline-flex items-center gap-1"
+                    >
+                      <Plus className="w-3.5 h-3.5" /> Add
+                    </button>
                   </div>
                 </div>
 
                 <div className="pt-4 flex justify-end">
                   <button
                     type="submit"
-                    className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-xl shadow-xs transition-colors"
+                    disabled={profileSaving}
+                    className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-bold text-xs rounded-xl shadow-xs transition-colors inline-flex items-center gap-1.5 cursor-pointer"
                   >
-                    Save Profile Changes
+                    {profileSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
+                    <span>{profileSaving ? 'Saving Changes...' : 'Save Profile Changes'}</span>
                   </button>
                 </div>
               </form>
             )}
 
-            {/* MY RESUME & ONLINE BUILDER TAB */}
-            {isAccessUnlocked && activeTab === 'resume' && (
+            {/* MY RESUME & CV UPLOAD + ONLINE BUILDER TAB */}
+            {activeTab === 'resume' && (
               <div className="space-y-6">
+                {/* Resume / CV File Upload & Management Card */}
+                <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                    <div>
+                      <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
+                        <FileText className="w-4 h-4 text-indigo-600" />
+                        Resume &amp; CV Upload
+                      </h3>
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        Upload your PDF, DOC, or DOCX resume stored securely in Supabase private storage.
+                      </p>
+                    </div>
+
+                    <label className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-xs cursor-pointer inline-flex items-center gap-2 self-start sm:self-center whitespace-nowrap">
+                      {resumeUploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+                      <span>{uploadedResume ? 'Replace Resume / CV' : 'Upload Resume / CV'}</span>
+                      <input
+                        type="file"
+                        accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                        disabled={resumeUploading}
+                        onChange={handleResumeFileChange}
+                        className="sr-only"
+                      />
+                    </label>
+                  </div>
+
+                  {resumeError && (
+                    <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl flex items-center gap-2">
+                      <AlertCircle className="w-4 h-4 shrink-0" />
+                      <span>{resumeError}</span>
+                    </div>
+                  )}
+
+                  {resumeSuccessMsg && (
+                    <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs rounded-xl flex items-center gap-2 font-medium">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <span>{resumeSuccessMsg}</span>
+                    </div>
+                  )}
+
+                  {uploadedResume ? (
+                    <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      <div className="flex items-start gap-3 min-w-0">
+                        <div className="w-11 h-11 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+                          <FileText className="w-5 h-5" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-sm font-bold text-slate-900 truncate">{uploadedResume.fileName}</p>
+                          <p className="text-xs text-slate-500 mt-0.5">
+                            Uploaded on{' '}
+                            {uploadedResume.uploadedAt
+                              ? new Date(uploadedResume.uploadedAt).toLocaleDateString('en-IN', {
+                                  day: '2-digit',
+                                  month: 'short',
+                                  year: 'numeric'
+                                })
+                              : 'Today'}
+                            {uploadedResume.fileSizeBytes
+                              ? ` • ${(uploadedResume.fileSizeBytes / 1024).toFixed(1)} KB`
+                              : ''}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2 shrink-0">
+                        {uploadedResume.previewUrl && (
+                          <button
+                            type="button"
+                            onClick={() => setResumePreviewModalOpen(true)}
+                            className="px-3 py-2 rounded-xl border border-indigo-200 bg-white hover:bg-indigo-50 text-indigo-700 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <Eye className="w-3.5 h-3.5" /> Preview
+                          </button>
+                        )}
+                        {uploadedResume.downloadUrl && (
+                          <a
+                            href={uploadedResume.downloadUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold inline-flex items-center gap-1.5"
+                          >
+                            <Download className="w-3.5 h-3.5" /> Download
+                          </a>
+                        )}
+                        <button
+                          type="button"
+                          disabled={resumeUploading}
+                          onClick={handleDeleteResume}
+                          className="px-3 py-2 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" /> Delete
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="p-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 text-center space-y-2">
+                      <Upload className="w-7 h-7 text-slate-400 mx-auto" />
+                      <p className="text-xs font-semibold text-slate-700">No resume uploaded yet</p>
+                      <p className="text-[11px] text-slate-500">
+                        Upload your PDF/DOCX CV above to add +20% to your profile completion score, or create one using our Resume Builder below.
+                      </p>
+                    </div>
+                  )}
+                </div>
+
                 <ResumeBuilder isEmbedded={true} />
               </div>
             )}
@@ -1137,6 +1825,56 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                   <p className="text-xs text-slate-500 mt-0.5">
                     Exercise your data principal rights under India’s Digital Personal Data Protection (DPDP) Act 2023 & GDPR.
                   </p>
+                </div>
+
+                {/* Registration Payment Receipts & Transaction History */}
+                <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                        <Receipt className="w-4 h-4 text-indigo-600" /> Registration Payment History &amp; GST Receipts
+                      </p>
+                      <p className="text-[11px] text-slate-500">
+                        Platform Fee ₹199.00 + 18% GST ₹35.82 = ₹234.82 total.
+                      </p>
+                    </div>
+                  </div>
+                  {paymentTransactions.length === 0 ? (
+                    <p className="text-xs text-slate-500">No registration payment transactions recorded yet.</p>
+                  ) : (
+                    <div className="space-y-2">
+                      {paymentTransactions.map((tx) => (
+                        <div
+                          key={tx.id}
+                          className="p-3 bg-white rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                        >
+                          <div>
+                            <p className="font-bold text-slate-900">
+                              {tx.receiptNumber || tx.orderId || 'Registration Transaction'}
+                            </p>
+                            <p className="text-[11px] text-slate-500">
+                              {new Date(tx.createdAt).toLocaleString('en-IN')} • {tx.paymentGateway}
+                              {tx.failureReason ? ` • ${tx.failureReason}` : ''}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2.5">
+                            <span className="font-bold text-slate-900">{formatInr(tx.amount)}</span>
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                                tx.status === 'paid'
+                                  ? 'bg-emerald-100 text-emerald-800'
+                                  : tx.status === 'failed'
+                                    ? 'bg-rose-100 text-rose-700'
+                                    : 'bg-amber-100 text-amber-800'
+                              }`}
+                            >
+                              {tx.status}
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 {/* Discoverability Setting */}
@@ -1260,6 +1998,84 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
           </main>
         </div>
       </div>
+
+      {/* Razorpay Registration Payment Modal */}
+      <RazorpayCheckoutModal
+        isOpen={showRazorpayModal}
+        onClose={() => setShowRazorpayModal(false)}
+        candidateName={profile?.fullName || user?.fullName}
+        candidateEmail={profile?.email || user?.email}
+        candidateMobile={profile?.mobile}
+        onPaymentSuccess={async (res) => {
+          await refreshCandidateProfile();
+          await loadCandidateEnhancements();
+          setPaymentSuccessMsg(
+            `Registration verified (${res.receiptNumber || 'Confirmed'})! Paid ₹234.82 (incl. 18% GST). Company details & Direct HR Chat unlocked.`
+          );
+        }}
+        onPaymentFailure={(reason) => {
+          setPaymentError(reason);
+        }}
+      />
+
+      {/* Resume Preview Modal */}
+      {resumePreviewModalOpen && uploadedResume?.previewUrl && (
+        <div className="fixed inset-0 z-[125] flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm">
+          <div className="bg-white w-full max-w-3xl h-[85vh] rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+              <div className="min-w-0">
+                <h4 className="font-bold text-sm text-slate-900 truncate">{uploadedResume.fileName}</h4>
+                <p className="text-[11px] text-slate-500">Secure Signed Preview</p>
+              </div>
+              <div className="flex items-center gap-2">
+                {uploadedResume.downloadUrl && (
+                  <a
+                    href={uploadedResume.downloadUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold inline-flex items-center gap-1"
+                  >
+                    <Download className="w-3.5 h-3.5" /> Download
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setResumePreviewModalOpen(false)}
+                  className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600 cursor-pointer"
+                  aria-label="Close resume preview"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+            <div className="flex-1 bg-slate-100 p-2">
+              {uploadedResume.fileName.toLowerCase().endsWith('.pdf') ? (
+                <iframe
+                  src={uploadedResume.previewUrl}
+                  title="Resume Preview"
+                  className="w-full h-full rounded-xl bg-white border border-slate-200"
+                />
+              ) : (
+                <div className="h-full flex flex-col items-center justify-center p-8 text-center space-y-3 bg-white rounded-xl">
+                  <FileText className="w-12 h-12 text-indigo-600" />
+                  <p className="text-sm font-bold text-slate-900">{uploadedResume.fileName}</p>
+                  <p className="text-xs text-slate-600 max-w-sm">
+                    Word documents (DOC/DOCX) open directly via download in Word or Google Docs.
+                  </p>
+                  <a
+                    href={uploadedResume.downloadUrl || uploadedResume.previewUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold inline-flex items-center gap-1.5"
+                  >
+                    <ExternalLink className="w-4 h-4" /> Open / Download Document
+                  </a>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

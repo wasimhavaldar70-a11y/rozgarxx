@@ -312,3 +312,91 @@ export function validatePayload<T>(
   }
   return { success: true, data: result.data };
 }
+
+// ----------------------------------------------------------------------
+// 6. Registration Payment Action Schemas (POST /api/candidate/registration-fee)
+// ----------------------------------------------------------------------
+export const RegistrationFeeActionSchema = z.discriminatedUnion('action', [
+  z
+    .object({
+      action: z.literal('create_order')
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal('verify_payment'),
+      orderId: z.string().trim().min(6, 'Order ID is required').max(120),
+      paymentId: z.string().trim().max(120).optional(),
+      signature: z.string().trim().max(256).optional()
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal('record_failure'),
+      orderId: z.string().trim().min(6, 'Order ID is required').max(120),
+      reason: z.string().trim().max(300).optional(),
+      status: z.enum(['failed', 'cancelled']).optional()
+    })
+    .strict()
+]);
+
+// ----------------------------------------------------------------------
+// 7. Student Profile Update Schema (POST/PATCH /api/candidate/profile)
+// ----------------------------------------------------------------------
+export const CandidateProfileUpdateSchema = z
+  .object({
+    fullName: z.string().trim().min(2).max(120).optional(),
+    mobile: z.string().trim().regex(INDIAN_MOBILE_REGEX, 'Valid 10-digit Indian mobile number required').optional(),
+    district: z.string().trim().min(2).max(80).optional(),
+    city: z.string().trim().max(80).optional(),
+    address: z.string().trim().max(300).optional(),
+    pincode: z.string().trim().max(12).optional(),
+    isDiscoverable: z.boolean().optional(),
+    resumeSummary: z.string().trim().max(2000).optional(),
+    skills: z.array(z.string().trim().min(1).max(60)).max(35).optional(),
+    languagesKnown: z.array(z.string().trim().min(1).max(40)).max(15).optional(),
+    preferredJobRoles: z.array(z.string().trim().min(1).max(80)).max(15).optional(),
+    preferredDistricts: z.array(z.string().trim().min(1).max(80)).max(36).optional(),
+    education: z
+      .object({
+        highestQualification: z.string().trim().min(1).max(100),
+        degreeName: z.string().trim().max(120).optional().default(''),
+        institute: z.string().trim().max(150).optional().default(''),
+        passingYear: z.string().trim().max(10).optional().default(''),
+        percentageOrCgpa: z.string().trim().max(20).optional()
+      })
+      .optional(),
+    experience: z
+      .object({
+        isFresher: z.boolean(),
+        totalExperienceYears: z.number().min(0).max(60),
+        currentCompany: z.string().trim().max(120).optional(),
+        designation: z.string().trim().max(120).optional(),
+        currentSalary: z.number().min(0).max(100000000).optional(),
+        expectedSalary: z.number().min(0).max(100000000).optional()
+      })
+      .optional(),
+    profileCompletionPct: z.number().int().min(0).max(100).optional()
+  })
+  .strict();
+
+// ----------------------------------------------------------------------
+// 8. HR Direct Chat Schemas (/api/chat/*)
+// ----------------------------------------------------------------------
+export const ChatStartConversationSchema = z
+  .object({
+    jobId: z.string().uuid('Valid job ID is required').optional(),
+    companyId: z.string().uuid('Valid company ID is required').optional()
+  })
+  .strict()
+  .refine((data) => Boolean(data.jobId || data.companyId), {
+    message: 'Either jobId or companyId must be provided to start HR chat'
+  });
+
+export const ChatSendMessageSchema = z
+  .object({
+    conversationId: z.string().uuid('Valid conversation ID is required'),
+    body: z.string().trim().min(1, 'Message cannot be empty').max(2000, 'Message cannot exceed 2000 characters')
+  })
+  .strict();
+

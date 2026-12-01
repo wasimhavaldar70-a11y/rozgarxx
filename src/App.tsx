@@ -23,6 +23,9 @@ import { PostJobModal } from './components/employer/PostJobModal';
 import { SubscriptionModal } from './components/employer/SubscriptionModal';
 import { RecruitmentRequestModal } from './components/public/RecruitmentRequestModal';
 import { CookieConsentBanner } from './components/common/CookieConsentBanner';
+import { RazorpayCheckoutModal } from './components/common/RazorpayCheckoutModal';
+import { supabase } from './lib/supabase';
+import { hasUnlockedCompanyAccess, maskJobForViewer } from './lib/jobAccess';
 import {
   PrivacyPolicyPage,
   TermsConditionsPage,
@@ -68,6 +71,7 @@ const parseLocation = (): {
     if (tab === 'applications') view = 'candidate-applications';
     else if (tab === 'profile') view = 'candidate-profile';
     else if (tab === 'resume') view = 'candidate-resume';
+    else if (tab === 'chat') view = 'candidate-chat';
     else view = 'candidate-dashboard';
   } else if (path === 'candidate-applications' || path === 'candidate/applications') {
     view = 'candidate-applications';
@@ -75,6 +79,8 @@ const parseLocation = (): {
     view = 'candidate-profile';
   } else if (path === 'candidate-resume' || path === 'candidate/resume') {
     view = 'candidate-resume';
+  } else if (path === 'candidate-chat' || path === 'candidate/chat') {
+    view = 'candidate-chat';
   } else if (path === 'employer-dashboard') {
     if (tab === 'jobs') view = 'employer-jobs';
     else if (tab === 'plans') view = 'employer-plans';
@@ -138,6 +144,7 @@ const getUrlForView = (
   if (view === 'candidate-applications') return '/candidate-dashboard?tab=applications';
   if (view === 'candidate-profile') return '/candidate-dashboard?tab=profile';
   if (view === 'candidate-resume') return '/candidate-dashboard?tab=resume';
+  if (view === 'candidate-chat') return '/candidate-dashboard?tab=chat';
   if (view === 'employer-dashboard') return '/employer-dashboard';
   if (view === 'employer-jobs') return '/employer-dashboard?tab=jobs';
   if (view === 'employer-plans') return '/employer-dashboard?tab=plans';
@@ -145,8 +152,13 @@ const getUrlForView = (
 };
 
 const MainAppContent: React.FC = () => {
-  const { user, role, isLoggedIn, authReady } = useAuth();
+  const { user, role, isLoggedIn, authReady, candidateProfile, refreshCandidateProfile } = useAuth();
   const [currentView, setCurrentView] = useState('home');
+  const [serverJobs, setServerJobs] = useState<Job[]>([]);
+  const [districtCounts, setDistrictCounts] = useState<Record<string, number>>({});
+  const [jobsFetchNonce, setJobsFetchNonce] = useState(0);
+  const [razorpayModalOpen, setRazorpayModalOpen] = useState(false);
+  const [activeChatConvId, setActiveChatConvId] = useState<string | null>(null);
 
   // Search parameters for FindJobsPage
   const [searchParams, setSearchParams] = useState<{
@@ -189,6 +201,7 @@ const MainAppContent: React.FC = () => {
         'candidate-applications',
         'candidate-profile',
         'candidate-resume',
+        'candidate-chat',
         'employer-dashboard',
         'employer-jobs',
         'employer-plans'
@@ -308,7 +321,104 @@ const MainAppContent: React.FC = () => {
     }
   };
 
-  const jobs = db.getJobs();
+  // Fetch server-enforced job listings (masked before payment, unlocked after payment)
+  React.useEffect(() => {
+    let active = true;
+    const fetchServerJobs = async () => {
+      try {
+        let token = '';
+        if (supabase && isLoggedIn) {
+          const { data } = await supabase.auth.getSession();
+          token = data?.session?.access_token || '';
+        }
+        const res = await fetch('/api/jobs', {
+          headers: token ? { Authorization: `Bearer ${token}` } : {}
+        });
+        const data = await res.json();
+        if (active && res.ok && data.success && Array.isArray(data.jobs)) {
+          setServerJobs(data.jobs);
+          if (data.districtCounts && typeof data.districtCounts === 'object') {
+            setDistrictCounts(data.districtCounts);
+          }
+        }
+      } catch {
+        // Fallback smoothly using maskJobForViewer over seeded jobs
+      }
+    };
+    fetchServerJobs();
+    return () => {
+      active = false;
+    };
+  }, [isLoggedIn, user?.id, user?.role, candidateProfile?.registrationFeePaid, jobsFetchNonce]);
+
+  const unlockedCompanyAccess = hasUnlockedCompanyAccess({
+    isLoggedIn,
+    role,
+    candidateProfile
+  });
+
+  const jobs = (serverJobs.length > 0 ? serverJobs : db.getJobs()).map((j) =>
+    maskJobForViewer(j, unlockedCompanyAccess)
+  );
+
+  // Sync selectedJob if unlocked state changes while JobDetailsModal is open
+  React.useEffect(() => {
+    if (selectedJob) {
+      const updated = jobs.find((j) => j.id === selectedJob.id);
+      if (updated && updated.isRestrictedLocked !== selectedJob.isRestrictedLocked) {
+        setSelectedJob(updated);
+      }
+    }
+  }, [unlockedCompanyAccess, serverJobs.length]);
+
+  const handleRequestUnlock = () => {
+    if (!isLoggedIn || !user) {
+      setJobModalOpen(false);
+      handleOpenAuth('register_candidate');
+      return;
+    }
+    if (user.role === 'candidate' && !candidateProfile?.registrationFeePaid) {
+      setRazorpayModalOpen(true);
+    }
+  };
+
+  const handleStartHRChat = async (job: Job) => {
+    if (!isLoggedIn || !user) {
+      setJobModalOpen(false);
+      handleOpenAuth('register_candidate');
+      return;
+    }
+    if (user.role === 'candidate' && !candidateProfile?.registrationFeePaid) {
+      setRazorpayModalOpen(true);
+      return;
+    }
+    try {
+      let token = '';
+      if (supabase) {
+        const { data } = await supabase.auth.getSession();
+        token = data?.session?.access_token || '';
+      }
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(job.id);
+      if (token && isUuid) {
+        const res = await fetch('/api/chat/conversations', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({ jobId: job.id })
+        });
+        const data = await res.json();
+        if (res.ok && data.conversation?.id) {
+          setActiveChatConvId(data.conversation.id);
+        }
+      }
+    } catch {
+      // Navigate to chat tab cleanly even if selection falls back
+    }
+    setJobModalOpen(false);
+    handleNavigate('candidate-chat');
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 font-sans text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900">
@@ -330,25 +440,29 @@ const MainAppContent: React.FC = () => {
               onSelectJob={j => handleOpenJobDetails(j, false)}
               onApplyJob={j => handleOpenJobDetails(j, true)}
               onViewAllJobs={() => handleNavigate('find-jobs')}
+              onRequestUnlock={handleRequestUnlock}
             />
             <PopularCategories onSelectCategory={handleSelectCategory} />
-            <PopularDistricts onSelectDistrict={handleSelectDistrict} />
+            <PopularDistricts onSelectDistrict={handleSelectDistrict} districtCounts={districtCounts} />
             <HowItWorks onOpenAuth={handleOpenAuth} onOpenPostJob={handleOpenPostJob} />
           </>
         )}
 
         {currentView === 'find-jobs' && (
           <FindJobsPage
+            jobs={jobs}
             initialSearch={searchParams.search}
             initialDistrict={searchParams.district}
             initialCategory={searchParams.category}
             onSelectJob={j => handleOpenJobDetails(j, false)}
             onApplyJob={j => handleOpenJobDetails(j, true)}
+            onRequestUnlock={handleRequestUnlock}
           />
         )}
 
         {currentView === 'companies' && (
           <CompaniesPage
+            jobs={jobs}
             onSelectCompany={comp => {
               setSearchParams({ search: comp.name, district: 'All', category: 'All' });
               setCurrentView('find-jobs');
@@ -357,6 +471,7 @@ const MainAppContent: React.FC = () => {
               setSearchParams({ search: compName, district: 'All', category: 'All' });
               setCurrentView('find-jobs');
             }}
+            onRequestUnlock={handleRequestUnlock}
           />
         )}
 
@@ -378,7 +493,8 @@ const MainAppContent: React.FC = () => {
         {(currentView === 'candidate-dashboard' ||
           currentView === 'candidate-applications' ||
           currentView === 'candidate-profile' ||
-          currentView === 'candidate-resume') && (
+          currentView === 'candidate-resume' ||
+          currentView === 'candidate-chat') && (
           <CandidateDashboard
             key={currentView}
             initialTab={
@@ -388,14 +504,19 @@ const MainAppContent: React.FC = () => {
                 ? 'profile'
                 : currentView === 'candidate-resume'
                 ? 'resume'
+                : currentView === 'candidate-chat'
+                ? 'chat'
                 : 'overview'
             }
             onTabChange={tab => {
               if (tab === 'applications') handleNavigate('candidate-applications');
               else if (tab === 'profile') handleNavigate('candidate-profile');
               else if (tab === 'resume') handleNavigate('candidate-resume');
+              else if (tab === 'chat') handleNavigate('candidate-chat');
               else if (tab === 'overview') handleNavigate('candidate-dashboard');
             }}
+            jobs={jobs}
+            initialConversationId={activeChatConvId}
             onNavigateToFindJobs={() => handleNavigate('find-jobs')}
             onViewJob={j => handleOpenJobDetails(j, false)}
             onNavigateHome={() => handleNavigate('home')}
@@ -460,8 +581,22 @@ const MainAppContent: React.FC = () => {
         initialApplyMode={jobModalApplyMode}
         onClose={() => setJobModalOpen(false)}
         onOpenAuth={handleOpenAuth}
+        onRequestUnlock={handleRequestUnlock}
+        onStartHRChat={handleStartHRChat}
         onApplicationSuccess={() => {
-          // If candidate is on dashboard, refresh
+          setJobsFetchNonce(n => n + 1);
+        }}
+      />
+
+      <RazorpayCheckoutModal
+        isOpen={razorpayModalOpen}
+        onClose={() => setRazorpayModalOpen(false)}
+        candidateName={candidateProfile?.fullName || user?.fullName}
+        candidateEmail={candidateProfile?.email || user?.email}
+        candidateMobile={candidateProfile?.mobile}
+        onPaymentSuccess={async () => {
+          await refreshCandidateProfile();
+          setJobsFetchNonce(n => n + 1);
         }}
       />
 

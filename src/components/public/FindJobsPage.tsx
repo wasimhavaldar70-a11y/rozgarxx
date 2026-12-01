@@ -26,24 +26,35 @@ import { JOB_CATEGORIES } from '../../data/categories';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { MobileDrawer } from '../common/MobileDrawer';
+import {
+  hasUnlockedCompanyAccess,
+  maskJobForViewer,
+  PAYWALL_UNLOCK_MESSAGE
+} from '../../lib/jobAccess';
+import { Lock, ShieldCheck } from 'lucide-react';
 
 interface FindJobsPageProps {
+  jobs?: Job[];
   initialSearch?: string;
   initialDistrict?: string;
   initialCategory?: string;
   onSelectJob: (job: Job) => void;
   onApplyJob: (job: Job) => void;
+  onRequestUnlock?: () => void;
 }
 
 export const FindJobsPage: React.FC<FindJobsPageProps> = ({
+  jobs: providedJobs,
   initialSearch = '',
   initialDistrict = 'All',
   initialCategory = 'All',
   onSelectJob,
-  onApplyJob
+  onApplyJob,
+  onRequestUnlock
 }) => {
-  const { isJobSaved, toggleSaveJob } = useAuth();
+  const { user, isLoggedIn, candidateProfile, isJobSaved, toggleSaveJob } = useAuth();
   const { t } = useLanguage();
+  const hasAccess = hasUnlockedCompanyAccess({ isLoggedIn, role: user?.role, candidateProfile });
 
   // Filters State
   const [searchTerm, setSearchTerm] = useState(initialSearch);
@@ -84,14 +95,34 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
 
   // Filter & Query
   const filteredJobs = useMemo(() => {
-    const jobs = db.getJobs({
-      search: searchTerm,
-      district: district !== 'All' ? district : undefined,
-      category: category !== 'All' ? category : undefined,
-      jobType: jobType !== 'All' ? jobType : undefined,
-      workMode: workMode !== 'All' ? workMode : undefined,
-      minSalary: minSalary > 0 ? minSalary : undefined,
-      experience: experience > 0 ? experience : undefined
+    const baseJobs = (providedJobs && providedJobs.length > 0 ? providedJobs : db.getJobs()).map((j) =>
+      maskJobForViewer(j, hasAccess)
+    );
+
+    const jobs = baseJobs.filter((job) => {
+      if (job.status !== 'approved') return false;
+      if (searchTerm.trim()) {
+        const q = searchTerm.toLowerCase();
+        const hay = [
+          job.title,
+          job.description,
+          job.category,
+          ...(job.requiredSkills || []),
+          ...(hasAccess && !job.isRestrictedLocked ? [job.companyName, job.district, job.city] : [])
+        ]
+          .join(' ')
+          .toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      if (hasAccess && district !== 'All' && job.district.toLowerCase() !== district.toLowerCase()) {
+        return false;
+      }
+      if (category !== 'All' && job.category.toLowerCase() !== category.toLowerCase()) return false;
+      if (jobType !== 'All' && job.jobType.toLowerCase() !== jobType.toLowerCase()) return false;
+      if (workMode !== 'All' && job.workMode.toLowerCase() !== workMode.toLowerCase()) return false;
+      if (minSalary > 0 && job.salaryMax < minSalary) return false;
+      if (experience > 0 && job.experienceMaxYears < experience) return false;
+      return true;
     });
 
     if (sortBy === 'salary_high') {
@@ -101,7 +132,7 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
       return [...jobs].sort((a, b) => (b.isFeatured ? 1 : 0) - (a.isFeatured ? 1 : 0));
     }
     return jobs;
-  }, [searchTerm, district, category, jobType, workMode, minSalary, experience, sortBy]);
+  }, [providedJobs, hasAccess, searchTerm, district, category, jobType, workMode, minSalary, experience, sortBy]);
 
   const totalPages = Math.max(1, Math.ceil(filteredJobs.length / itemsPerPage));
   const paginatedJobs = filteredJobs.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
@@ -338,6 +369,26 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
               </div>
             </div>
 
+            {/* Paywall Unlock Banner for unregistered / unpaid visitors */}
+            {!hasAccess && (
+              <div className="mb-4 bg-gradient-to-r from-amber-50 to-indigo-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-start gap-2.5">
+                  <Lock className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                  <p className="text-xs sm:text-sm font-medium text-slate-800">{PAYWALL_UNLOCK_MESSAGE}</p>
+                </div>
+                {onRequestUnlock && (
+                  <button
+                    type="button"
+                    onClick={onRequestUnlock}
+                    className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-xs whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5 shrink-0"
+                  >
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    Unlock Now (₹234.82)
+                  </button>
+                )}
+              </div>
+            )}
+
             {/* Job Cards */}
             {paginatedJobs.length === 0 ? (
               <div className="bg-white p-12 text-center rounded-2xl border border-slate-200">
@@ -364,6 +415,7 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
                     job={job}
                     onSelectJob={onSelectJob}
                     onApplyJob={onApplyJob}
+                    onRequestUnlock={onRequestUnlock}
                   />
                 ))}
               </div>

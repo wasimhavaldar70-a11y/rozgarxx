@@ -479,4 +479,81 @@ export interface GrievanceRequest {
   createdAt: string;
 }
 
+// ==========================================
+// STUDENT PROFILE PHOTO, RESUME, GST & HR CHAT
+// ==========================================
+export interface CandidateProfile {
+  profilePhotoPath?: string;
+  profilePhotoUpdatedAt?: string;
+  resumeUrl?: string;
+  resumeFileName?: string;
+  resumeUploadedAt?: string;
+  profileCompletionPct?: number;
+}
+
+export interface Company {
+  isRestrictedLocked?: boolean;
+}
+
+export interface Job {
+  isRestrictedLocked?: boolean;
+  whatsappNumber?: string;
+}
+
+export interface CandidatePaymentTransaction {
+  id: string;
+  candidateId?: string | null;
+  userId: string;
+  baseAmount: number;
+  gstRate: number;
+  gstAmount: number;
+  amount: number;
+  currency: 'INR' | string;
+  paymentPurpose: string;
+  paymentGateway: string;
+  orderId?: string | null;
+  paymentId?: string | null;
+  status: 'pending' | 'paid' | 'failed' | 'refunded';
+  receiptNumber?: string | null;
+  failureReason?: string | null;
+  verifiedAt?: string | null;
+  createdAt: string;
+}
+
+export interface HRConversation {
+  id: string;
+  candidateId: string;
+  employerId: string;
+  companyId: string;
+  jobId?: string | null;
+  candidateUserId?: string | null;
+  employerUserId?: string | null;
+  companyName: string;
+  hrContactName?: string | null;
+  hrContactPhone?: string | null;
+  candidateName: string;
+  candidatePhotoUrl?: string | null;
+  jobTitle?: string | null;
+  lastMessagePreview?: string | null;
+  lastMessageAt: string;
+  unreadByCandidate: number;
+  unreadByEmployer: number;
+  status: 'active' | 'archived' | 'blocked';
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface HRMessage {
+  id: string;
+  conversationId: string;
+  senderUserId: string;
+  senderRole: UserRole;
+  senderName?: string | null;
+  body: string;
+  isRead: boolean;
+  readAt?: string | null;
+  createdAt: string;
+}
+
+
 

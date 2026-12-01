@@ -13,15 +13,19 @@ import {
   Sparkles,
   ShieldCheck,
   Languages,
-  UserCheck
+  UserCheck,
+  Lock
 } from 'lucide-react';
 import { Job, getJobLocationDisplay } from '../../types';
 import { useAuth } from '../../context/AuthContext';
+import { hasUnlockedCompanyAccess } from '../../lib/jobAccess';
+import { formatWhatsAppNumber } from '../../lib/pricing';
 
 interface JobCardProps {
   job: Job;
   onSelectJob: (job: Job) => void;
   onApplyJob: (job: Job) => void;
+  onRequestUnlock?: () => void;
 }
 
 // WhatsApp brand icon SVG
@@ -46,11 +50,17 @@ const formatNumericDate = (dateStr?: string) => {
   }
 };
 
-export const JobCard: React.FC<JobCardProps> = ({ job, onSelectJob }) => {
-  const { isJobSaved, toggleSaveJob } = useAuth();
+export const JobCard: React.FC<JobCardProps> = ({ job, onSelectJob, onRequestUnlock }) => {
+  const { user, isLoggedIn, candidateProfile, isJobSaved, toggleSaveJob } = useAuth();
   const saved = isJobSaved(job.id);
+  const hasAccess =
+    hasUnlockedCompanyAccess({ isLoggedIn, role: user?.role, candidateProfile }) &&
+    !job.isRestrictedLocked;
 
-  const locationDisplay = getJobLocationDisplay(job);
+  const locationDisplay = hasAccess
+    ? getJobLocationDisplay(job)
+    : 'Location Protected (Register to Unlock)';
+  const companyDisplay = hasAccess ? job.companyName : 'Protected Employer (Register to View)';
   const postedDate = formatNumericDate(job.createdAt || '2026-11-16');
 
   // Derive smart attributes matching user screenshot
@@ -61,20 +71,29 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onSelectJob }) => {
       : `${job.experienceMinYears}–${job.experienceMaxYears} Years`;
   const englishDisplay = job.englishRequirement || (job.category.toLowerCase().includes('labour') || job.title.toLowerCase().includes('helper') ? 'No English Required' : 'Basic English Required');
   const educationDisplay = job.educationRequirement || 'Tenth Pass';
-  const cleanPhone = (job.whatsappNumber || job.contactPhone || '+919822011223').replace(/[^\d+]/g, '');
+  const waInfo = hasAccess ? formatWhatsAppNumber(job.whatsappNumber || job.contactPhone) : { waDigits: '', displayPhone: '', isValid: false };
 
   const handleWhatsApp = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const phoneDigits = cleanPhone.replace(/\D/g, '');
+    if (!hasAccess || !waInfo.isValid) {
+      if (onRequestUnlock) onRequestUnlock();
+      else onSelectJob(job);
+      return;
+    }
     const msg = encodeURIComponent(
       `Hello, I saw your job post for "${job.title}" at ${job.companyName} on RozgarX. I would like to apply for this vacancy. Please let me know the interview details.`
     );
-    window.open(`https://wa.me/${phoneDigits}?text=${msg}`, '_blank');
+    window.open(`https://wa.me/${waInfo.waDigits}?text=${msg}`, '_blank');
   };
 
   const handleCall = (e: React.MouseEvent) => {
     e.stopPropagation();
-    window.open(`tel:${cleanPhone}`, '_self');
+    if (!hasAccess || !waInfo.isValid) {
+      if (onRequestUnlock) onRequestUnlock();
+      else onSelectJob(job);
+      return;
+    }
+    window.open(`tel:+${waInfo.waDigits}`, '_self');
   };
 
   return (
@@ -140,13 +159,19 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onSelectJob }) => {
           <div className="space-y-2 min-w-0">
             <div className="flex items-center gap-2 min-w-0">
               <Building2 className="w-4 h-4 text-slate-400 shrink-0" />
-              <span className="truncate font-semibold text-slate-700" title={job.companyName}>
-                {job.companyName}
+              <span
+                className={`truncate font-semibold ${hasAccess ? 'text-slate-700' : 'text-amber-700'}`}
+                title={companyDisplay}
+              >
+                {companyDisplay}
               </span>
-              {job.companyVerified && (
+              {hasAccess && job.companyVerified && (
                 <span title="Verified Employer" className="inline-flex items-center shrink-0">
                   <ShieldCheck className="w-3.5 h-3.5 text-blue-600 shrink-0" />
                 </span>
+              )}
+              {!hasAccess && (
+                <Lock className="w-3.5 h-3.5 text-amber-600 shrink-0" aria-label="Company details locked" />
               )}
             </div>
             <div className="flex items-center gap-2 min-w-0">
@@ -183,25 +208,44 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onSelectJob }) => {
         </div>
 
         {/* Action Buttons on Right */}
-        <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
-          <button
-            type="button"
-            onClick={handleWhatsApp}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 min-h-[44px] sm:min-h-[36px] rounded-xl sm:rounded-full border border-emerald-500 text-emerald-700 bg-emerald-50/70 hover:bg-emerald-100 font-semibold text-xs sm:text-xs transition-colors shadow-2xs whitespace-nowrap cursor-pointer"
-          >
-            <WhatsAppIcon className="w-4 h-4 text-emerald-600 shrink-0" />
-            <span>WhatsApp</span>
-          </button>
+        {hasAccess ? (
+          <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
+            {waInfo.isValid && (
+              <button
+                type="button"
+                onClick={handleWhatsApp}
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 min-h-[44px] sm:min-h-[36px] rounded-xl sm:rounded-full border border-emerald-500 text-emerald-700 bg-emerald-50/70 hover:bg-emerald-100 font-semibold text-xs transition-colors shadow-2xs whitespace-nowrap cursor-pointer"
+              >
+                <WhatsAppIcon className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>Chat on WhatsApp</span>
+              </button>
+            )}
 
+            {waInfo.isValid && (
+              <button
+                type="button"
+                onClick={handleCall}
+                className="inline-flex items-center justify-center gap-1.5 px-4 min-h-[44px] sm:min-h-[36px] rounded-xl sm:rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-semibold text-xs transition-all shadow-2xs whitespace-nowrap cursor-pointer"
+              >
+                <Phone className="w-3.5 h-3.5 fill-current shrink-0" />
+                <span>Call</span>
+              </button>
+            )}
+          </div>
+        ) : (
           <button
             type="button"
-            onClick={handleCall}
-            className="inline-flex items-center justify-center gap-1.5 px-4 min-h-[44px] sm:min-h-[36px] rounded-xl sm:rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-semibold text-xs transition-all shadow-2xs whitespace-nowrap cursor-pointer"
+            onClick={(e) => {
+              e.stopPropagation();
+              if (onRequestUnlock) onRequestUnlock();
+              else onSelectJob(job);
+            }}
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 min-h-[40px] sm:min-h-[36px] rounded-xl sm:rounded-full border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-xs transition-colors whitespace-nowrap cursor-pointer"
           >
-            <Phone className="w-3.5 h-3.5 fill-current shrink-0" />
-            <span>Call</span>
+            <Lock className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+            <span>Unlock Company &amp; Contact</span>
           </button>
-        </div>
+        )}
       </div>
     </div>
   );

@@ -154,6 +154,23 @@ export async function DELETE(req: NextRequest) {
       .maybeSingle();
 
     if (candidate?.id) {
+      const { data: studentPhotoFiles } = await supabaseAdmin.storage
+        .from('student-profiles')
+        .list(candidate.id, { limit: 50 });
+      if (studentPhotoFiles && studentPhotoFiles.length > 0) {
+        await supabaseAdmin.storage
+          .from('student-profiles')
+          .remove(studentPhotoFiles.map((f) => `${candidate.id}/${f.name}`));
+      }
+      const { data: candidateResumeFiles } = await supabaseAdmin.storage
+        .from('candidate-resumes')
+        .list(candidate.id, { limit: 50 });
+      if (candidateResumeFiles && candidateResumeFiles.length > 0) {
+        await supabaseAdmin.storage
+          .from('candidate-resumes')
+          .remove(candidateResumeFiles.map((f) => `${candidate.id}/${f.name}`));
+      }
+      await supabaseAdmin.from('hr_conversations').delete().eq('candidate_id', candidate.id);
       await supabaseAdmin.from('job_applications').delete().eq('candidate_id', candidate.id);
       await supabaseAdmin.from('candidate_resumes').delete().eq('candidate_id', candidate.id);
       await supabaseAdmin.from('candidates').delete().eq('id', candidate.id);

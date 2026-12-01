@@ -11,13 +11,15 @@ interface LatestJobsProps {
   onSelectJob: (job: Job) => void;
   onApplyJob: (job: Job) => void;
   onViewAllJobs: () => void;
+  onRequestUnlock?: () => void;
 }
 
 export const LatestJobs: React.FC<LatestJobsProps> = ({
   jobs,
   onSelectJob,
   onApplyJob,
-  onViewAllJobs
+  onViewAllJobs,
+  onRequestUnlock
 }) => {
   const { t } = useLanguage();
 
@@ -68,6 +70,7 @@ export const LatestJobs: React.FC<LatestJobsProps> = ({
                 job={job}
                 onSelectJob={onSelectJob}
                 onApplyJob={onApplyJob}
+                onRequestUnlock={onRequestUnlock}
               />
             ))}
           </div>
