@@ -349,3 +349,40 @@ test('20. Failed account creation does not leave an inconsistent profile or reus
 
   assert.equal(failedAttempt.success, false);
 });
+
+test('21. Pre-launch temporary OTP bypass creates accounts without approvalToken and marks phoneVerified=false', async () => {
+  process.env.FORCE_DISABLE_OTP_IN_TEST = 'true';
+  try {
+    const phone = '9876112200';
+    const res = await otpService.completeRegistration({
+      role: 'candidate',
+      fullName: 'Direct Demo Student',
+      email: 'direct.student@example.com',
+      password: 'Password123',
+      mobile: phone,
+      district: 'Pune',
+      city: 'Kothrud'
+    });
+    assert.equal(res.success, true);
+    const created = db.getCandidates().find(c => c.email === 'direct.student@example.com');
+    assert.ok(created);
+    assert.equal(created?.phoneVerified, false);
+
+    const empPhone = '9876112299';
+    const empRes = await otpService.completeRegistration({
+      role: 'employer',
+      contactPerson: 'Direct Employer',
+      companyName: 'Direct Demo Manufacturing',
+      email: 'direct.employer@example.com',
+      password: 'Password123',
+      mobile: empPhone,
+      district: 'Kolhapur'
+    });
+    assert.equal(empRes.success, true);
+    const comp = db.getCompanies().find(c => c.contactEmail === 'direct.employer@example.com');
+    assert.ok(comp);
+    assert.equal(comp?.verificationStatus, 'Pending');
+  } finally {
+    delete process.env.FORCE_DISABLE_OTP_IN_TEST;
+  }
+});

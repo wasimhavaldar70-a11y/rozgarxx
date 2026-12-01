@@ -26,6 +26,7 @@ import {
   otpService,
   normalizeIndianMobile
 } from '../../services/otpService';
+import { isOtpVerificationDisabled } from '../../lib/otpConfig';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { db } from '../../services/db';
 import { useModalBehavior } from '../common/MobileDrawer';
@@ -42,11 +43,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   initialMode = 'login'
 }) => {
   const { loginAs, registerCandidate, registerEmployer, activateCandidateAccess, refreshCandidateProfile } = useAuth();
+  const otpDisabled = isOtpVerificationDisabled();
+  const defaultRegStep: 1 | 2 | 3 | 4 = otpDisabled ? 3 : 1;
+
   const [mode, setMode] = useState<'login' | 'register_candidate' | 'register_employer' | 'reset_password'>(initialMode);
   const [selectedRole, setSelectedRole] = useState<UserRole>('candidate');
 
   // Multi-step Registration State: 1 = Enter Phone, 2 = Enter OTP, 3 = Complete Profile, 4 = ₹199 Fee Activation
-  const [regStep, setRegStep] = useState<1 | 2 | 3 | 4>(1);
+  const [regStep, setRegStep] = useState<1 | 2 | 3 | 4>(defaultRegStep);
   const [isPayingRegFee, setIsPayingRegFee] = useState<boolean>(false);
 
   // Form Fields
@@ -80,7 +84,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   useEffect(() => {
     if (isOpen) {
       setMode(initialMode);
-      setRegStep(1);
+      setRegStep(otpDisabled ? 3 : 1);
       setErrorMessage('');
       setSuccessMessage('');
       setOtpDigits(['', '', '', '', '', '']);
@@ -89,7 +93,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       setConfirmAdult(false);
       setAgreeTerms(false);
     }
-  }, [isOpen, initialMode]);
+  }, [isOpen, initialMode, otpDisabled]);
 
   // Resend cooldown timer countdown
   useEffect(() => {
@@ -277,9 +281,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     e.preventDefault();
     setErrorMessage('');
 
-    if (!approvalToken) {
+    if (!otpDisabled && !approvalToken) {
       setErrorMessage('Mobile verification approval token missing. Please verify your mobile number again.');
       setRegStep(1);
+      return;
+    }
+
+    const mobileCheck = normalizeIndianMobile(mobile);
+    if (!mobileCheck.isValid) {
+      setErrorMessage(mobileCheck.error || 'Please enter a valid 10-digit Indian mobile number');
       return;
     }
 
@@ -307,7 +317,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     try {
       const res = await otpService.completeRegistration({
         role: 'candidate',
-        approvalToken,
+        approvalToken: otpDisabled ? undefined : approvalToken,
         fullName,
         email,
         password,
@@ -340,7 +350,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           registrationFeePaid: false
         });
         loginAs('candidate', cleanEmail, fullName, undefined, authUserId);
-        setSuccessMessage('Mobile verified & account created! Complete the ₹199 registration fee below to activate platform access.');
+        setSuccessMessage(
+          otpDisabled
+            ? 'Student account created! Complete the ₹199 registration fee below to activate platform access.'
+            : 'Mobile verified & account created! Complete the ₹199 registration fee below to activate platform access.'
+        );
         setRegStep(4);
       } else {
         setErrorMessage(res.error || 'Failed to complete registration');
@@ -359,9 +373,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     e.preventDefault();
     setErrorMessage('');
 
-    if (!approvalToken) {
+    if (!otpDisabled && !approvalToken) {
       setErrorMessage('Mobile verification approval token missing. Please verify your mobile number again.');
       setRegStep(1);
+      return;
+    }
+
+    const mobileCheck = normalizeIndianMobile(mobile);
+    if (!mobileCheck.isValid) {
+      setErrorMessage(mobileCheck.error || 'Please enter a valid 10-digit Indian mobile number');
       return;
     }
 
@@ -389,7 +409,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     try {
       const res = await otpService.completeRegistration({
         role: 'employer',
-        approvalToken,
+        approvalToken: otpDisabled ? undefined : approvalToken,
         contactPerson: fullName,
         companyName,
         email,
@@ -401,16 +421,34 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       });
 
       if (res.success) {
+        const cleanEmail = email.trim().toLowerCase();
+        let authUserId = res.userId;
+
+        if (isSupabaseConfigured && supabase) {
+          const { data: signInData } = await supabase.auth.signInWithPassword({
+            email: cleanEmail,
+            password
+          });
+          if (signInData?.user?.id) {
+            authUserId = signInData.user.id;
+          }
+        }
+
         registerEmployer({
           ownerName: fullName,
           companyName,
-          email,
+          email: cleanEmail,
           mobile,
           district,
           city: city || district,
           industry
         });
-        setSuccessMessage('Employer registered! Mobile verified. Company KYC review is Pending.');
+        loginAs('employer', cleanEmail, fullName, undefined, authUserId);
+        setSuccessMessage(
+          otpDisabled
+            ? 'Employer registered! Your account is active and Company KYC review is Pending.'
+            : 'Employer registered! Mobile verified. Company KYC review is Pending.'
+        );
         setTimeout(() => {
           onClose();
         }, 900);
@@ -495,8 +533,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 {mode === 'reset_password' && 'Reset Password'}
               </h3>
               {(mode === 'register_candidate' || mode === 'register_employer') && (
-                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 uppercase tracking-wider shrink-0">
-                  SMS OTP
+                <span
+                  className={`text-[10px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider shrink-0 ${
+                    otpDisabled ? 'bg-emerald-100 text-emerald-700' : 'bg-blue-100 text-blue-700'
+                  }`}
+                >
+                  {otpDisabled ? 'Direct Sign Up' : 'SMS OTP'}
                 </span>
               )}
             </div>
@@ -517,59 +559,91 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         </div>
 
         {/* Multi-Step Progress Stepper for Registration */}
-        {(mode === 'register_candidate' || mode === 'register_employer') && (
+        {(mode === 'register_candidate' || (!otpDisabled && mode === 'register_employer')) && (
           <div className="bg-slate-50 px-3 sm:px-5 py-2.5 border-b border-slate-200 flex items-center justify-between gap-1 text-[11px] sm:text-xs overflow-x-auto no-scrollbar shrink-0">
-            <div className="flex items-center gap-1.5 shrink-0">
-              <div
-                className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] shrink-0 ${
-                  regStep >= 1 ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-600'
-                }`}
-              >
-                1
-              </div>
-              <span className={`${regStep === 1 ? 'font-semibold text-blue-900' : 'text-slate-500 hidden min-[370px]:inline'}`}>
-                Mobile
-              </span>
-            </div>
-            <div className="flex-1 min-w-[12px] h-px bg-slate-300" />
-            <div className="flex items-center gap-1.5 shrink-0">
-              <div
-                className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] shrink-0 ${
-                  regStep >= 2 ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-600'
-                }`}
-              >
-                2
-              </div>
-              <span className={`${regStep === 2 ? 'font-semibold text-blue-900' : 'text-slate-500 hidden min-[370px]:inline'}`}>
-                OTP Verify
-              </span>
-            </div>
-            <div className="flex-1 min-w-[12px] h-px bg-slate-300" />
-            <div className="flex items-center gap-1.5 shrink-0">
-              <div
-                className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] shrink-0 ${
-                  regStep >= 3 ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-600'
-                }`}
-              >
-                3
-              </div>
-              <span className={`${regStep === 3 ? 'font-semibold text-blue-900' : 'text-slate-500 hidden min-[370px]:inline'}`}>
-                Details
-              </span>
-            </div>
-            {mode === 'register_candidate' && (
+            {!otpDisabled ? (
               <>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <div
+                    className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] shrink-0 ${
+                      regStep >= 1 ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-600'
+                    }`}
+                  >
+                    1
+                  </div>
+                  <span className={`${regStep === 1 ? 'font-semibold text-blue-900' : 'text-slate-500 hidden min-[370px]:inline'}`}>
+                    Mobile
+                  </span>
+                </div>
                 <div className="flex-1 min-w-[12px] h-px bg-slate-300" />
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <div
+                    className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] shrink-0 ${
+                      regStep >= 2 ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-600'
+                    }`}
+                  >
+                    2
+                  </div>
+                  <span className={`${regStep === 2 ? 'font-semibold text-blue-900' : 'text-slate-500 hidden min-[370px]:inline'}`}>
+                    OTP Verify
+                  </span>
+                </div>
+                <div className="flex-1 min-w-[12px] h-px bg-slate-300" />
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <div
+                    className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] shrink-0 ${
+                      regStep >= 3 ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-600'
+                    }`}
+                  >
+                    3
+                  </div>
+                  <span className={`${regStep === 3 ? 'font-semibold text-blue-900' : 'text-slate-500 hidden min-[370px]:inline'}`}>
+                    Details
+                  </span>
+                </div>
+                {mode === 'register_candidate' && (
+                  <>
+                    <div className="flex-1 min-w-[12px] h-px bg-slate-300" />
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <div
+                        className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] shrink-0 ${
+                          regStep >= 4 ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-600'
+                        }`}
+                      >
+                        4
+                      </div>
+                      <span className={`${regStep === 4 ? 'font-semibold text-blue-900' : 'text-slate-500 hidden min-[370px]:inline'} whitespace-nowrap`}>
+                        ₹199 Fee
+                      </span>
+                    </div>
+                  </>
+                )}
+              </>
+            ) : (
+              <>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <div
+                    className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] shrink-0 ${
+                      regStep >= 3 ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-600'
+                    }`}
+                  >
+                    1
+                  </div>
+                  <span className={`${regStep === 3 ? 'font-semibold text-blue-900' : 'text-slate-500'} whitespace-nowrap`}>
+                    Student Account Details
+                  </span>
+                </div>
+                <div className="flex-1 min-w-[16px] h-px bg-slate-300" />
                 <div className="flex items-center gap-1.5 shrink-0">
                   <div
                     className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] shrink-0 ${
                       regStep >= 4 ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-600'
                     }`}
                   >
-                    4
+                    2
                   </div>
-                  <span className={`${regStep === 4 ? 'font-semibold text-blue-900' : 'text-slate-500 hidden min-[370px]:inline'} whitespace-nowrap`}>
-                    ₹199 Fee
+                  <span className={`${regStep === 4 ? 'font-semibold text-blue-900' : 'text-slate-500'} whitespace-nowrap`}>
+                    ₹199 Activation Fee
                   </span>
                 </div>
               </>
@@ -684,7 +758,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   type="button"
                   onClick={() => {
                     setMode('register_candidate');
-                    setRegStep(1);
+                    setRegStep(defaultRegStep);
                   }}
                   className="text-blue-600 font-semibold hover:underline"
                 >
@@ -695,7 +769,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   type="button"
                   onClick={() => {
                     setMode('register_employer');
-                    setRegStep(1);
+                    setRegStep(defaultRegStep);
                   }}
                   className="text-blue-600 font-semibold hover:underline"
                 >
@@ -858,26 +932,51 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 </div>
               )}
 
-              {/* STEP 3: Complete Remaining Candidate Profile Details */}
+              {/* STEP 3: Complete Candidate Profile Details */}
               {regStep === 3 && (
                 <form onSubmit={handleCompleteCandidateRegister} className="space-y-3.5">
-                  <div className="p-2.5 bg-green-50 border border-green-200 rounded-lg flex items-center gap-2 text-xs text-green-800">
-                    <CheckCircle2 className="w-4 h-4 text-green-600 shrink-0" />
-                    <span>
-                      Mobile Verified: <strong>{verifiedPhone}</strong>
-                    </span>
-                  </div>
+                  {!otpDisabled ? (
+                    <div className="p-2.5 bg-green-50 border border-green-200 rounded-lg flex items-center gap-2 text-xs text-green-800">
+                      <CheckCircle2 className="w-4 h-4 text-green-600 shrink-0" />
+                      <span>
+                        Mobile Verified: <strong>{verifiedPhone}</strong>
+                      </span>
+                    </div>
+                  ) : null}
 
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">Full Name</label>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">Full Name *</label>
                     <input
                       type="text"
                       required
                       value={fullName}
                       onChange={e => setFullName(e.target.value)}
-                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600"
+                      placeholder="e.g. Ramesh Deshmukh"
+                      className="w-full px-3 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600"
                     />
                   </div>
+
+                  {otpDisabled && (
+                    <div>
+                      <label className="block text-xs font-medium text-slate-700 mb-1">
+                        Mobile Number *
+                      </label>
+                      <div className="relative flex rounded-xl shadow-2xs">
+                        <span className="inline-flex items-center px-3 rounded-l-xl border border-r-0 border-slate-300 bg-slate-100 text-slate-600 text-xs font-medium whitespace-nowrap shrink-0">
+                          🇮🇳 +91
+                        </span>
+                        <input
+                          type="tel"
+                          required
+                          maxLength={10}
+                          value={mobile}
+                          onChange={e => setMobile(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                          placeholder="9822012345"
+                          className="w-full px-3 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-r-xl focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600 font-mono tracking-wider"
+                        />
+                      </div>
+                    </div>
+                  )}
 
                   <div>
                     <label className="block text-xs font-medium text-slate-700 mb-1">Email Address *</label>
@@ -984,7 +1083,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <button
                     type="submit"
                     disabled={isLoading}
-                    className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white font-medium text-sm rounded-lg shadow-xs transition-colors flex items-center justify-center gap-2"
+                    className="w-full min-h-[44px] py-2.5 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white font-semibold text-sm rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
                   >
                     {isLoading ? (
                       <span className="animate-spin text-base">◌</span>
@@ -992,6 +1091,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       'Continue to ₹199 Registration Fee →'
                     )}
                   </button>
+
+                  {otpDisabled && (
+                    <div className="text-center text-xs text-slate-600 pt-1">
+                      Already registered?{' '}
+                      <button
+                        type="button"
+                        onClick={() => setMode('login')}
+                        className="text-blue-600 font-semibold hover:underline cursor-pointer"
+                      >
+                        Sign In
+                      </button>
+                    </div>
+                  )}
                 </form>
               )}
 
@@ -1248,15 +1360,24 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               {/* STEP 3: Company Details & Account Creation */}
               {regStep === 3 && (
                 <form onSubmit={handleCompleteEmployerRegister} className="space-y-3.5">
-                  <div className="p-2.5 bg-green-50 border border-green-200 rounded-lg flex items-center justify-between text-xs text-green-800">
-                    <div className="flex items-center gap-1.5">
-                      <CheckCircle2 className="w-4 h-4 text-green-600 shrink-0" />
-                      <span>Phone Verified: <strong>{verifiedPhone}</strong></span>
+                  {!otpDisabled ? (
+                    <div className="p-2.5 bg-green-50 border border-green-200 rounded-lg flex items-center justify-between text-xs text-green-800">
+                      <div className="flex items-center gap-1.5">
+                        <CheckCircle2 className="w-4 h-4 text-green-600 shrink-0" />
+                        <span>Phone Verified: <strong>{verifiedPhone}</strong></span>
+                      </div>
+                      <span className="px-1.5 py-0.5 rounded text-[10px] bg-amber-100 text-amber-800 font-semibold">
+                        KYC: Pending
+                      </span>
                     </div>
-                    <span className="px-1.5 py-0.5 rounded text-[10px] bg-amber-100 text-amber-800 font-semibold">
-                      KYC: Pending
-                    </span>
-                  </div>
+                  ) : (
+                    <div className="p-2.5 bg-blue-50/80 border border-blue-200 rounded-lg flex items-center justify-between text-xs text-blue-900">
+                      <span>Includes <strong>1 Free Job Vacancy Credit</strong> upon sign-up</span>
+                      <span className="px-1.5 py-0.5 rounded text-[10px] bg-amber-100 text-amber-800 font-semibold shrink-0">
+                        KYC: Pending
+                      </span>
+                    </div>
+                  )}
 
                   <div>
                     <label className="block text-xs font-medium text-slate-700 mb-1">
@@ -1268,18 +1389,41 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       value={companyName}
                       onChange={e => setCompanyName(e.target.value)}
                       placeholder="e.g. Swaraj Precision Castings Ltd"
-                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600"
+                      className="w-full px-3 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600"
                     />
                   </div>
 
+                  {otpDisabled && (
+                    <div>
+                      <label className="block text-xs font-medium text-slate-700 mb-1">
+                        Company Mobile Number *
+                      </label>
+                      <div className="relative flex rounded-xl shadow-2xs">
+                        <span className="inline-flex items-center px-3 rounded-l-xl border border-r-0 border-slate-300 bg-slate-100 text-slate-600 text-xs font-medium whitespace-nowrap shrink-0">
+                          🇮🇳 +91
+                        </span>
+                        <input
+                          type="tel"
+                          required
+                          maxLength={10}
+                          value={mobile}
+                          onChange={e => setMobile(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                          placeholder="9822012345"
+                          className="w-full px-3 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-r-xl focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600 font-mono tracking-wider"
+                        />
+                      </div>
+                    </div>
+                  )}
+
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-medium text-slate-700 mb-1">Contact Person</label>
+                      <label className="block text-xs font-medium text-slate-700 mb-1">Contact Person *</label>
                       <input
                         type="text"
                         required
                         value={fullName}
                         onChange={e => setFullName(e.target.value)}
+                        placeholder="e.g. Anand Kulkarni"
                         className="w-full px-3 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600"
                       />
                     </div>
@@ -1404,7 +1548,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <button
                     type="submit"
                     disabled={isLoading}
-                    className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white font-medium text-sm rounded-lg shadow-xs transition-colors flex items-center justify-center gap-2"
+                    className="w-full min-h-[44px] py-2.5 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white font-semibold text-sm rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
                   >
                     {isLoading ? (
                       <span className="animate-spin text-base">◌</span>
@@ -1412,6 +1556,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       'Register Company & Claim 1 Free Job Post'
                     )}
                   </button>
+
+                  {otpDisabled && (
+                    <div className="text-center text-xs text-slate-600 pt-1">
+                      Already registered?{' '}
+                      <button
+                        type="button"
+                        onClick={() => setMode('login')}
+                        className="text-blue-600 font-semibold hover:underline cursor-pointer"
+                      >
+                        Sign In
+                      </button>
+                    </div>
+                  )}
                 </form>
               )}
             </div>

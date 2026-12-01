@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseAdmin, normalizeIndianMobile, sha256 } from '@/src/lib/otpServer';
+import { isOtpVerificationDisabled } from '@/src/lib/otpConfig';
 import { checkRateLimit } from '@/src/lib/rateLimit';
 import { CompleteRegistrationSchema, validatePayload } from '@/src/lib/validation';
 import { safeErrorResponse } from '@/src/lib/safeError';
@@ -57,25 +58,40 @@ export async function POST(req: NextRequest) {
       return phoneLimit.response;
     }
 
-    const tokenHash = sha256(String(approvalToken).trim());
-    const { data: isConsumed, error: consumeError } = await supabaseAdmin.rpc(
-      'consume_registration_approval',
-      {
-        p_token_hash: tokenHash,
-        p_phone: normalized.storageFormat,
-        p_role: role
-      }
-    );
+    const otpDisabled = isOtpVerificationDisabled();
 
-    if (consumeError || !isConsumed) {
-      return NextResponse.json(
+    if (!otpDisabled) {
+      if (!approvalToken || String(approvalToken).trim().length < 32) {
+        return NextResponse.json(
+          {
+            success: false,
+            error:
+              'Mobile verification approval token is required. Please verify your mobile number via SMS OTP.'
+          },
+          { status: 400 }
+        );
+      }
+
+      const tokenHash = sha256(String(approvalToken).trim());
+      const { data: isConsumed, error: consumeError } = await supabaseAdmin.rpc(
+        'consume_registration_approval',
         {
-          success: false,
-          error:
-            'Invalid, expired, or already used mobile verification approval token. Please verify your mobile again.'
-        },
-        { status: 400 }
+          p_token_hash: tokenHash,
+          p_phone: normalized.storageFormat,
+          p_role: role
+        }
       );
+
+      if (consumeError || !isConsumed) {
+        return NextResponse.json(
+          {
+            success: false,
+            error:
+              'Invalid, expired, or already used mobile verification approval token. Please verify your mobile again.'
+          },
+          { status: 400 }
+        );
+      }
     }
 
     const { data: existingByEmail } = await supabaseAdmin
@@ -104,6 +120,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const phoneVerifiedStatus = !otpDisabled;
+
     const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
       email: cleanEmail,
       password: String(password),
@@ -111,7 +129,7 @@ export async function POST(req: NextRequest) {
       user_metadata: {
         role,
         mobile: normalized.storageFormat,
-        phone_verified: true
+        phone_verified: phoneVerifiedStatus
       }
     });
 
@@ -138,7 +156,7 @@ export async function POST(req: NextRequest) {
       email: cleanEmail,
       mobile: normalized.storageFormat,
       role,
-      phone_verified: true
+      phone_verified: phoneVerifiedStatus
     });
 
     if (profileError) {

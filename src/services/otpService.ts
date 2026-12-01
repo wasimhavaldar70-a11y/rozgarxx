@@ -5,6 +5,7 @@
  */
 
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { isOtpVerificationDisabled } from '../lib/otpConfig';
 import { db } from './db';
 import { OtpChallenge, OtpPurpose, UserRole } from '../types';
 
@@ -36,7 +37,7 @@ export interface VerifyOtpResponse {
 
 export interface CompleteRegistrationCandidateParams {
   role: 'candidate';
-  approvalToken: string;
+  approvalToken?: string;
   fullName: string;
   email: string;
   password: string;
@@ -47,7 +48,7 @@ export interface CompleteRegistrationCandidateParams {
 
 export interface CompleteRegistrationEmployerParams {
   role: 'employer';
-  approvalToken: string;
+  approvalToken?: string;
   contactPerson: string;
   companyName: string;
   email: string;
@@ -587,12 +588,15 @@ class OtpService {
     params: CompleteRegistrationParams
   ): Promise<CompleteRegistrationResponse> {
     const { role, approvalToken, email, password, mobile, district } = params;
+    const otpDisabled = isOtpVerificationDisabled();
 
-    if (!approvalToken || !email || !password || !mobile || !district) {
+    if ((!otpDisabled && !approvalToken) || !email || !password || !mobile || !district) {
       return {
         success: false,
         message: '',
-        error: 'All registration fields and mobile approval token are required'
+        error: otpDisabled
+          ? 'All required registration fields must be filled'
+          : 'All registration fields and mobile approval token are required'
       };
     }
 
@@ -660,16 +664,18 @@ class OtpService {
       }
     }
 
-    // Validate approval token
-    const tokenHash = await computeSha256(approvalToken.trim());
-    const isTokenConsumed = db.consumeRegistrationApproval(tokenHash, normalized.storageFormat, role);
+    // Validate approval token unless temporary pre-launch OTP bypass is active
+    if (!otpDisabled) {
+      const tokenHash = await computeSha256(String(approvalToken || '').trim());
+      const isTokenConsumed = db.consumeRegistrationApproval(tokenHash, normalized.storageFormat, role);
 
-    if (!isTokenConsumed) {
-      return {
-        success: false,
-        message: '',
-        error: 'Invalid, expired, or already used registration approval token. Please re-verify mobile.'
-      };
+      if (!isTokenConsumed) {
+        return {
+          success: false,
+          message: '',
+          error: 'Invalid, expired, or already used registration approval token. Please re-verify mobile.'
+        };
+      }
     }
 
     // Verify phone is not already in use
@@ -693,7 +699,7 @@ class OtpService {
         fullName: candParams.fullName.trim(),
         email: candParams.email.trim().toLowerCase(),
         mobile: normalized.storageFormat,
-        phoneVerified: true,
+        phoneVerified: !otpDisabled,
         address: `${candParams.city || candParams.district}, ${candParams.district}`,
         district: candParams.district,
         city: candParams.city || candParams.district,

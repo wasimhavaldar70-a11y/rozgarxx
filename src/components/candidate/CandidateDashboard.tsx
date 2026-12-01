@@ -259,10 +259,17 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                     Pending ₹199 Registration Fee
                   </span>
                 )}
-                <span className="bg-blue-100 text-blue-800 text-[10px] font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1 whitespace-nowrap">
-                  <Phone className="w-2.5 h-2.5 text-blue-600" />
-                  Phone Verified (SMS OTP)
-                </span>
+                {profile?.phoneVerified !== false ? (
+                  <span className="bg-blue-100 text-blue-800 text-[10px] font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1 whitespace-nowrap">
+                    <Phone className="w-2.5 h-2.5 text-blue-600" />
+                    Phone Verified (SMS OTP)
+                  </span>
+                ) : (
+                  <span className="bg-slate-100 text-slate-700 text-[10px] font-semibold px-2 py-0.5 rounded-full inline-flex items-center gap-1 whitespace-nowrap">
+                    <Phone className="w-2.5 h-2.5 text-slate-500" />
+                    Mobile Registered
+                  </span>
+                )}
               </div>
               <p className="text-xs text-slate-500 mt-1 flex items-center gap-1.5 min-w-0">
                 <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />

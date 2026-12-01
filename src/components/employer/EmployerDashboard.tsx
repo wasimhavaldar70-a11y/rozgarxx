@@ -32,6 +32,7 @@ import {
   X
 } from 'lucide-react';
 import { db } from '../../services/db';
+import { isOtpVerificationDisabled } from '../../lib/otpConfig';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { useAuth } from '../../context/AuthContext';
 import { Job, JobApplication, CandidateProfile, ApplicationStatus, getJobLocationDisplay } from '../../types';
@@ -246,10 +247,17 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                     KYC {company?.verificationStatus || 'Pending'}
                   </span>
                 )}
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-800 bg-blue-100 px-2 py-0.5 rounded-full whitespace-nowrap">
-                  <Phone className="w-3 h-3 text-blue-600" />
-                  Phone Verified (SMS OTP)
-                </span>
+                {!isOtpVerificationDisabled() ? (
+                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-800 bg-blue-100 px-2 py-0.5 rounded-full whitespace-nowrap">
+                    <Phone className="w-3 h-3 text-blue-600" />
+                    Phone Verified (SMS OTP)
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-full whitespace-nowrap">
+                    <Phone className="w-3 h-3 text-slate-500" />
+                    Mobile Registered
+                  </span>
+                )}
               </div>
               <p className="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
                 <span>{company?.district}, Maharashtra</span>

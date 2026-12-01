@@ -87,10 +87,11 @@ export const CompleteRegistrationSchema = z
       invalid_type_error: 'Role must be either candidate or employer'
     }),
     approvalToken: z
-      .string({ required_error: 'Approval token is required' })
+      .string()
       .trim()
       .min(32, 'Approval token must be at least 32 characters')
-      .max(128, 'Approval token is too long'),
+      .max(128, 'Approval token is too long')
+      .optional(),
     email: z
       .string({ required_error: 'Email address is required' })
       .trim()

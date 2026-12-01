@@ -4,6 +4,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { UserRole, CandidateProfile, Company } from '../types';
 import { db } from '../services/db';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { isOtpVerificationDisabled } from '../lib/otpConfig';
 
 export interface AuthUser {
   id: string;
@@ -121,7 +122,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           preferredDistricts: existingLocal?.preferredDistricts || [row.district || 'Pune'],
           resumeSummary: existingLocal?.resumeSummary,
           isDiscoverable: row.is_discoverable ?? true,
-          phoneVerified: true,
+          phoneVerified: existingLocal?.phoneVerified ?? !isOtpVerificationDisabled(),
           registrationFeePaid: Boolean(row.registration_fee_paid),
           registrationPaidAt: row.registration_paid_at || undefined,
           createdAt: row.created_at || new Date().toISOString(),
@@ -328,7 +329,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       preferredJobRoles: [],
       preferredDistricts: [data.district],
       isDiscoverable: true,
-      phoneVerified: true,
+      phoneVerified: !isOtpVerificationDisabled(),
       registrationFeePaid: data.registrationFeePaid ?? false,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
