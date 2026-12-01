@@ -6,10 +6,26 @@
 
 @layer base {
   *, ::before, ::after {
+    box-sizing: border-box;
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   }
-  html, body {
+
+  html {
+    max-width: 100%;
+    overflow-x: clip;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    max-width: 100%;
+    overflow-x: clip;
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  img, svg, video, canvas {
+    max-width: 100%;
   }
 }
 
@@ -18,6 +34,27 @@
 .font-editorial,
 .font-editorial-italic {
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Clean Horizontal Scroll Helpers for Mobile Filter Ribbons */
+.no-scrollbar,
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar,
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* iPhone Safe-Area Utilities */
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
 /* Premium Animations (Linear / Stripe Level) */
@@ -64,4 +101,13 @@
 
 .animate-spin-orbit-reverse {
   animation: slow-spin 50s linear infinite reverse;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-shimmer-sweep,
+  .animate-pulse-glow,
+  .animate-spin-orbit,
+  .animate-spin-orbit-reverse {
+    animation: none !important;
+  }
 }

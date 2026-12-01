@@ -80,16 +80,16 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onSelectJob }) => {
   return (
     <div
       onClick={() => onSelectJob(job)}
-      className="bg-white rounded-2xl border border-slate-200/90 hover:border-blue-400/80 shadow-2xs hover:shadow-md transition-all p-5 sm:p-6 cursor-pointer relative group flex flex-col justify-between"
+      className="bg-white rounded-2xl border border-slate-200/90 hover:border-blue-400/80 shadow-2xs hover:shadow-md transition-all p-4 sm:p-6 cursor-pointer relative group flex flex-col justify-between min-w-0"
     >
-      <div>
+      <div className="min-w-0">
         {/* ROW 1: Title, Salary & Bookmark */}
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex items-start justify-between gap-2.5">
           <div className="flex-1 min-w-0">
-            <h3 className="text-xl sm:text-2xl font-bold text-blue-600 group-hover:text-blue-700 transition-colors line-clamp-1 tracking-tight">
+            <h3 className="text-lg sm:text-2xl font-bold text-blue-600 group-hover:text-blue-700 transition-colors line-clamp-2 sm:line-clamp-1 tracking-tight leading-snug">
               {job.title}
             </h3>
-            <div className="text-base sm:text-lg font-bold text-slate-900 mt-0.5">
+            <div className="text-base sm:text-lg font-bold text-slate-900 mt-1">
               Rs. {job.salaryMin.toLocaleString('en-IN')} - Rs. {job.salaryMax.toLocaleString('en-IN')}
             </div>
           </div>
@@ -100,7 +100,8 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onSelectJob }) => {
               e.stopPropagation();
               toggleSaveJob(job.id);
             }}
-            className={`p-2 rounded-xl border transition-colors shrink-0 ${
+            aria-label={saved ? `Remove ${job.title} bookmark` : `Save ${job.title} job`}
+            className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl border transition-colors shrink-0 cursor-pointer ${
               saved
                 ? 'bg-blue-50 border-blue-200 text-blue-600 fill-blue-600'
                 : 'border-slate-200 text-slate-400 hover:text-blue-600 hover:bg-slate-50'
@@ -112,97 +113,92 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onSelectJob }) => {
         </div>
 
         {/* ROW 2: Location */}
-        <div className="flex items-center gap-1.5 text-xs sm:text-sm text-slate-500 font-medium mt-2">
+        <div className="flex items-center gap-1.5 text-sm text-slate-500 font-medium mt-2 min-w-0">
           <MapPin className="w-4 h-4 text-slate-400 shrink-0" />
           <span className="truncate">{locationDisplay}</span>
         </div>
 
         {/* ROW 3: Two-Column Key Info Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 mt-3.5 text-xs text-slate-600 font-medium">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 mt-3.5 text-xs sm:text-[13px] text-slate-600 font-medium">
           {/* Left Column */}
-          <div className="space-y-2">
-            <div className="flex items-center gap-2">
+          <div className="space-y-2 min-w-0">
+            <div className="flex items-center gap-2 min-w-0">
               <Briefcase className="w-4 h-4 text-slate-400 shrink-0" />
               <span className="truncate">{roleDisplay}</span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 min-w-0">
               <UserCheck className="w-4 h-4 text-slate-400 shrink-0" />
               <span className="truncate">{experienceDisplay}</span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 min-w-0">
               <Languages className="w-4 h-4 text-slate-400 shrink-0" />
               <span className="truncate">{englishDisplay}</span>
             </div>
           </div>
 
           {/* Right Column */}
-          <div className="space-y-2">
-            <div className="flex items-center gap-2">
+          <div className="space-y-2 min-w-0">
+            <div className="flex items-center gap-2 min-w-0">
               <Building2 className="w-4 h-4 text-slate-400 shrink-0" />
               <span className="truncate font-semibold text-slate-700" title={job.companyName}>
                 {job.companyName}
               </span>
               {job.companyVerified && (
-                <span title="Verified Employer" className="inline-flex items-center">
+                <span title="Verified Employer" className="inline-flex items-center shrink-0">
                   <ShieldCheck className="w-3.5 h-3.5 text-blue-600 shrink-0" />
                 </span>
               )}
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 min-w-0">
               <GraduationCap className="w-4 h-4 text-slate-400 shrink-0" />
               <span className="truncate">{educationDisplay}</span>
             </div>
-            <div className="flex items-center gap-2 text-slate-500">
+            <div className="flex items-center gap-2 text-slate-500 min-w-0">
               <Clock className="w-4 h-4 text-slate-400 shrink-0" />
-              <span>Posted on: {postedDate}</span>
+              <span className="truncate">Posted on: {postedDate}</span>
             </div>
           </div>
         </div>
       </div>
 
       {/* ROW 4: Bottom Action & Badges Bar */}
-      <div className="mt-5 pt-3.5 border-t border-slate-100 flex items-center justify-between gap-3 flex-wrap">
+      <div className="mt-4 sm:mt-5 pt-3.5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         {/* Badges on Left */}
-        <div className="flex items-center gap-2">
-          {/* New Badge */}
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-300 text-amber-700 text-xs font-bold shadow-2xs">
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-300 text-amber-700 text-xs font-bold shadow-2xs whitespace-nowrap">
             <Sparkles className="w-3.5 h-3.5 text-amber-500 fill-amber-400" />
             <span>New</span>
           </span>
 
-          {/* Apply First Badge */}
           {(job.applyFirst || job.applicationCount < 5) && (
-            <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-rose-50 border border-rose-300 text-rose-700 text-xs font-semibold shadow-2xs">
+            <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-rose-50 border border-rose-300 text-rose-700 text-xs font-semibold shadow-2xs whitespace-nowrap">
               Apply First
             </span>
           )}
 
-          {/* Views Count */}
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200 text-slate-500 text-xs font-medium">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200 text-slate-500 text-xs font-medium whitespace-nowrap">
             <Eye className="w-3.5 h-3.5 text-slate-400" />
             <span>{job.viewCount || 22} Views</span>
           </span>
         </div>
 
         {/* Action Buttons on Right */}
-        <div className="flex items-center gap-2">
-          {/* WhatsApp Button */}
+        <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
           <button
             type="button"
             onClick={handleWhatsApp}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-emerald-500 text-emerald-700 bg-emerald-50/60 hover:bg-emerald-100 font-semibold text-xs transition-colors shadow-2xs cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 min-h-[44px] sm:min-h-[36px] rounded-xl sm:rounded-full border border-emerald-500 text-emerald-700 bg-emerald-50/70 hover:bg-emerald-100 font-semibold text-xs sm:text-xs transition-colors shadow-2xs whitespace-nowrap cursor-pointer"
           >
-            <WhatsAppIcon className="w-4 h-4 text-emerald-600" />
+            <WhatsAppIcon className="w-4 h-4 text-emerald-600 shrink-0" />
             <span>WhatsApp</span>
           </button>
 
-          {/* Call Button */}
           <button
             type="button"
             onClick={handleCall}
-            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-semibold text-xs transition-all shadow-2xs cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-4 min-h-[44px] sm:min-h-[36px] rounded-xl sm:rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-semibold text-xs transition-all shadow-2xs whitespace-nowrap cursor-pointer"
           >
-            <Phone className="w-3.5 h-3.5 fill-current" />
+            <Phone className="w-3.5 h-3.5 fill-current shrink-0" />
             <span>Call</span>
           </button>
         </div>

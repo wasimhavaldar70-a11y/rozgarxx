@@ -30,6 +30,7 @@ import { db } from '../../services/db';
 import { useAuth } from '../../context/AuthContext';
 import { AdminLoginPage } from './AdminLoginPage';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
+import { DashboardMobileNav, useModalBehavior } from '../common/MobileDrawer';
 import {
   Job,
   Company,
@@ -55,6 +56,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateHome }
     }
   };
   const [activeTab, setActiveTab] = useState('overview');
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [isVerifying, setIsVerifying] = useState(true);
   const [isAuthorized, setIsAuthorized] = useState(false);
 
@@ -76,6 +78,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateHome }
 
   // Editable Plan Modal
   const [editingPlan, setEditingPlan] = useState<SubscriptionPlan | null>(null);
+
+  useModalBehavior(
+    Boolean(rejectionModalJob || editingPlan),
+    () => {
+      if (rejectionModalJob) setRejectionModalJob(null);
+      if (editingPlan) setEditingPlan(null);
+    }
+  );
 
   const loadData = async () => {
     const allJobs = db.getJobs({ status: undefined });
@@ -329,7 +339,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateHome }
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...headers },
         body: JSON.stringify({ entityType: 'job', entityId: jobId, status: 'approved' })
-      }).catch(() => {});
+      }).catch(() => { });
     }
     loadData();
   };
@@ -349,7 +359,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateHome }
           status: 'rejected',
           reason: rejectionReason
         })
-      }).catch(() => {});
+      }).catch(() => { });
     }
     setRejectionModalJob(null);
     loadData();
@@ -364,7 +374,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateHome }
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...headers },
         body: JSON.stringify({ entityType: 'company', entityId: companyId, status, reason: note })
-      }).catch(() => {});
+      }).catch(() => { });
     }
     loadData();
   };
@@ -436,44 +446,58 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateHome }
   }
 
   return (
-    <div className="bg-slate-50 min-h-screen py-8">
+    <div className="bg-slate-50 min-h-screen py-6 sm:py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Top Banner */}
-        <div className="bg-slate-900 text-white p-5 sm:p-6 rounded-2xl shadow-sm mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-xl bg-blue-600 flex items-center justify-center font-bold text-white shadow-xs">
-              <Shield className="w-6 h-6" />
+        <div className="bg-slate-900 text-white p-4 sm:p-6 rounded-2xl shadow-sm mb-5 sm:mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-blue-600 flex items-center justify-center font-bold text-white shadow-xs shrink-0">
+              <Shield className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-xl font-bold tracking-tight">Super Admin Control Center</h1>
-                <span className="bg-blue-500/30 text-blue-300 text-[10px] font-bold px-2 py-0.5 rounded-full border border-blue-400/40">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h1 className="text-lg sm:text-xl font-bold tracking-tight">Super Admin Control Center</h1>
+                <span className="bg-blue-500/30 text-blue-300 text-[10px] font-bold px-2 py-0.5 rounded-full border border-blue-400/40 whitespace-nowrap">
                   RozgarX Platform Admin
                 </span>
               </div>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-400 mt-1">
                 Central oversight for candidates, employer verification, job moderation, and subscriptions.
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
             <span className="text-xs text-slate-400 hidden sm:inline">
               Logged in as: <strong>{user?.fullName}</strong>
             </span>
             <button
+              type="button"
               onClick={handleSignOut}
-              className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs rounded-lg transition-colors"
+              className="w-full sm:w-auto px-4 min-h-[44px] sm:min-h-[38px] bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs rounded-xl transition-colors whitespace-nowrap cursor-pointer"
             >
               Sign Out
             </button>
           </div>
         </div>
 
+        {/* Mobile / Tablet Slide-In Workspace Drawer + Quick Tabs (< 1024px) */}
+        <DashboardMobileNav
+          drawerOpen={mobileDrawerOpen}
+          onDrawerOpenChange={setMobileDrawerOpen}
+          drawerTitle="Admin Controls"
+          drawerSubtitle={user?.email || 'Super Administrator'}
+          links={sidebarLinks}
+          activeTab={activeTab}
+          onSelectTab={setActiveTab}
+          onSignOut={handleSignOut}
+          darkActiveTab={true}
+        />
+
         {/* Layout */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          {/* Sidebar */}
-          <aside className="col-span-1 bg-white p-3 rounded-2xl border border-slate-200 h-fit space-y-1">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+          {/* Desktop Sidebar (1024px+) */}
+          <aside className="hidden lg:block lg:col-span-1 bg-white p-3 rounded-2xl border border-slate-200 h-fit space-y-1">
             {sidebarLinks.map(link => {
               const Icon = link.icon;
               return (
@@ -481,8 +505,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateHome }
                   key={link.id}
                   onClick={() => setActiveTab(link.id)}
                   className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-xs font-semibold rounded-xl text-left transition-colors ${activeTab === link.id
-                      ? 'bg-blue-600 text-white'
-                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                    ? 'bg-blue-600 text-white'
+                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                     }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
@@ -493,7 +517,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateHome }
           </aside>
 
           {/* Main Workspace */}
-          <main className="col-span-1 md:col-span-3 space-y-6">
+          <main className="lg:col-span-3 space-y-6 min-w-0">
             {/* OVERVIEW TAB */}
             {activeTab === 'overview' && (
               <div className="space-y-6">
@@ -632,10 +656,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateHome }
                           <h4 className="font-bold text-slate-900 text-sm">{job.title}</h4>
                           <span
                             className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${job.status === 'approved'
-                                ? 'bg-emerald-100 text-emerald-800'
-                                : job.status === 'pending'
-                                  ? 'bg-amber-100 text-amber-800'
-                                  : 'bg-red-100 text-red-800'
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : job.status === 'pending'
+                                ? 'bg-amber-100 text-amber-800'
+                                : 'bg-red-100 text-red-800'
                               }`}
                           >
                             {job.status}
@@ -649,19 +673,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateHome }
                         </p>
                       </div>
 
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2 shrink-0 w-full sm:w-auto">
                         {job.status !== 'approved' && (
                           <button
+                            type="button"
                             onClick={() => handleApproveJob(job.id)}
-                            className="px-3 py-1.5 bg-emerald-600 text-white font-semibold rounded-lg hover:bg-emerald-700"
+                            className="flex-1 sm:flex-initial px-3.5 min-h-[44px] sm:min-h-[36px] bg-emerald-600 text-white font-semibold rounded-xl sm:rounded-lg hover:bg-emerald-700 cursor-pointer"
                           >
                             Approve
                           </button>
                         )}
                         {job.status !== 'rejected' && (
                           <button
+                            type="button"
                             onClick={() => setRejectionModalJob(job)}
-                            className="px-3 py-1.5 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-700"
+                            className="flex-1 sm:flex-initial px-3.5 min-h-[44px] sm:min-h-[36px] bg-red-600 text-white font-semibold rounded-xl sm:rounded-lg hover:bg-red-700 cursor-pointer"
                           >
                             Reject
                           </button>
@@ -696,10 +722,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateHome }
                           <h4 className="font-bold text-slate-900 text-sm">{comp.name}</h4>
                           <span
                             className={`px-2 py-0.5 rounded text-[10px] font-bold ${comp.verificationStatus === 'Verified'
-                                ? 'bg-emerald-100 text-emerald-800'
-                                : comp.verificationStatus === 'Pending'
-                                  ? 'bg-amber-100 text-amber-800'
-                                  : 'bg-red-100 text-red-800'
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : comp.verificationStatus === 'Pending'
+                                ? 'bg-amber-100 text-amber-800'
+                                : 'bg-red-100 text-red-800'
                               }`}
                           >
                             {comp.verificationStatus}
@@ -713,19 +739,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateHome }
                         </p>
                       </div>
 
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2 shrink-0 w-full sm:w-auto">
                         {comp.verificationStatus !== 'Verified' && (
                           <button
+                            type="button"
                             onClick={() => handleVerifyCompany(comp.id, 'Verified')}
-                            className="px-3 py-1.5 bg-emerald-600 text-white font-semibold rounded-lg hover:bg-emerald-700"
+                            className="flex-1 sm:flex-initial px-3.5 min-h-[44px] sm:min-h-[36px] bg-emerald-600 text-white font-semibold rounded-xl sm:rounded-lg hover:bg-emerald-700 whitespace-nowrap cursor-pointer"
                           >
-                            Verify & Approve
+                            Verify &amp; Approve
                           </button>
                         )}
                         {comp.verificationStatus !== 'Rejected' && (
                           <button
+                            type="button"
                             onClick={() => handleVerifyCompany(comp.id, 'Rejected')}
-                            className="px-3 py-1.5 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-700"
+                            className="flex-1 sm:flex-initial px-3.5 min-h-[44px] sm:min-h-[36px] bg-red-600 text-white font-semibold rounded-xl sm:rounded-lg hover:bg-red-700 whitespace-nowrap cursor-pointer"
                           >
                             Reject Proof
                           </button>
@@ -755,34 +783,34 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateHome }
                       key={cand.id}
                       className="p-4 rounded-xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
                     >
-                      <div>
+                      <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
                           <h4 className="font-bold text-slate-900 text-sm">{cand.fullName}</h4>
                           {cand.registrationFeePaid ? (
-                            <span className="px-2.5 py-0.5 bg-emerald-100 text-emerald-800 font-bold rounded-full text-[10px]">
+                            <span className="px-2.5 py-0.5 bg-emerald-100 text-emerald-800 font-bold rounded-full text-[10px] whitespace-nowrap">
                               ₹199 Paid • Access Active
                             </span>
                           ) : (
-                            <span className="px-2.5 py-0.5 bg-amber-100 text-amber-800 font-bold rounded-full text-[10px]">
+                            <span className="px-2.5 py-0.5 bg-amber-100 text-amber-800 font-bold rounded-full text-[10px] whitespace-nowrap">
                               Pending ₹199 • Locked
                             </span>
                           )}
                         </div>
-                        <p className="text-slate-600 mt-0.5">
-                          {cand.email} • {cand.mobile} • {cand.district}
+                        <p className="text-slate-600 mt-0.5 break-words">
+                          <span className="break-all">{cand.email}</span> • {cand.mobile} • {cand.district}
                         </p>
                         <p className="text-slate-400 text-[11px]">
                           Qualification: {cand.education?.highestQualification || 'Graduate'}
                         </p>
                       </div>
 
-                      <div className="flex items-center gap-2 shrink-0">
+                      <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
                         {cand.registrationFeePaid ? (
                           <button
                             type="button"
                             disabled={isUpdatingCandAccess === cand.id}
                             onClick={() => handleToggleCandidateAccess(cand, false)}
-                            className="px-3 py-1.5 border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold rounded-lg transition-colors cursor-pointer"
+                            className="w-full sm:w-auto px-3.5 min-h-[44px] sm:min-h-[38px] border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold rounded-xl transition-colors cursor-pointer whitespace-nowrap"
                           >
                             {isUpdatingCandAccess === cand.id ? 'Updating...' : 'Revoke Access'}
                           </button>
@@ -791,7 +819,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateHome }
                             type="button"
                             disabled={isUpdatingCandAccess === cand.id}
                             onClick={() => handleToggleCandidateAccess(cand, true)}
-                            className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg transition-colors cursor-pointer"
+                            className="w-full sm:w-auto px-3.5 min-h-[44px] sm:min-h-[38px] bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl transition-colors cursor-pointer whitespace-nowrap"
                           >
                             {isUpdatingCandAccess === cand.id ? 'Activating...' : 'Verify ₹199 & Grant Access'}
                           </button>
@@ -860,11 +888,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateHome }
                   {payments.map(p => (
                     <div
                       key={p.id}
-                      className="p-4 rounded-xl border border-slate-200 bg-white flex items-center justify-between text-xs"
+                      className="p-4 rounded-xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
                     >
-                      <div>
+                      <div className="min-w-0">
                         <p className="font-bold text-slate-900">{p.companyName} • {p.planName}</p>
-                        <p className="text-slate-500 text-[11px]">
+                        <p className="text-slate-500 text-[11px] break-all">
                           Order ID: {p.orderId} • Payment ID: {p.paymentId || 'N/A'} • {p.paymentMethod}
                         </p>
                         <p className="text-slate-400 text-[10px]">
@@ -872,7 +900,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateHome }
                         </p>
                       </div>
 
-                      <div className="text-right">
+                      <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
                         <span className="text-sm font-black text-slate-900">₹{p.amount}</span>
                         <span className="block text-[10px] font-bold text-emerald-700">
                           {p.status}
@@ -1055,16 +1083,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateHome }
                   </div>
 
                   {/* Filters for Recent OTP Logs */}
-                  <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mb-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                     <h3 className="text-xs font-bold text-slate-800">
                       Recent Verification Challenge Logs
                     </h3>
 
-                    <div className="flex items-center gap-2">
+                    <div className="grid grid-cols-2 sm:flex items-center gap-2">
                       <select
                         value={otpPurposeFilter}
                         onChange={e => setOtpPurposeFilter(e.target.value as any)}
-                        className="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-700"
+                        aria-label="Filter OTP logs by purpose"
+                        className="text-xs border border-slate-300 rounded-xl px-2.5 min-h-[40px] bg-white text-slate-700"
                       >
                         <option value="all">All Purposes</option>
                         <option value="candidate_registration">Candidate Registration</option>
@@ -1074,7 +1103,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateHome }
                       <select
                         value={otpStatusFilter}
                         onChange={e => setOtpStatusFilter(e.target.value as any)}
-                        className="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-700"
+                        aria-label="Filter OTP logs by status"
+                        className="text-xs border border-slate-300 rounded-xl px-2.5 min-h-[40px] bg-white text-slate-700"
                       >
                         <option value="all">All Statuses</option>
                         <option value="verified">Verified Only</option>
@@ -1084,8 +1114,69 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateHome }
                     </div>
                   </div>
 
-                  {/* OTP Challenge Logs Table */}
-                  <div className="overflow-x-auto border border-slate-200 rounded-xl">
+                  {/* Mobile Responsive Data Cards (< 768px) */}
+                  <div className="md:hidden space-y-2.5">
+                    {otpStats?.recentLogs
+                      .filter(log => otpPurposeFilter === 'all' || log.purpose === otpPurposeFilter)
+                      .filter(log => otpStatusFilter === 'all' || log.status === otpStatusFilter)
+                      .map(log => (
+                        <div key={log.id} className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2 text-xs">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono font-bold text-slate-900">{log.phoneMasked}</span>
+                            <span
+                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                                log.status === 'verified'
+                                  ? 'bg-green-100 text-green-800'
+                                  : log.status === 'failed'
+                                    ? 'bg-red-100 text-red-800'
+                                    : log.status === 'expired'
+                                      ? 'bg-slate-100 text-slate-600'
+                                      : 'bg-amber-100 text-amber-800'
+                              }`}
+                            >
+                              {log.status === 'verified' && <Check className="w-3 h-3" />}
+                              {log.status === 'failed' && <X className="w-3 h-3" />}
+                              {log.status}
+                            </span>
+                          </div>
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
+                            <span
+                              className={`px-2 py-0.5 rounded text-[10px] font-medium ${
+                                log.purpose === 'candidate_registration'
+                                  ? 'bg-blue-100 text-blue-800'
+                                  : 'bg-purple-100 text-purple-800'
+                              }`}
+                            >
+                              {log.purpose === 'candidate_registration' ? 'Candidate' : 'Employer'}
+                            </span>
+                            <span className="font-mono">Attempts: {log.attempts} / 5</span>
+                          </div>
+                          <div className="flex items-center justify-between text-[11px] text-slate-500 pt-1 border-t border-slate-200/70">
+                            <span>
+                              Created:{' '}
+                              {new Date(log.createdAt).toLocaleString('en-IN', {
+                                month: 'short',
+                                day: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit'
+                              })}
+                            </span>
+                            {log.verifiedAt && (
+                              <span className="text-green-700 font-semibold">
+                                Verified{' '}
+                                {new Date(log.verifiedAt).toLocaleString('en-IN', {
+                                  hour: '2-digit',
+                                  minute: '2-digit'
+                                })}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                  </div>
+
+                  {/* Tablet / Desktop OTP Challenge Logs Table (768px+) */}
+                  <div className="hidden md:block overflow-x-auto border border-slate-200 rounded-xl">
                     <table className="w-full text-xs text-left">
                       <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold uppercase text-[10px] tracking-wider">
                         <tr>
@@ -1109,8 +1200,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateHome }
                               <td className="px-4 py-3">
                                 <span
                                   className={`px-2 py-0.5 rounded text-[10px] font-medium ${log.purpose === 'candidate_registration'
-                                      ? 'bg-blue-100 text-blue-800'
-                                      : 'bg-purple-100 text-purple-800'
+                                    ? 'bg-blue-100 text-blue-800'
+                                    : 'bg-purple-100 text-purple-800'
                                     }`}
                                 >
                                   {log.purpose === 'candidate_registration' ? 'Candidate' : 'Employer'}
@@ -1119,12 +1210,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateHome }
                               <td className="px-4 py-3">
                                 <span
                                   className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${log.status === 'verified'
-                                      ? 'bg-green-100 text-green-800'
-                                      : log.status === 'failed'
-                                        ? 'bg-red-100 text-red-800'
-                                        : log.status === 'expired'
-                                          ? 'bg-slate-100 text-slate-600'
-                                          : 'bg-amber-100 text-amber-800'
+                                    ? 'bg-green-100 text-green-800'
+                                    : log.status === 'failed'
+                                      ? 'bg-red-100 text-red-800'
+                                      : log.status === 'expired'
+                                        ? 'bg-slate-100 text-slate-600'
+                                        : 'bg-amber-100 text-amber-800'
                                     }`}
                                 >
                                   {log.status === 'verified' && <Check className="w-3 h-3" />}
@@ -1169,8 +1260,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateHome }
 
       {/* REJECTION REASON MODAL */}
       {rejectionModalJob && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl shadow-xl border border-slate-200 p-6 max-w-md w-full space-y-4">
+        <div
+          onClick={() => setRejectionModalJob(null)}
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-xs"
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Reject Job: ${rejectionModalJob.title}`}
+            onClick={e => e.stopPropagation()}
+            className="bg-white rounded-t-3xl sm:rounded-2xl shadow-xl border border-slate-200 p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 max-w-md w-full space-y-4"
+          >
             <h3 className="font-bold text-slate-900 text-sm">
               Reject Job: {rejectionModalJob.title}
             </h3>
@@ -1183,21 +1283,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateHome }
                 required
                 value={rejectionReason}
                 onChange={e => setRejectionReason(e.target.value)}
-                className="w-full p-2 border rounded-lg"
+                className="w-full p-2.5 border rounded-xl text-base sm:text-xs"
               />
-              <div className="flex justify-end gap-2">
+              <div className="flex flex-col-reverse sm:flex-row justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setRejectionModalJob(null)}
-                  className="px-4 py-2 border rounded-lg text-slate-600"
+                  className="px-4 min-h-[44px] sm:min-h-[38px] border rounded-xl text-slate-600 font-semibold"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-700"
+                  className="px-4 min-h-[44px] sm:min-h-[38px] bg-red-600 text-white font-semibold rounded-xl hover:bg-red-700"
                 >
-                  Confirm Rejection & Refund Credit
+                  Confirm Rejection &amp; Refund Credit
                 </button>
               </div>
             </form>
@@ -1207,8 +1307,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateHome }
 
       {/* EDIT PLAN MODAL */}
       {editingPlan && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl shadow-xl border border-slate-200 p-6 max-w-sm w-full space-y-4">
+        <div
+          onClick={() => setEditingPlan(null)}
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-xs"
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Edit ${editingPlan.name}`}
+            onClick={e => e.stopPropagation()}
+            className="bg-white rounded-t-3xl sm:rounded-2xl shadow-xl border border-slate-200 p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 max-w-sm w-full space-y-4"
+          >
             <h3 className="font-bold text-slate-900 text-sm">Edit {editingPlan.name}</h3>
             <form onSubmit={handleSavePlan} className="space-y-3 text-xs">
               <div>
@@ -1217,7 +1326,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateHome }
                   type="number"
                   value={editingPlan.price}
                   onChange={e => setEditingPlan({ ...editingPlan, price: Number(e.target.value) })}
-                  className="w-full p-2 border rounded-lg"
+                  className="w-full px-3 min-h-[44px] border rounded-xl text-base sm:text-xs"
                 />
               </div>
               <div>
@@ -1226,7 +1335,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateHome }
                   type="number"
                   value={editingPlan.jobPostingLimit}
                   onChange={e => setEditingPlan({ ...editingPlan, jobPostingLimit: Number(e.target.value) })}
-                  className="w-full p-2 border rounded-lg"
+                  className="w-full px-3 min-h-[44px] border rounded-xl text-base sm:text-xs"
                 />
               </div>
               <div>
@@ -1235,20 +1344,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateHome }
                   type="number"
                   value={editingPlan.validityDays}
                   onChange={e => setEditingPlan({ ...editingPlan, validityDays: Number(e.target.value) })}
-                  className="w-full p-2 border rounded-lg"
+                  className="w-full px-3 min-h-[44px] border rounded-xl text-base sm:text-xs"
                 />
               </div>
-              <div className="flex justify-end gap-2 pt-2">
+              <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setEditingPlan(null)}
-                  className="px-4 py-2 border rounded-lg text-slate-600"
+                  className="px-4 min-h-[44px] sm:min-h-[38px] border rounded-xl text-slate-600 font-semibold"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700"
+                  className="px-4 min-h-[44px] sm:min-h-[38px] bg-blue-600 text-white font-semibold rounded-xl hover:bg-blue-700"
                 >
                   Save Changes
                 </button>

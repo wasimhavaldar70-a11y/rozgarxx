@@ -881,10 +881,11 @@ export const LegalHubPage: React.FC<LegalHubPageProps> = ({ initialDoc = 'terms'
               </p>
             </div>
 
-            <div className="flex items-center gap-2.5 shrink-0">
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
               <button
+                type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-all shadow-xs"
+                className="inline-flex items-center justify-center gap-2 px-3.5 min-h-[44px] rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-all shadow-xs whitespace-nowrap cursor-pointer"
                 title="Print or Save as PDF"
               >
                 <Printer className="w-4 h-4 text-blue-400" />
@@ -892,8 +893,9 @@ export const LegalHubPage: React.FC<LegalHubPageProps> = ({ initialDoc = 'terms'
               </button>
 
               <button
+                type="button"
                 onClick={() => handleSelectDoc('grievance')}
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-purple-600 hover:bg-purple-500 text-white transition-all shadow-xs shadow-purple-900/30"
+                className="inline-flex items-center justify-center gap-2 px-3.5 min-h-[44px] rounded-xl text-xs font-semibold bg-purple-600 hover:bg-purple-500 text-white transition-all shadow-xs shadow-purple-900/30 whitespace-nowrap cursor-pointer"
               >
                 <Scale className="w-4 h-4" />
                 <span>Grievance Officer (7-Day SLA)</span>
@@ -904,10 +906,33 @@ export const LegalHubPage: React.FC<LegalHubPageProps> = ({ initialDoc = 'terms'
       </div>
 
       {/* Main Container */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left Navigation Sidebar */}
-          <div className="lg:col-span-4 xl:col-span-3 space-y-4 print:hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
+        {/* Mobile & Tablet Document Switcher Bar (< 1024px so doc content renders immediately below) */}
+        <div className="lg:hidden mb-5 space-y-3 print:hidden">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1.5 no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
+            {LEGAL_DOCS.map(doc => {
+              const isActive = doc.id === activeDocId;
+              return (
+                <button
+                  key={doc.id}
+                  type="button"
+                  onClick={() => handleSelectDoc(doc.id as LegalDocId)}
+                  className={`px-3.5 min-h-[40px] rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 border transition-all cursor-pointer ${
+                    isActive
+                      ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
+                      : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                  }`}
+                >
+                  {doc.num}. {doc.shortTitle}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+          {/* Left Navigation Sidebar (renders below main doc on mobile, left on desktop) */}
+          <div className="lg:col-span-4 xl:col-span-3 space-y-4 order-2 lg:order-1 print:hidden">
             {/* Search within document */}
             <div className="bg-white p-3 rounded-2xl border border-slate-200/90 shadow-xs">
               <div className="relative">
@@ -1050,7 +1075,7 @@ export const LegalHubPage: React.FC<LegalHubPageProps> = ({ initialDoc = 'terms'
           </div>
 
           {/* Right Main Content Panel */}
-          <div className="lg:col-span-8 xl:col-span-9 space-y-6">
+          <div className="lg:col-span-8 xl:col-span-9 space-y-6 order-1 lg:order-2 min-w-0">
             {/* Document Header Card */}
             <div className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/90 shadow-xs space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
@@ -1256,16 +1281,18 @@ export const LegalHubPage: React.FC<LegalHubPageProps> = ({ initialDoc = 'terms'
 
                     <div className="p-3.5 bg-white rounded-xl border border-slate-200 space-y-1">
                       <div className="text-slate-400 text-[11px] font-semibold uppercase">Grievance Support Channel</div>
-                      <div className="font-bold text-purple-600 font-mono text-sm flex items-center justify-between">
-                        <span>grievance@rozgarx.com</span>
+                      <div className="font-bold text-purple-600 font-mono text-sm flex items-center justify-between gap-2 min-w-0">
+                        <span className="break-all">grievance@rozgarx.com</span>
                         <button
+                          type="button"
                           onClick={() => handleCopyEmail('grievance@rozgarx.com')}
-                          className="hover:text-purple-800 font-sans text-xs flex items-center gap-1 text-slate-500"
+                          aria-label="Copy Grievance Email"
+                          className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center hover:text-purple-800 font-sans text-xs gap-1 text-slate-500 shrink-0 cursor-pointer"
                         >
                           {copiedEmail === 'grievance@rozgarx.com' ? 'Copied!' : <Copy className="w-3.5 h-3.5" />}
                         </button>
                       </div>
-                      <div className="text-slate-500 text-[10px]">
+                      <div className="text-slate-500 text-[10px] break-all">
                         Website: https://rozgarx.com/grievance-redressal
                       </div>
                     </div>
@@ -1285,34 +1312,37 @@ export const LegalHubPage: React.FC<LegalHubPageProps> = ({ initialDoc = 'terms'
             </div>
 
             {/* Document Navigation Controls */}
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 bg-white rounded-2xl border border-slate-200/90 shadow-xs print:hidden">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-4 bg-white rounded-2xl border border-slate-200/90 shadow-xs print:hidden">
               {prevDoc ? (
                 <button
+                  type="button"
                   onClick={() => handleSelectDoc(prevDoc.id as LegalDocId)}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 transition-colors"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 min-h-[44px] rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 transition-colors cursor-pointer"
                 >
-                  <ArrowLeft className="w-4 h-4" />
+                  <ArrowLeft className="w-4 h-4 shrink-0" />
                   <span>Previous: Doc {prevDoc.num} ({prevDoc.shortTitle})</span>
                 </button>
               ) : (
-                <div />
+                <div className="hidden sm:block" />
               )}
 
               {nextDoc ? (
                 <button
+                  type="button"
                   onClick={() => handleSelectDoc(nextDoc.id as LegalDocId)}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white transition-colors shadow-xs"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 min-h-[44px] rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white transition-colors shadow-xs cursor-pointer"
                 >
                   <span>Next: Doc {nextDoc.num} ({nextDoc.shortTitle})</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-4 h-4 shrink-0" />
                 </button>
               ) : (
                 <button
+                  type="button"
                   onClick={() => handleSelectDoc('terms')}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white transition-colors"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 min-h-[44px] rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white transition-colors cursor-pointer"
                 >
-                  <span>Return to Terms & Conditions</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <span>Return to Terms &amp; Conditions</span>
+                  <ArrowRight className="w-4 h-4 shrink-0" />
                 </button>
               )}
             </div>

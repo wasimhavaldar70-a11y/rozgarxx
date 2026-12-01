@@ -76,31 +76,31 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ onOpenAuth }) => {
   ];
 
   return (
-    <section className="py-16 bg-slate-50 border-b border-slate-200">
+    <section className="py-12 sm:py-16 bg-slate-50 border-b border-slate-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <h2 className="font-sans-modern text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-slate-900">
+        <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-12">
+          <h2 className="font-sans-modern text-[22px] sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-slate-900">
             How <span className="text-blue-600 font-extrabold italic px-1 inline-block">RozgarX</span> works
           </h2>
-          <p className="mt-2 text-xs sm:text-sm text-slate-500">
+          <p className="mt-2 text-sm text-slate-500 leading-relaxed">
             A transparent and structured platform for both candidates and employers in Maharashtra.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
           {/* Candidates Box */}
-          <div className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
+          <div className="bg-white p-5 sm:p-8 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between min-w-0">
             <div>
-              <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-6">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100 mb-6">
                 <div>
                   <span className="text-xs font-bold text-blue-600 uppercase tracking-wider">
                     Candidates
                   </span>
-                  <h3 className="text-xl font-bold text-slate-900 mt-0.5">
+                  <h3 className="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">
                     {t.forJobSeekers}
                   </h3>
                 </div>
-                <span className="px-3 py-1 bg-blue-50 text-blue-700 text-xs font-bold rounded-full border border-blue-200">
+                <span className="px-3 py-1 bg-blue-50 text-blue-700 text-xs font-bold rounded-full border border-blue-200 whitespace-nowrap">
                   ₹199 One-Time Registration
                 </span>
               </div>
@@ -111,7 +111,7 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ onOpenAuth }) => {
                   return (
                     <div key={step.num} className="relative pl-3 border-l-2 border-blue-600">
                       <div className="flex items-center gap-2 mb-1">
-                        <Icon className="w-4 h-4 text-blue-600" />
+                        <Icon className="w-4 h-4 text-blue-600 shrink-0" />
                         <h4 className="text-sm font-semibold text-slate-900">{step.title}</h4>
                       </div>
                       <p className="text-xs text-slate-500 leading-relaxed">{step.desc}</p>
@@ -121,31 +121,32 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ onOpenAuth }) => {
               </div>
             </div>
 
-            <div className="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between">
+            <div className="mt-8 pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <span className="text-xs text-slate-500">Ready to start your job hunt?</span>
               <button
+                type="button"
                 onClick={() => onOpenAuth('register_candidate')}
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-lg transition-colors"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 min-h-[44px] bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-xl transition-colors whitespace-nowrap cursor-pointer"
               >
                 <span>Register as Candidate</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight className="w-3.5 h-3.5 shrink-0" />
               </button>
             </div>
           </div>
 
           {/* Employers Box */}
-          <div className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
+          <div className="bg-white p-5 sm:p-8 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between min-w-0">
             <div>
-              <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-6">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100 mb-6">
                 <div>
                   <span className="text-xs font-bold text-blue-600 uppercase tracking-wider">
-                    Businesses & MSMEs
+                    Businesses &amp; MSMEs
                   </span>
-                  <h3 className="text-xl font-bold text-slate-900 mt-0.5">
+                  <h3 className="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">
                     {t.forEmployers}
                   </h3>
                 </div>
-                <span className="px-3 py-1 bg-blue-50 text-blue-700 text-xs font-bold rounded-full border border-blue-200">
+                <span className="px-3 py-1 bg-blue-50 text-blue-700 text-xs font-bold rounded-full border border-blue-200 whitespace-nowrap">
                   Affordable Plans
                 </span>
               </div>
@@ -156,7 +157,7 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ onOpenAuth }) => {
                   return (
                     <div key={step.num} className="relative pl-3 border-l-2 border-slate-700">
                       <div className="flex items-center gap-2 mb-1">
-                        <Icon className="w-4 h-4 text-slate-800" />
+                        <Icon className="w-4 h-4 text-slate-800 shrink-0" />
                         <h4 className="text-sm font-semibold text-slate-900">{step.title}</h4>
                       </div>
                       <p className="text-xs text-slate-500 leading-relaxed">{step.desc}</p>
@@ -166,14 +167,15 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ onOpenAuth }) => {
               </div>
             </div>
 
-            <div className="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between">
+            <div className="mt-8 pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <span className="text-xs text-slate-500">Need to fill vacancies quickly?</span>
               <button
+                type="button"
                 onClick={() => onOpenAuth('register_employer')}
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs rounded-lg transition-colors"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 min-h-[44px] bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs rounded-xl transition-colors whitespace-nowrap cursor-pointer"
               >
                 <span>Post Vacancy as Employer</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight className="w-3.5 h-3.5 shrink-0" />
               </button>
             </div>
           </div>

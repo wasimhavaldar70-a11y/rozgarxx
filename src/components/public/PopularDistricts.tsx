@@ -325,22 +325,22 @@ export const PopularDistricts: React.FC<PopularDistrictsProps> = ({ onSelectDist
   }, [selectedDivision, searchQuery]);
 
   return (
-    <section className="py-16 bg-slate-50/60 border-b border-slate-200">
+    <section className="py-12 sm:py-16 bg-slate-50/60 border-b border-slate-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 sm:gap-6 mb-6 sm:mb-8">
           <div>
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100/70 text-blue-700 text-xs font-semibold mb-2.5">
-              <MapPin className="w-3.5 h-3.5 text-blue-600" />
+              <MapPin className="w-3.5 h-3.5 text-blue-600 shrink-0" />
               <span>Jobs across all 36 districts of Maharashtra</span>
             </div>
             
-            <h2 className="font-sans-modern text-3xl sm:text-4xl lg:text-[40px] font-extrabold tracking-tight text-slate-900 leading-[1.12]">
+            <h2 className="font-sans-modern text-[22px] sm:text-4xl lg:text-[40px] font-extrabold tracking-tight text-slate-900 leading-[1.15]">
               Jobs across <span className="text-blue-600 font-extrabold italic px-1 inline-block">all 36 districts</span>
             </h2>
             
-            <p className="text-sm text-slate-600 mt-2 max-w-2xl">
+            <p className="text-sm text-slate-600 mt-2 max-w-2xl leading-relaxed">
               Explore local verified career opportunities, direct MIDC openings, and high-growth hubs across Konkan, Western Maharashtra, Marathwada, and Vidarbha.
             </p>
           </div>
@@ -353,12 +353,14 @@ export const PopularDistricts: React.FC<PopularDistrictsProps> = ({ onSelectDist
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               placeholder="Search district, MIDC or sector..."
-              className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all shadow-xs"
+              aria-label="Search district, MIDC, or sector"
+              className="w-full pl-10 pr-14 min-h-[44px] py-2.5 bg-white border border-slate-200 rounded-xl text-base sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all shadow-xs"
             />
             {searchQuery && (
               <button
+                type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 hover:text-slate-600"
+                className="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-1 text-xs font-semibold text-slate-500 hover:text-slate-700"
               >
                 Clear
               </button>
@@ -367,10 +369,11 @@ export const PopularDistricts: React.FC<PopularDistrictsProps> = ({ onSelectDist
         </div>
 
         {/* Division Filter Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-2 scrollbar-none mb-8">
+        <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-0 mb-6 sm:mb-8">
           <button
+            type="button"
             onClick={() => setSelectedDivision('All')}
-            className={`px-3.5 py-1.5 text-xs font-semibold rounded-xl whitespace-nowrap transition-all duration-200 cursor-pointer ${
+            className={`px-3.5 min-h-[40px] text-xs font-semibold rounded-xl whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer ${
               selectedDivision === 'All'
                 ? 'bg-blue-600 text-white shadow-sm shadow-blue-500/25 ring-2 ring-blue-600/20'
                 : 'bg-white text-slate-600 border border-slate-200/80 hover:bg-slate-100 hover:text-slate-900'
@@ -382,8 +385,9 @@ export const PopularDistricts: React.FC<PopularDistrictsProps> = ({ onSelectDist
           {MAHARASHTRA_DIVISIONS.map(div => (
             <button
               key={div}
+              type="button"
               onClick={() => setSelectedDivision(div)}
-              className={`px-3.5 py-1.5 text-xs font-semibold rounded-xl whitespace-nowrap transition-all duration-200 cursor-pointer ${
+              className={`px-3.5 min-h-[40px] text-xs font-semibold rounded-xl whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer ${
                 selectedDivision === div
                   ? 'bg-blue-600 text-white shadow-sm shadow-blue-500/25 ring-2 ring-blue-600/20'
                   : 'bg-white text-slate-600 border border-slate-200/80 hover:bg-slate-100 hover:text-slate-900'
@@ -396,18 +400,19 @@ export const PopularDistricts: React.FC<PopularDistrictsProps> = ({ onSelectDist
 
         {/* District Cards Grid */}
         {filteredDistricts.length === 0 ? (
-          <div className="text-center py-12 bg-white rounded-2xl border border-slate-200">
-            <p className="text-sm font-semibold text-slate-700">No districts match "{searchQuery}"</p>
+          <div className="text-center py-12 px-4 bg-white rounded-2xl border border-slate-200">
+            <p className="text-sm font-semibold text-slate-700">No districts match &ldquo;{searchQuery}&rdquo;</p>
             <p className="text-xs text-slate-500 mt-1">Try searching by division or clear the search filter.</p>
             <button
+              type="button"
               onClick={() => { setSearchQuery(''); setSelectedDivision('All'); }}
-              className="mt-4 px-4 py-2 bg-blue-600 text-white text-xs font-semibold rounded-lg hover:bg-blue-700 transition-colors"
+              className="mt-4 px-5 min-h-[44px] bg-blue-600 text-white text-xs font-semibold rounded-xl hover:bg-blue-700 transition-colors cursor-pointer"
             >
               Reset Filters
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-4">
             {filteredDistricts.map(dist => {
               const meta = DISTRICT_METADATA[dist.id] || {
                 icon: Building2,
@@ -490,8 +495,9 @@ export const PopularDistricts: React.FC<PopularDistrictsProps> = ({ onSelectDist
             </div>
           </div>
           <button
+            type="button"
             onClick={() => onSelectDistrict('All')}
-            className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl shadow-xs transition-colors whitespace-nowrap cursor-pointer flex items-center gap-2"
+            className="w-full sm:w-auto px-5 min-h-[44px] bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl shadow-xs transition-colors whitespace-nowrap cursor-pointer flex items-center justify-center gap-2 shrink-0"
           >
             <span>View All 36 Districts</span>
             <ArrowRight className="w-3.5 h-3.5" />

@@ -24,6 +24,7 @@ import { JobType, WorkMode } from '../../types';
 import { MAHARASHTRA_DISTRICTS } from '../../data/maharashtra';
 import { JOB_CATEGORIES } from '../../data/categories';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
+import { useModalBehavior } from '../common/MobileDrawer';
 
 const CATEGORY_SKILL_SUGGESTIONS: Record<string, string[]> = {
   'Manufacturing & Production': ['CNC Operating', 'AutoCAD', 'Quality Inspection', 'Lathe Machine', 'Blueprint Reading', 'Maintenance', 'Welding', 'Assembly'],
@@ -115,6 +116,8 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useModalBehavior(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -257,28 +260,39 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
-      <div className="relative w-full max-w-3xl bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden my-8 max-h-[92vh] flex flex-col">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-xs"
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Post a Job Vacancy"
+        onClick={e => e.stopPropagation()}
+        className="relative w-full max-w-3xl bg-white rounded-t-3xl sm:rounded-2xl shadow-xl border border-slate-200 overflow-hidden my-0 sm:my-8 max-h-[92dvh] sm:max-h-[90dvh] flex flex-col overscroll-contain"
+      >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-slate-50 shrink-0">
-          <div>
-            <h3 className="font-bold text-slate-900 text-lg">Post a Job Vacancy</h3>
+        <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-slate-200 bg-slate-50 shrink-0">
+          <div className="min-w-0">
+            <h3 className="font-bold text-slate-900 text-base sm:text-lg">Post a Job Vacancy</h3>
             <p className="text-xs text-slate-500">
               Publish a verified opportunity across Maharashtra districts.
             </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-200"
+            aria-label="Close Post Job dialog"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-500 hover:text-slate-700 rounded-xl hover:bg-slate-200 shrink-0 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Credit Balance Strip */}
-        <div className="px-6 py-2.5 bg-blue-50/70 border-b border-blue-100 flex items-center justify-between text-xs shrink-0">
-          <div className="flex items-center gap-2">
-            <Coins className="w-4 h-4 text-blue-600" />
+        <div className="px-4 sm:px-6 py-2.5 bg-blue-50/70 border-b border-blue-100 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <Coins className="w-4 h-4 text-blue-600 shrink-0" />
             <span className="text-slate-700">
               Active Plan: <strong>{subscription?.planName}</strong> • Remaining Credits:{' '}
               <strong className={subscription?.remainingCredits === 0 ? 'text-red-600' : 'text-blue-700'}>
@@ -290,7 +304,7 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
             <button
               type="button"
               onClick={onOpenSubscriptionPlans}
-              className="text-xs text-blue-600 font-bold hover:underline"
+              className="text-xs text-blue-600 font-bold hover:underline min-h-[36px]"
             >
               Get More Credits
             </button>
@@ -298,7 +312,7 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
         </div>
 
         {/* Scrollable Form */}
-        <div className="p-6 overflow-y-auto space-y-4">
+        <div className="p-4 sm:p-6 overflow-y-auto space-y-4">
           {errorMessage && (
             <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
@@ -468,13 +482,13 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
               )}
 
               {/* Input for typing skill */}
-              <div className="flex gap-2">
+              <div className="flex flex-col min-[380px]:flex-row gap-2">
                 <input
                   type="text"
                   value={skillInput}
                   onChange={e => setSkillInput(e.target.value)}
-                  placeholder="Type a skill and press Enter (e.g. Inventory Management, Tally, CNC)..."
-                  className="flex-1 px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-blue-600"
+                  placeholder="Type a skill and press Enter (e.g. Tally, CNC)..."
+                  className="flex-1 min-w-0 px-3 min-h-[44px] sm:min-h-[38px] text-base sm:text-xs border border-slate-300 rounded-xl sm:rounded-lg bg-white focus:ring-2 focus:ring-blue-600"
                   onKeyDown={e => {
                     if (e.key === 'Enter' || e.key === ',') {
                       e.preventDefault();
@@ -485,7 +499,7 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
                 <button
                   type="button"
                   onClick={handleAddSkillFromInput}
-                  className="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg flex items-center gap-1 cursor-pointer transition-colors"
+                  className="px-4 min-h-[44px] sm:min-h-[38px] bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl sm:rounded-lg flex items-center justify-center gap-1 cursor-pointer transition-colors whitespace-nowrap shrink-0"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   Add Skill
@@ -622,7 +636,7 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
             </div>
 
             {/* Job Type & Work Mode */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="grid grid-cols-1 min-[380px]:grid-cols-2 sm:grid-cols-4 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">Job Type</label>
                 <select
@@ -753,15 +767,15 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between shrink-0">
-          <div className="text-xs text-slate-500">
+        <div className="px-4 sm:px-6 pt-3.5 pb-[calc(0.875rem+env(safe-area-inset-bottom))] sm:py-4 border-t border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 shrink-0">
+          <div className="text-xs text-slate-500 text-center sm:text-left">
             Deducts <strong>1 Credit</strong> upon submission.
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 border border-slate-200 text-xs font-medium rounded-xl text-slate-600 hover:bg-slate-100"
+              className="px-4 min-h-[44px] sm:min-h-[38px] border border-slate-200 text-xs font-semibold rounded-xl text-slate-600 hover:bg-slate-100 whitespace-nowrap"
             >
               Cancel
             </button>
@@ -769,9 +783,9 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
               type="submit"
               form="post-job-form"
               disabled={isSubmitting}
-              className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-1.5"
+              className="px-6 min-h-[44px] sm:min-h-[38px] bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
             >
-              <Briefcase className="w-3.5 h-3.5" />
+              <Briefcase className="w-3.5 h-3.5 shrink-0" />
               <span>{isSubmitting ? 'Posting...' : 'Post Job (1 Credit)'}</span>
             </button>
           </div>

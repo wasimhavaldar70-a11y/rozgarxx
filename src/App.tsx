@@ -83,8 +83,10 @@ const parseLocation = (): {
     view = 'employer-jobs';
   } else if (path === 'employer-plans' || path === 'employer/plans') {
     view = 'employer-plans';
-  } else if (path === 'admin' || path === 'admin-dashboard' || path === 'admin/login' || path === 'admin-login') {
+  } else if (path === 'admin' || path === 'admin-dashboard') {
     view = 'admin-dashboard';
+  } else if (path === 'admin/login' || path === 'admin-login') {
+    view = 'admin-login';
   } else if (path === 'privacy-policy' || path === 'privacy') {
     view = 'privacy-policy';
   } else if (path === 'terms-conditions' || path === 'terms' || path === 'terms-of-service') {
@@ -175,7 +177,11 @@ const MainAppContent: React.FC = () => {
   }, []);
 
   // Auto-redirect to home on logout if user was viewing any protected dashboard
+  const prevLoggedInRef = React.useRef(isLoggedIn);
   React.useEffect(() => {
+    const wasLoggedIn = prevLoggedInRef.current;
+    prevLoggedInRef.current = isLoggedIn;
+
     if (!isLoggedIn) {
       const protectedDashboardViews = [
         'candidate-dashboard',
@@ -184,10 +190,9 @@ const MainAppContent: React.FC = () => {
         'candidate-resume',
         'employer-dashboard',
         'employer-jobs',
-        'employer-plans',
-        'admin-dashboard'
+        'employer-plans'
       ];
-      if (protectedDashboardViews.includes(currentView)) {
+      if (protectedDashboardViews.includes(currentView) || (wasLoggedIn && currentView === 'admin-dashboard')) {
         handleNavigate('home');
       }
     }
@@ -408,12 +413,12 @@ const MainAppContent: React.FC = () => {
         )}
 
         {/* Super Admin Dashboard or Login Gate */}
-        {currentView === 'admin-dashboard' && (
+        {(currentView === 'admin-dashboard' || currentView === 'admin-login') && (
           user?.role === 'super_admin' ? (
             <AdminDashboard onNavigateHome={() => handleNavigate('home')} />
           ) : (
             <AdminLoginPage
-              onLoginSuccess={() => setCurrentView('admin-dashboard')}
+              onLoginSuccess={() => handleNavigate('admin-dashboard')}
               onNavigateHome={() => handleNavigate('home')}
             />
           )

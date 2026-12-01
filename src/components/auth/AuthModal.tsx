@@ -28,6 +28,7 @@ import {
 } from '../../services/otpService';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { db } from '../../services/db';
+import { useModalBehavior } from '../common/MobileDrawer';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -100,6 +101,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     }
     return () => clearInterval(timer);
   }, [resendCooldown]);
+
+  useModalBehavior(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -469,21 +472,30 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
-      <div className="relative w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden my-8">
-        
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-xs"
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Authentication modal"
+        onClick={e => e.stopPropagation()}
+        className="relative w-full max-w-md bg-white rounded-t-3xl sm:rounded-2xl shadow-xl border border-slate-200 overflow-hidden my-0 sm:my-8 max-h-[92dvh] sm:max-h-[90dvh] flex flex-col overscroll-contain"
+      >
+
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-slate-50">
-          <div>
-            <div className="flex items-center gap-2">
-              <h3 className="font-bold text-slate-900 text-lg">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-slate-200 bg-slate-50 shrink-0">
+          <div className="min-w-0 pr-2">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h3 className="font-bold text-slate-900 text-base sm:text-lg">
                 {mode === 'login' && 'Sign In to RozgarX'}
                 {mode === 'register_candidate' && 'Candidate Registration'}
                 {mode === 'register_employer' && 'Employer Registration'}
                 {mode === 'reset_password' && 'Reset Password'}
               </h3>
               {(mode === 'register_candidate' || mode === 'register_employer') && (
-                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 uppercase tracking-wider">
+                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 uppercase tracking-wider shrink-0">
                   SMS OTP
                 </span>
               )}
@@ -495,8 +507,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-200/60 transition-colors"
+            aria-label="Close authentication modal"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-500 hover:text-slate-700 rounded-xl hover:bg-slate-200/60 transition-colors shrink-0 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -504,57 +518,57 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
         {/* Multi-Step Progress Stepper for Registration */}
         {(mode === 'register_candidate' || mode === 'register_employer') && (
-          <div className="bg-slate-50 px-6 py-2.5 border-b border-slate-200 flex items-center justify-between text-xs">
-            <div className="flex items-center gap-2">
+          <div className="bg-slate-50 px-3 sm:px-5 py-2.5 border-b border-slate-200 flex items-center justify-between gap-1 text-[11px] sm:text-xs overflow-x-auto no-scrollbar shrink-0">
+            <div className="flex items-center gap-1.5 shrink-0">
               <div
-                className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] ${
+                className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] shrink-0 ${
                   regStep >= 1 ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-600'
                 }`}
               >
                 1
               </div>
-              <span className={regStep === 1 ? 'font-semibold text-blue-900' : 'text-slate-500'}>
+              <span className={`${regStep === 1 ? 'font-semibold text-blue-900' : 'text-slate-500 hidden min-[370px]:inline'}`}>
                 Mobile
               </span>
             </div>
-            <div className="w-6 h-px bg-slate-300" />
-            <div className="flex items-center gap-2">
+            <div className="flex-1 min-w-[12px] h-px bg-slate-300" />
+            <div className="flex items-center gap-1.5 shrink-0">
               <div
-                className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] ${
+                className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] shrink-0 ${
                   regStep >= 2 ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-600'
                 }`}
               >
                 2
               </div>
-              <span className={regStep === 2 ? 'font-semibold text-blue-900' : 'text-slate-500'}>
+              <span className={`${regStep === 2 ? 'font-semibold text-blue-900' : 'text-slate-500 hidden min-[370px]:inline'}`}>
                 OTP Verify
               </span>
             </div>
-            <div className="w-6 h-px bg-slate-300" />
-            <div className="flex items-center gap-2">
+            <div className="flex-1 min-w-[12px] h-px bg-slate-300" />
+            <div className="flex items-center gap-1.5 shrink-0">
               <div
-                className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] ${
+                className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] shrink-0 ${
                   regStep >= 3 ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-600'
                 }`}
               >
                 3
               </div>
-              <span className={regStep === 3 ? 'font-semibold text-blue-900' : 'text-slate-500'}>
+              <span className={`${regStep === 3 ? 'font-semibold text-blue-900' : 'text-slate-500 hidden min-[370px]:inline'}`}>
                 Details
               </span>
             </div>
             {mode === 'register_candidate' && (
               <>
-                <div className="w-5 h-px bg-slate-300" />
-                <div className="flex items-center gap-1.5">
+                <div className="flex-1 min-w-[12px] h-px bg-slate-300" />
+                <div className="flex items-center gap-1.5 shrink-0">
                   <div
-                    className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] ${
+                    className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] shrink-0 ${
                       regStep >= 4 ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-600'
                     }`}
                   >
                     4
                   </div>
-                  <span className={regStep === 4 ? 'font-semibold text-blue-900' : 'text-slate-500'}>
+                  <span className={`${regStep === 4 ? 'font-semibold text-blue-900' : 'text-slate-500 hidden min-[370px]:inline'} whitespace-nowrap`}>
                     ₹199 Fee
                   </span>
                 </div>
@@ -563,7 +577,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           </div>
         )}
 
-        <div className="p-6">
+        <div className="p-4 sm:p-6 overflow-y-auto pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6">
           {/* Alerts */}
           {errorMessage && (
             <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-lg flex items-start gap-2">
@@ -592,11 +606,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setSelectedRole('candidate')}
-                    className={`py-2.5 px-3 text-xs font-medium rounded-lg border flex flex-col items-center gap-1 transition-colors ${
-                      selectedRole === 'candidate'
-                        ? 'border-blue-600 bg-blue-50/60 text-blue-700 font-semibold shadow-xs'
-                        : 'border-slate-200 text-slate-600 hover:bg-slate-50'
-                    }`}
+                    className={`py-2.5 px-3 text-xs font-medium rounded-lg border flex flex-col items-center gap-1 transition-colors ${selectedRole === 'candidate'
+                      ? 'border-blue-600 bg-blue-50/60 text-blue-700 font-semibold shadow-xs'
+                      : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                      }`}
                   >
                     <User className="w-4 h-4" />
                     Candidate
@@ -604,11 +617,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setSelectedRole('employer')}
-                    className={`py-2.5 px-3 text-xs font-medium rounded-lg border flex flex-col items-center gap-1 transition-colors ${
-                      selectedRole === 'employer'
-                        ? 'border-blue-600 bg-blue-50/60 text-blue-700 font-semibold shadow-xs'
-                        : 'border-slate-200 text-slate-600 hover:bg-slate-50'
-                    }`}
+                    className={`py-2.5 px-3 text-xs font-medium rounded-lg border flex flex-col items-center gap-1 transition-colors ${selectedRole === 'employer'
+                      ? 'border-blue-600 bg-blue-50/60 text-blue-700 font-semibold shadow-xs'
+                      : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                      }`}
                   >
                     <Building2 className="w-4 h-4" />
                     Employer
@@ -619,7 +631,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">Email Address</label>
                 <div className="relative">
-                  <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                  <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="email"
                     required
@@ -630,7 +642,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                         ? 'hr@company.com'
                         : 'candidate@example.com'
                     }
-                    className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600"
+                    className="w-full pl-9 pr-3 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600"
                   />
                 </div>
               </div>
@@ -641,27 +653,27 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setMode('reset_password')}
-                    className="text-xs text-blue-600 hover:underline"
+                    className="text-xs text-blue-600 hover:underline py-1"
                   >
                     Forgot?
                   </button>
                 </div>
                 <div className="relative">
-                  <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                  <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="password"
                     required
                     value={password}
                     onChange={e => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600"
+                    className="w-full pl-9 pr-3 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600"
                   />
                 </div>
               </div>
 
               <button
                 type="submit"
-                className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm rounded-lg shadow-xs transition-colors"
+                className="w-full min-h-[44px] py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-xl shadow-xs transition-colors cursor-pointer"
               >
                 Sign In
               </button>
@@ -879,13 +891,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     />
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs font-medium text-slate-700 mb-1">District *</label>
                       <select
                         value={district}
                         onChange={e => setDistrict(e.target.value)}
-                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600 bg-white"
+                        className="w-full px-3 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600 bg-white"
                       >
                         {MAHARASHTRA_DISTRICTS.map(d => (
                           <option key={d.id} value={d.name}>
@@ -901,7 +913,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                         value={city}
                         onChange={e => setCity(e.target.value)}
                         placeholder="e.g. Haveli / Hinjewadi"
-                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600"
+                        className="w-full px-3 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600"
                       />
                     </div>
                   </div>
@@ -1260,7 +1272,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     />
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs font-medium text-slate-700 mb-1">Contact Person</label>
                       <input
@@ -1268,7 +1280,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                         required
                         value={fullName}
                         onChange={e => setFullName(e.target.value)}
-                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600"
+                        className="w-full px-3 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600"
                       />
                     </div>
                     <div>
@@ -1276,7 +1288,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       <select
                         value={industry}
                         onChange={e => setIndustry(e.target.value)}
-                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600 bg-white"
+                        className="w-full px-3 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600 bg-white"
                       >
                         {JOB_CATEGORIES.map(c => (
                           <option key={c.id} value={c.name}>
@@ -1295,17 +1307,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       value={email}
                       onChange={e => setEmail(e.target.value)}
                       placeholder="careers@company.com"
-                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600"
+                      className="w-full px-3 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600"
                     />
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs font-medium text-slate-700 mb-1">District *</label>
                       <select
                         value={district}
                         onChange={e => setDistrict(e.target.value)}
-                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600 bg-white"
+                        className="w-full px-3 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600 bg-white"
                       >
                         {MAHARASHTRA_DISTRICTS.map(d => (
                           <option key={d.id} value={d.name}>
@@ -1321,7 +1333,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                         value={city}
                         onChange={e => setCity(e.target.value)}
                         placeholder="e.g. Shiroli MIDC"
-                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600"
+                        className="w-full px-3 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600"
                       />
                     </div>
                   </div>

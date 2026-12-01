@@ -25,6 +25,7 @@ import { MAHARASHTRA_DISTRICTS } from '../../data/maharashtra';
 import { JOB_CATEGORIES } from '../../data/categories';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { MobileDrawer } from '../common/MobileDrawer';
 
 interface FindJobsPageProps {
   initialSearch?: string;
@@ -115,13 +116,13 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
     (searchTerm.trim() ? 1 : 0);
 
   return (
-    <div className="bg-slate-50 min-h-screen py-8">
+    <div className="bg-slate-50 min-h-screen py-6 sm:py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Top Search Banner */}
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs mb-6">
+        <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-xs mb-5 sm:mb-6">
           <div className="flex flex-col md:flex-row gap-3">
-            <div className="flex-1 relative flex items-center">
-              <Search className="w-5 h-5 text-slate-400 absolute left-3.5" />
+            <div className="flex-1 min-w-0 relative flex items-center">
+              <Search className="w-5 h-5 text-slate-400 absolute left-3.5 pointer-events-none" />
               <input
                 type="text"
                 value={searchTerm}
@@ -129,13 +130,16 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
                   setSearchTerm(e.target.value);
                   setCurrentPage(1);
                 }}
-                placeholder="Search job title, skills, or company (e.g. React, CNC, Accountant)..."
-                className="w-full pl-11 pr-4 py-2.5 bg-slate-50 text-sm border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-600 focus:border-blue-600"
+                placeholder="Search job title, skills, or company..."
+                aria-label="Search job title, skills, or company"
+                className="w-full pl-11 pr-10 min-h-[46px] py-2.5 bg-slate-50 text-base sm:text-sm border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-600 focus:border-blue-600"
               />
               {searchTerm && (
                 <button
+                  type="button"
                   onClick={() => setSearchTerm('')}
-                  className="absolute right-3 text-slate-400 hover:text-slate-600"
+                  aria-label="Clear search query"
+                  className="absolute right-2 min-w-[36px] min-h-[36px] flex items-center justify-center text-slate-400 hover:text-slate-600 rounded-lg"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -150,7 +154,8 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
                   setDistrict(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-full pl-11 pr-8 py-2.5 bg-slate-50 text-sm border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-600 focus:border-blue-600"
+                aria-label="Filter by district"
+                className="w-full pl-11 pr-8 min-h-[46px] py-2.5 bg-slate-50 text-base sm:text-sm border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-600 focus:border-blue-600"
               >
                 <option value="All">All Maharashtra Districts</option>
                 {MAHARASHTRA_DISTRICTS.map(d => (
@@ -162,19 +167,20 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
             </div>
 
             <button
+              type="button"
               onClick={() => setMobileFiltersOpen(true)}
-              className="md:hidden flex items-center justify-center gap-2 py-2.5 px-4 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700"
+              className="lg:hidden flex items-center justify-center gap-2 min-h-[44px] py-2.5 px-4 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-700 whitespace-nowrap cursor-pointer"
             >
-              <SlidersHorizontal className="w-4 h-4" />
-              <span>Filters ({activeFilterCount})</span>
+              <SlidersHorizontal className="w-4 h-4 text-blue-600 shrink-0" />
+              <span>Filters {activeFilterCount > 0 ? `(${activeFilterCount})` : ''}</span>
             </button>
           </div>
         </div>
 
         {/* Layout Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          {/* DESKTOP SIDEBAR FILTERS */}
-          <aside className="hidden md:block col-span-1 bg-white p-5 rounded-2xl border border-slate-200 h-fit sticky top-20 space-y-5">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+          {/* DESKTOP SIDEBAR FILTERS (1024px+) */}
+          <aside className="hidden lg:block lg:col-span-1 bg-white p-5 rounded-2xl border border-slate-200 h-fit sticky top-20 space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 <Filter className="w-4 h-4 text-blue-600" />
@@ -304,10 +310,10 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
           </aside>
 
           {/* MAIN RESULTS COLUMN */}
-          <main className="col-span-1 md:col-span-3">
+          <main className="lg:col-span-3 min-w-0">
             {/* Header / Sort bar */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-              <div className="text-xs text-slate-600">
+              <div className="text-xs sm:text-sm text-slate-600">
                 Showing{' '}
                 <span className="font-bold text-slate-900">
                   {filteredJobs.length}
@@ -318,11 +324,12 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
               </div>
 
               <div className="flex items-center gap-2">
-                <span className="text-xs text-slate-500">Sort by:</span>
+                <span className="text-xs text-slate-500 whitespace-nowrap">Sort by:</span>
                 <select
                   value={sortBy}
                   onChange={e => setSortBy(e.target.value as any)}
-                  className="px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg font-medium text-slate-700"
+                  aria-label="Sort job results"
+                  className="px-3 min-h-[40px] py-1.5 text-sm sm:text-xs bg-white border border-slate-200 rounded-xl font-medium text-slate-700 cursor-pointer"
                 >
                   <option value="latest">Latest Vacancies</option>
                   <option value="salary_high">Highest Salary</option>
@@ -362,57 +369,71 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
               </div>
             )}
 
-{/* Pagination Controls */ }
-{
-  totalPages > 1 && (
-    <div className="mt-8 flex items-center justify-center gap-2 text-xs">
-      <button
-        disabled={currentPage === 1}
-        onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
-        className="p-2 rounded-lg border border-slate-200 bg-white disabled:opacity-40 hover:bg-slate-50"
-      >
-        <ChevronLeft className="w-4 h-4" />
-      </button>
-      <span className="px-3 py-2 text-slate-600 font-medium">
-        Page {currentPage} of {totalPages}
-      </span>
-      <button
-        disabled={currentPage === totalPages}
-        onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
-        className="p-2 rounded-lg border border-slate-200 bg-white disabled:opacity-40 hover:bg-slate-50"
-      >
-        <ChevronRight className="w-4 h-4" />
-      </button>
-    </div>
-  )
-}
-          </main >
-        </div >
-      </div >
+{/* Pagination Controls */}
+{totalPages > 1 && (
+  <div className="mt-8 flex items-center justify-center gap-2 text-xs">
+    <button
+      type="button"
+      disabled={currentPage === 1}
+      onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+      aria-label="Previous page"
+      className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl border border-slate-200 bg-white disabled:opacity-40 hover:bg-slate-50 cursor-pointer"
+    >
+      <ChevronLeft className="w-4 h-4" />
+    </button>
+    <span className="px-3 py-2 text-slate-600 font-semibold text-xs sm:text-sm">
+      Page {currentPage} of {totalPages}
+    </span>
+    <button
+      type="button"
+      disabled={currentPage === totalPages}
+      onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
+      aria-label="Next page"
+      className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl border border-slate-200 bg-white disabled:opacity-40 hover:bg-slate-50 cursor-pointer"
+    >
+      <ChevronRight className="w-4 h-4" />
+    </button>
+  </div>
+)}
+          </main>
+        </div>
+      </div>
 
-  {/* MOBILE FILTERS MODAL */ }
-{
-  mobileFiltersOpen && (
-    <div className="fixed inset-0 z-50 bg-slate-900/60 flex justify-end md:hidden">
-      <div className="w-full max-w-xs bg-white h-full p-5 flex flex-col justify-between overflow-y-auto">
-        <div className="space-y-5">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-200">
-            <h3 className="font-bold text-slate-900 text-sm">Filter Jobs</h3>
+      {/* SLIDE-IN MOBILE & TABLET FILTERS DRAWER */}
+      <MobileDrawer
+        isOpen={mobileFiltersOpen}
+        onClose={() => setMobileFiltersOpen(false)}
+        title="Filter Jobs"
+        subtitle={`${filteredJobs.length} matching vacancies`}
+        side="right"
+        hideAboveClass="lg:hidden"
+        footer={
+          <div className="flex gap-2.5">
             <button
-              onClick={() => setMobileFiltersOpen(false)}
-              className="p-1 text-slate-400 hover:text-slate-600"
+              type="button"
+              onClick={handleClearFilters}
+              className="flex-1 min-h-[44px] px-3 text-xs font-semibold border border-slate-300 bg-white rounded-xl text-slate-700 hover:bg-slate-50 cursor-pointer"
             >
-              <X className="w-5 h-5" />
+              Reset
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileFiltersOpen(false)}
+              className="flex-1 min-h-[44px] px-3 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-xl cursor-pointer"
+            >
+              Apply Filters ({filteredJobs.length})
             </button>
           </div>
-
+        }
+      >
+        <div className="space-y-4">
           {/* District */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">District</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">District</label>
             <select
               value={district}
               onChange={e => setDistrict(e.target.value)}
-              className="w-full p-2 text-xs border rounded-lg"
+              className="w-full px-3 min-h-[44px] text-base sm:text-sm border border-slate-200 rounded-xl bg-white"
             >
               <option value="All">All Maharashtra Districts</option>
               {MAHARASHTRA_DISTRICTS.map(d => (
@@ -425,11 +446,11 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
 
           {/* Category */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Category</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">Category</label>
             <select
               value={category}
               onChange={e => setCategory(e.target.value)}
-              className="w-full p-2 text-xs border rounded-lg"
+              className="w-full px-3 min-h-[44px] text-base sm:text-sm border border-slate-200 rounded-xl bg-white"
             >
               <option value="All">All Categories</option>
               {JOB_CATEGORIES.map(c => (
@@ -442,11 +463,11 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
 
           {/* Job Type */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Job Type</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">Job Type</label>
             <select
               value={jobType}
               onChange={e => setJobType(e.target.value)}
-              className="w-full p-2 text-xs border rounded-lg"
+              className="w-full px-3 min-h-[44px] text-base sm:text-sm border border-slate-200 rounded-xl bg-white"
             >
               <option value="All">All Job Types</option>
               <option value="Full Time">Full Time</option>
@@ -458,11 +479,11 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
 
           {/* Work Mode */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Work Mode</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">Work Mode</label>
             <select
               value={workMode}
               onChange={e => setWorkMode(e.target.value)}
-              className="w-full p-2 text-xs border rounded-lg"
+              className="w-full px-3 min-h-[44px] text-base sm:text-sm border border-slate-200 rounded-xl bg-white"
             >
               <option value="All">All Modes</option>
               <option value="Office">Office</option>
@@ -472,10 +493,10 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
           </div>
 
           {/* Minimum Salary Slider */}
-          <div>
-            <div className="flex items-center justify-between text-xs font-semibold text-slate-700 mb-1">
+          <div className="pt-1">
+            <div className="flex items-center justify-between text-xs font-semibold text-slate-700 mb-2">
               <span>Min Monthly Salary</span>
-              <span className="text-blue-600">
+              <span className="text-blue-600 font-bold">
                 {minSalary > 0 ? `₹${minSalary.toLocaleString('en-IN')}` : 'Any'}
               </span>
             </div>
@@ -486,9 +507,9 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
               step="5000"
               value={minSalary}
               onChange={e => setMinSalary(Number(e.target.value))}
-              className="w-full accent-blue-600"
+              className="w-full h-2 accent-blue-600 cursor-pointer"
             />
-            <div className="flex justify-between text-[10px] text-slate-400 mt-1">
+            <div className="flex justify-between text-[11px] text-slate-400 mt-1.5">
               <span>₹0</span>
               <span>₹40k</span>
               <span>₹80k+</span>
@@ -497,11 +518,11 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
 
           {/* Experience */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Experience Level</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">Experience Level</label>
             <select
               value={experience}
               onChange={e => setExperience(Number(e.target.value))}
-              className="w-full p-2 text-xs border rounded-lg"
+              className="w-full px-3 min-h-[44px] text-base sm:text-sm border border-slate-200 rounded-xl bg-white"
             >
               <option value={0}>Any Experience / Fresher</option>
               <option value={1}>1+ Years Experience</option>
@@ -510,25 +531,7 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
             </select>
           </div>
         </div>
-
-        <div className="pt-4 border-t border-slate-200 flex gap-2">
-          <button
-            onClick={handleClearFilters}
-            className="flex-1 py-2 text-xs font-medium border border-slate-200 rounded-lg text-slate-700"
-          >
-            Reset
-          </button>
-          <button
-            onClick={() => setMobileFiltersOpen(false)}
-            className="flex-1 py-2 text-xs font-medium bg-blue-600 text-white rounded-lg"
-          >
-            Apply Filters
-          </button>
-        </div>
-      </div>
+      </MobileDrawer>
     </div>
-  )
-}
-    </div >
   );
 };

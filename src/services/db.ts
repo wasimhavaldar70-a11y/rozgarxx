@@ -822,8 +822,9 @@ class DatabaseService {
     let cand = this.candidates.find(c => c.id === id || c.userId === id);
     if (!cand) {
       // Create profile
+      const uidSuffix = `${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
       cand = {
-        id: `cand_${Date.now()}`,
+        id: `cand_${uidSuffix}`,
         userId: id,
         fullName: updates.fullName || '',
         email: updates.email || '',
@@ -832,8 +833,8 @@ class DatabaseService {
         district: updates.district || 'Pune',
         city: updates.city || '',
         pincode: updates.pincode || '',
-        education: updates.education || { id: `edu_${Date.now()}`, highestQualification: '', degreeName: '', institute: '', passingYear: '' },
-        experience: updates.experience || { id: `exp_${Date.now()}`, isFresher: true, totalExperienceYears: 0, expectedSalary: 0 },
+        education: updates.education || { id: `edu_${uidSuffix}`, highestQualification: '', degreeName: '', institute: '', passingYear: '' },
+        experience: updates.experience || { id: `exp_${uidSuffix}`, isFresher: true, totalExperienceYears: 0, expectedSalary: 0 },
         skills: updates.skills || [],
         languagesKnown: updates.languagesKnown || ['Marathi', 'English'],
         preferredJobRoles: updates.preferredJobRoles || [],

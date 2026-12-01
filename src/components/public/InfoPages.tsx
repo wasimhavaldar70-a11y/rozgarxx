@@ -87,8 +87,9 @@ export const ContactUsPage: React.FC<{ onNavigate?: (view: string) => void }> = 
           </div>
         </div>
         <button
+          type="button"
           onClick={() => onNavigate ? onNavigate('grievance-redressal') : (window.location.href = '/grievance-redressal')}
-          className="shrink-0 px-4 py-2 bg-purple-700 hover:bg-purple-800 text-white text-xs font-semibold rounded-xl transition-colors"
+          className="w-full sm:w-auto shrink-0 px-4 min-h-[44px] bg-purple-700 hover:bg-purple-800 text-white text-xs font-semibold rounded-xl transition-colors flex items-center justify-center whitespace-nowrap cursor-pointer"
         >
           View Grievance Policy →
         </button>

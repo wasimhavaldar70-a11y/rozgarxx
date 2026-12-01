@@ -93,14 +93,14 @@ export const Hero: React.FC<HeroProps> = ({ onSearch, onOpenAuth }) => {
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        {/* HERO TITLE & CALLOUTS (Staggered Entrance Animation) */}
+        {/* HERO TITLE & CALLOUTS */}
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 1, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="text-center max-w-5xl mx-auto mb-8 sm:mb-10 px-2"
+          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+          className="text-center max-w-5xl mx-auto mb-7 sm:mb-10 px-1 sm:px-2"
         >
-          <h1 className="font-sans-modern text-3xl sm:text-5xl lg:text-6xl font-extrabold sm:font-black tracking-tight leading-[1.05] sm:leading-[1.04] text-white">
+          <h1 className="font-sans-modern text-[26px] min-[375px]:text-[28px] sm:text-5xl lg:text-6xl font-extrabold sm:font-black tracking-tight leading-[1.15] sm:leading-[1.04] text-white">
             <span className="block whitespace-normal sm:whitespace-nowrap">
               Find{' '}
               <span className="text-cyan-300 font-extrabold italic px-1 inline-block drop-shadow-[0_0_20px_rgba(34,211,238,0.45)]">
@@ -108,74 +108,76 @@ export const Hero: React.FC<HeroProps> = ({ onSearch, onOpenAuth }) => {
               </span>{' '}
               careers with
             </span>
-            <span className="block -mt-0.5 sm:-mt-1 text-transparent bg-clip-text bg-gradient-to-r from-white via-blue-100 to-cyan-200 whitespace-normal sm:whitespace-nowrap">
+            <span className="block mt-0.5 sm:-mt-1 text-transparent bg-clip-text bg-gradient-to-r from-white via-blue-100 to-cyan-200 whitespace-normal sm:whitespace-nowrap">
               Maharashtra’s top employers.
             </span>
           </h1>
           
-          <p className="mt-5 text-sm sm:text-base lg:text-lg text-blue-100/90 leading-relaxed max-w-2xl mx-auto font-normal font-sans-modern">
+          <p className="mt-4 sm:mt-5 text-sm sm:text-base lg:text-lg text-blue-100/90 leading-relaxed max-w-2xl mx-auto font-normal font-sans-modern">
             Connecting verified job seekers with {mounted && stats.companiesCount > 0 ? `${stats.companiesCount}+ trusted companies` : 'top employers'} across all{' '}
-            <span className="font-semibold text-cyan-300">36 Districts</span> of Maharashtra — from Pune & Mumbai IT hubs to regional MIDC manufacturing zones.
+            <span className="font-semibold text-cyan-300">36 Districts</span> of Maharashtra — from Pune &amp; Mumbai IT hubs to regional MIDC manufacturing zones.
           </p>
 
           {/* Quick CTA Action Pills with Linear-style Light Sweep */}
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-6 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center gap-3 max-w-sm sm:max-w-none mx-auto">
             <motion.button
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.98 }}
               onClick={() => onSearch({ search: '', district: undefined })}
-              className="relative overflow-hidden px-6 py-2.5 rounded-xl bg-gradient-to-r from-blue-500 via-blue-600 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white font-bold text-xs sm:text-sm shadow-[0_0_25px_rgba(37,99,235,0.45)] flex items-center gap-2 cursor-pointer transition-all font-sans-modern group"
+              className="relative overflow-hidden w-full sm:w-auto px-6 min-h-[46px] rounded-xl bg-gradient-to-r from-blue-500 via-blue-600 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white font-bold text-sm shadow-[0_0_25px_rgba(37,99,235,0.45)] flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer transition-all font-sans-modern group"
             >
               {/* Shimmer light sweep beam */}
               <div className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/30 to-transparent skew-x-[-20deg] animate-shimmer-sweep pointer-events-none" />
               
-              <Briefcase className="w-4 h-4" />
+              <Briefcase className="w-4 h-4 shrink-0" />
               <span>{mounted && stats.liveJobsCount > 0 ? `Explore ${stats.liveJobsCount}+ Live Jobs` : 'Explore Live Jobs'}</span>
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              <ArrowRight className="w-4 h-4 shrink-0 group-hover:translate-x-1 transition-transform" />
             </motion.button>
 
             <motion.button
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.98 }}
               onClick={() => onOpenAuth('register_employer')}
-              className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white font-semibold text-xs sm:text-sm backdrop-blur-md transition-all flex items-center gap-2 hover:border-cyan-400/50 cursor-pointer font-sans-modern"
+              className="w-full sm:w-auto px-5 min-h-[46px] rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white font-semibold text-sm backdrop-blur-md transition-all flex items-center justify-center gap-2 whitespace-nowrap hover:border-cyan-400/50 cursor-pointer font-sans-modern"
             >
-              <Building2 className="w-4 h-4 text-cyan-300" />
+              <Building2 className="w-4 h-4 text-cyan-300 shrink-0" />
               <span>Post a Vacancy (Free)</span>
             </motion.button>
           </div>
         </motion.div>
 
-        {/* FLOATING GLASSMORPHIC SEARCH COMMAND CARD (Smooth Slide Up + Top Light Beam) */}
+        {/* FLOATING GLASSMORPHIC SEARCH COMMAND CARD */}
         <motion.div
-          initial={{ opacity: 0, y: 30, scale: 0.98 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.85, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-          className="relative max-w-4xl mx-auto bg-white/10 backdrop-blur-xl border border-white/20 p-3 sm:p-5 rounded-2xl sm:rounded-3xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.6)] mb-5 sm:mb-6 overflow-hidden"
+          initial={{ opacity: 1, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
+          className="relative w-full min-w-0 max-w-4xl mx-auto bg-white/10 backdrop-blur-xl border border-white/20 p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.6)] mb-5 sm:mb-6 overflow-hidden"
         >
           {/* Subtle Top Glowing Light Accent Line */}
           <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-cyan-400/70 to-transparent" />
 
-          <form onSubmit={handleSubmit} className="flex flex-col md:flex-row gap-3">
+          <form onSubmit={handleSubmit} className="flex flex-col md:flex-row gap-3 w-full min-w-0">
             {/* Search Input */}
-            <div className="flex-1 relative flex items-center">
-              <Search className="w-5 h-5 text-blue-200 absolute left-4 pointer-events-none" />
+            <div className="flex-1 min-w-0 relative flex items-center">
+              <Search className="w-5 h-5 text-blue-200 absolute left-3.5 pointer-events-none" />
               <input
                 type="text"
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
-                placeholder="Job title, skill, or company (e.g. React, CNC, Accountant)"
-                className="w-full pl-12 pr-4 py-3.5 bg-slate-900/60 md:bg-white/10 text-sm text-white placeholder:text-blue-200/60 border border-white/15 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-cyan-400 focus:border-cyan-400 transition-all"
+                placeholder="Job title, skill, or company..."
+                aria-label="Search job title, skill, or company"
+                className="w-full min-w-0 pl-11 pr-4 min-h-[46px] py-2.5 bg-slate-900/60 md:bg-white/10 text-base sm:text-sm text-white placeholder:text-blue-200/60 border border-white/15 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-cyan-400 focus:border-cyan-400 transition-all"
               />
             </div>
 
             {/* District Dropdown */}
-            <div className="md:w-72 relative flex items-center">
-              <MapPin className="w-5 h-5 text-blue-200 absolute left-4 pointer-events-none" />
+            <div className="w-full min-w-0 max-w-full md:w-56 lg:w-72 relative flex items-center md:shrink-0">
+              <MapPin className="w-5 h-5 text-blue-200 absolute left-3.5 pointer-events-none" />
               <select
                 value={selectedDistrict}
                 onChange={e => setSelectedDistrict(e.target.value)}
-                className="w-full pl-12 pr-9 py-3.5 bg-slate-900/80 md:bg-slate-900/70 text-sm text-white border border-white/15 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-cyan-400 appearance-none transition-all cursor-pointer"
+                aria-label="Filter by Maharashtra district"
+                className="w-full min-w-0 max-w-full overflow-hidden text-ellipsis pl-11 pr-9 min-h-[46px] py-2.5 bg-slate-900/80 md:bg-slate-900/70 text-base sm:text-sm text-white border border-white/15 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-cyan-400 appearance-none transition-all cursor-pointer truncate"
               >
                 <option value="All" className="bg-slate-900 text-white">
                   All 36 Districts (सर्व जिल्हे)
@@ -186,7 +188,7 @@ export const Hero: React.FC<HeroProps> = ({ onSearch, onOpenAuth }) => {
                   </option>
                 ))}
               </select>
-              <div className="absolute right-4 pointer-events-none text-blue-300 text-xs">▼</div>
+              <div className="absolute right-3.5 pointer-events-none text-blue-300 text-xs">▼</div>
             </div>
 
             {/* Submit Button */}
@@ -194,16 +196,16 @@ export const Hero: React.FC<HeroProps> = ({ onSearch, onOpenAuth }) => {
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               type="submit"
-              className="relative overflow-hidden py-3.5 px-8 bg-gradient-to-r from-cyan-500 via-blue-500 to-indigo-600 hover:brightness-110 text-white font-bold text-sm rounded-xl shadow-lg shadow-cyan-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer"
+              className="relative overflow-hidden min-h-[46px] py-3 px-6 lg:px-8 bg-gradient-to-r from-cyan-500 via-blue-500 to-indigo-600 hover:brightness-110 text-white font-bold text-sm rounded-xl shadow-lg shadow-cyan-500/25 transition-all flex items-center justify-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Search className="w-4 h-4" />
+              <Search className="w-4 h-4 shrink-0" />
               <span>Search Jobs</span>
             </motion.button>
           </form>
 
-          {/* Trending Searches */}
-          <div className="mt-4 pt-3.5 border-t border-white/10 flex flex-wrap items-center gap-2 text-xs">
-            <span className="text-blue-200/70 font-semibold flex items-center gap-1">
+          {/* Trending Searches (Swipeable Horizontal Bar on Mobile, Wrapped on Tablet/Desktop) */}
+          <div className="mt-4 pt-3.5 border-t border-white/10 flex items-center gap-2 overflow-x-auto sm:flex-wrap no-scrollbar pb-1 sm:pb-0 text-xs">
+            <span className="text-blue-200/80 font-semibold flex items-center gap-1 shrink-0 whitespace-nowrap">
               <TrendingUp className="w-3.5 h-3.5 text-cyan-300" />
               Trending:
             </span>
@@ -219,7 +221,7 @@ export const Hero: React.FC<HeroProps> = ({ onSearch, onOpenAuth }) => {
                     district: tag.district || (selectedDistrict !== 'All' ? selectedDistrict : undefined)
                   });
                 }}
-                className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-cyan-500/20 text-blue-100 hover:text-white border border-white/10 hover:border-cyan-400/40 text-[11px] font-medium transition-all cursor-pointer"
+                className="px-3 min-h-[36px] rounded-xl bg-white/10 sm:bg-white/5 hover:bg-cyan-500/20 text-blue-100 hover:text-white border border-white/15 sm:border-white/10 hover:border-cyan-400/40 text-xs font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer"
               >
                 {tag.label}
               </button>

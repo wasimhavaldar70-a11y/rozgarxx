@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { X, Send, Building, CheckCircle2, AlertCircle } from 'lucide-react';
 import { db } from '../../services/db';
+import { useModalBehavior } from '../common/MobileDrawer';
 
 interface RecruitmentRequestModalProps {
   isOpen: boolean;
@@ -24,6 +25,8 @@ export const RecruitmentRequestModal: React.FC<RecruitmentRequestModalProps> = (
   const [budget, setBudget] = useState('₹25,000 - ₹40,000 / month per head');
   const [additionalDetails, setAdditionalDetails] = useState('');
   const [success, setSuccess] = useState(false);
+
+  useModalBehavior(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -49,10 +52,19 @@ export const RecruitmentRequestModal: React.FC<RecruitmentRequestModalProps> = (
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
-      <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden my-8">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-slate-50">
-          <div>
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-xs"
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Request Assisted Recruitment Service"
+        onClick={e => e.stopPropagation()}
+        className="relative w-full max-w-lg bg-white rounded-t-3xl sm:rounded-2xl shadow-xl border border-slate-200 overflow-hidden my-0 sm:my-8 max-h-[92dvh] sm:max-h-[90dvh] flex flex-col overscroll-contain"
+      >
+        <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-slate-200 bg-slate-50 shrink-0">
+          <div className="min-w-0">
             <h3 className="font-bold text-slate-900 text-base">
               Request Assisted Recruitment Service
             </h3>
@@ -61,14 +73,16 @@ export const RecruitmentRequestModal: React.FC<RecruitmentRequestModalProps> = (
             </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-200"
+            aria-label="Close recruitment request dialog"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-500 hover:text-slate-700 rounded-xl hover:bg-slate-200 shrink-0 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="p-4 sm:p-6 overflow-y-auto pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6">
           {success ? (
             <div className="p-6 text-center space-y-3">
               <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
@@ -82,7 +96,7 @@ export const RecruitmentRequestModal: React.FC<RecruitmentRequestModalProps> = (
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-3.5">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
                     Company Name *
@@ -93,7 +107,7 @@ export const RecruitmentRequestModal: React.FC<RecruitmentRequestModalProps> = (
                     value={companyName}
                     onChange={e => setCompanyName(e.target.value)}
                     placeholder="e.g. Cummins India"
-                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3 min-h-[44px] text-base sm:text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-600"
                   />
                 </div>
                 <div>
@@ -106,12 +120,12 @@ export const RecruitmentRequestModal: React.FC<RecruitmentRequestModalProps> = (
                     value={contactPerson}
                     onChange={e => setContactPerson(e.target.value)}
                     placeholder="e.g. Rajesh Shinde"
-                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3 min-h-[44px] text-base sm:text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-600"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
                     Company Email *
@@ -122,7 +136,7 @@ export const RecruitmentRequestModal: React.FC<RecruitmentRequestModalProps> = (
                     value={contactEmail}
                     onChange={e => setContactEmail(e.target.value)}
                     placeholder="hr@company.com"
-                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3 min-h-[44px] text-base sm:text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-600"
                   />
                 </div>
                 <div>
@@ -131,17 +145,18 @@ export const RecruitmentRequestModal: React.FC<RecruitmentRequestModalProps> = (
                   </label>
                   <input
                     type="tel"
+                    inputMode="tel"
                     required
                     value={contactPhone}
                     onChange={e => setContactPhone(e.target.value)}
                     placeholder="9822011223"
-                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3 min-h-[44px] text-base sm:text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-600"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
-                <div className="col-span-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="sm:col-span-2">
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
                     Target Job Role *
                   </label>
@@ -151,7 +166,7 @@ export const RecruitmentRequestModal: React.FC<RecruitmentRequestModalProps> = (
                     value={jobRole}
                     onChange={e => setJobRole(e.target.value)}
                     placeholder="e.g. CNC Machine Operators"
-                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3 min-h-[44px] text-base sm:text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-600"
                   />
                 </div>
                 <div>
@@ -160,17 +175,18 @@ export const RecruitmentRequestModal: React.FC<RecruitmentRequestModalProps> = (
                   </label>
                   <input
                     type="number"
+                    inputMode="numeric"
                     min="1"
                     max="200"
                     required
                     value={requiredEmployees}
                     onChange={e => setRequiredEmployees(Number(e.target.value))}
-                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3 min-h-[44px] text-base sm:text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-600"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
                     Work Location *
@@ -181,7 +197,7 @@ export const RecruitmentRequestModal: React.FC<RecruitmentRequestModalProps> = (
                     value={location}
                     onChange={e => setLocation(e.target.value)}
                     placeholder="e.g. Chakan MIDC, Pune"
-                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3 min-h-[44px] text-base sm:text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-600"
                   />
                 </div>
                 <div>
@@ -192,7 +208,7 @@ export const RecruitmentRequestModal: React.FC<RecruitmentRequestModalProps> = (
                     type="text"
                     value={budget}
                     onChange={e => setBudget(e.target.value)}
-                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3 min-h-[44px] text-base sm:text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-600"
                   />
                 </div>
               </div>
@@ -206,7 +222,7 @@ export const RecruitmentRequestModal: React.FC<RecruitmentRequestModalProps> = (
                   value={skillsStr}
                   onChange={e => setSkillsStr(e.target.value)}
                   placeholder="e.g. VMC Machining, Blueprint Reading, Fanuc"
-                  className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-600"
+                  className="w-full px-3 min-h-[44px] text-base sm:text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-600"
                 />
               </div>
 
@@ -219,23 +235,23 @@ export const RecruitmentRequestModal: React.FC<RecruitmentRequestModalProps> = (
                   value={additionalDetails}
                   onChange={e => setAdditionalDetails(e.target.value)}
                   placeholder="Immediate joining, shift timings, transport details, etc."
-                  className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-600"
+                  className="w-full px-3 py-2.5 text-base sm:text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-600"
                 />
               </div>
 
-              <div className="pt-2 flex items-center justify-end gap-2">
+              <div className="pt-2 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2 border border-slate-200 text-xs font-medium rounded-lg text-slate-600 hover:bg-slate-100"
+                  className="px-4 min-h-[44px] border border-slate-200 text-xs font-semibold rounded-xl text-slate-600 hover:bg-slate-100 whitespace-nowrap"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-lg flex items-center gap-1.5 shadow-xs"
+                  className="px-5 min-h-[44px] bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5 shadow-xs whitespace-nowrap cursor-pointer"
                 >
-                  <Send className="w-3.5 h-3.5" />
+                  <Send className="w-3.5 h-3.5 shrink-0" />
                   <span>Submit Hiring Request</span>
                 </button>
               </div>

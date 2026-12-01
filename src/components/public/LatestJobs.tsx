@@ -22,27 +22,28 @@ export const LatestJobs: React.FC<LatestJobsProps> = ({
   const { t } = useLanguage();
 
   return (
-    <section className="py-14 bg-white border-b border-slate-200">
+    <section className="py-10 sm:py-14 bg-white border-b border-slate-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 sm:mb-8 gap-3">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold mb-1.5">
-              <CheckCircle className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Admin Verified & Active Vacancies</span>
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold mb-2">
+              <CheckCircle className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+              <span>Admin Verified &amp; Active Vacancies</span>
             </div>
-            <h2 className="font-sans-modern text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-slate-900">
+            <h2 className="font-sans-modern text-[22px] sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-slate-900 leading-tight">
               Latest <span className="text-blue-600 font-extrabold italic px-1 inline-block">verified</span> job vacancies
             </h2>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1">
+            <p className="text-sm text-slate-500 mt-1.5">
               Direct employer postings with verified salaries and zero extra per-application fees.
             </p>
           </div>
           <button
+            type="button"
             onClick={onViewAllJobs}
-            className="mt-3 sm:mt-0 inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-700"
+            className="self-start sm:self-auto min-h-[44px] px-1 inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-700 whitespace-nowrap cursor-pointer"
           >
             <span>View All Jobs</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <ArrowRight className="w-4 h-4 shrink-0" />
           </button>
         </div>
 

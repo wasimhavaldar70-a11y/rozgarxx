@@ -36,6 +36,7 @@ import { CandidateProfile, JobApplication, Job, JobInvitation } from '../../type
 import { MAHARASHTRA_DISTRICTS } from '../../data/maharashtra';
 import { findMatchingJobs } from '../../services/matchingService';
 import { ResumeBuilder } from './ResumeBuilder';
+import { DashboardMobileNav } from '../common/MobileDrawer';
 
 interface CandidateDashboardProps {
   initialTab?: string;
@@ -64,6 +65,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
     }
   };
   const [activeTab, setActiveTab] = useState(initialTab);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
 
   useEffect(() => {
     if (initialTab) {
@@ -231,40 +233,40 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
   ];
 
   return (
-    <div className="bg-slate-50 min-h-screen py-8">
+    <div className="bg-slate-50 min-h-screen py-6 sm:py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header Greeting */}
-        <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-xl overflow-hidden shrink-0">
+        <div className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-xs mb-5 sm:mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start sm:items-center gap-3.5 sm:gap-4 min-w-0">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-lg sm:text-xl overflow-hidden shrink-0">
               {profile?.profilePhoto ? (
                 <img src={profile.profilePhoto} alt="" className="w-full h-full object-cover" />
               ) : (
                 profile?.fullName?.charAt(0) || 'S'
               )}
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-xl font-bold text-slate-900">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h1 className="text-lg sm:text-xl font-bold text-slate-900 break-words">
                   Welcome back, {profile?.fullName || user?.fullName}!
                 </h1>
                 {isAccessUnlocked ? (
-                  <span className="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                  <span className="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap">
                     Platform Access Active (₹199 Paid)
                   </span>
                 ) : (
-                  <span className="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                  <span className="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap">
                     Pending ₹199 Registration Fee
                   </span>
                 )}
-                <span className="bg-blue-100 text-blue-800 text-[10px] font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1">
+                <span className="bg-blue-100 text-blue-800 text-[10px] font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1 whitespace-nowrap">
                   <Phone className="w-2.5 h-2.5 text-blue-600" />
                   Phone Verified (SMS OTP)
                 </span>
               </div>
-              <p className="text-xs text-slate-500 mt-0.5 flex items-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                <span>
+              <p className="text-xs text-slate-500 mt-1 flex items-center gap-1.5 min-w-0">
+                <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                <span className="truncate">
                   {profile?.city ? `${profile.city}, ` : ''}
                   {profile?.district || 'Kolhapur'}, Maharashtra • Registered Candidate
                 </span>
@@ -272,20 +274,33 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 shrink-0">
             <button
+              type="button"
               onClick={onNavigateToFindJobs}
-              className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-xl shadow-xs transition-colors"
+              className="w-full sm:w-auto px-4 min-h-[44px] sm:min-h-[40px] bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center whitespace-nowrap cursor-pointer"
             >
               Search New Jobs
             </button>
           </div>
         </div>
 
+        {/* Mobile / Tablet Slide-In Workspace Drawer + Swipe Tabs (< 1024px) */}
+        <DashboardMobileNav
+          drawerOpen={mobileDrawerOpen}
+          onDrawerOpenChange={setMobileDrawerOpen}
+          drawerTitle="Candidate Menu"
+          drawerSubtitle={profile?.email || user?.email}
+          links={sidebarLinks}
+          activeTab={activeTab}
+          onSelectTab={switchTab}
+          onSignOut={handleSignOut}
+        />
+
         {/* Layout Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          {/* Sidebar Menu */}
-          <aside className="col-span-1 bg-white p-3 rounded-2xl border border-slate-200 h-fit space-y-1">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+          {/* Desktop Sidebar Menu (1024px+) */}
+          <aside className="hidden lg:block lg:col-span-1 bg-white p-3 rounded-2xl border border-slate-200 h-fit space-y-1">
             {sidebarLinks.map(link => {
               const Icon = link.icon;
               return (
@@ -293,8 +308,8 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                   key={link.id}
                   onClick={() => switchTab(link.id)}
                   className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-xs font-semibold rounded-xl text-left transition-colors ${activeTab === link.id
-                      ? 'bg-blue-50 text-blue-700'
-                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                    ? 'bg-blue-50 text-blue-700'
+                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                     }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
@@ -315,7 +330,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
           </aside>
 
           {/* Main Content Area */}
-          <main className="col-span-1 md:col-span-3 space-y-6">
+          <main className="lg:col-span-3 space-y-6 min-w-0">
             {paymentSuccessMsg && (
               <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-2xl text-xs text-emerald-800 flex items-center gap-2 font-medium">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
@@ -325,21 +340,21 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
 
             {/* ₹199 STUDENT PLATFORM ACCESS GATE (Unlocks all tabs except DPDP Settings) */}
             {!isAccessUnlocked && activeTab !== 'settings' && (
-              <div className="bg-white rounded-2xl border-2 border-amber-200 shadow-xs p-6 sm:p-8 space-y-6">
+              <div className="bg-white rounded-2xl border-2 border-amber-200 shadow-xs p-4 sm:p-8 space-y-5 sm:space-y-6">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
-                  <div>
+                  <div className="min-w-0">
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold uppercase tracking-wider mb-2">
-                      <AlertCircle className="w-3.5 h-3.5" />
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                       Registration Activation Required
                     </span>
-                    <h2 className="text-xl font-bold text-slate-900">
+                    <h2 className="text-lg sm:text-xl font-bold text-slate-900 leading-snug">
                       Pay ₹199 One-Time Student Registration Fee to Unlock Access
                     </h2>
-                    <p className="text-xs text-slate-600 mt-1 max-w-2xl">
+                    <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-2xl leading-relaxed">
                       Your mobile number and profile are verified. Complete the one-time ₹199 registration fee to unlock job applications, employer invitations, smart job matching, and profile saving on RozgarX.
                     </p>
                   </div>
-                  <div className="bg-blue-50 border border-blue-200 rounded-2xl px-5 py-3 text-center shrink-0">
+                  <div className="bg-blue-50 border border-blue-200 rounded-2xl px-5 py-3 text-center shrink-0 self-start sm:self-center">
                     <span className="text-[11px] font-semibold text-blue-700 block uppercase">One-Time Fee</span>
                     <span className="text-2xl font-black text-blue-950">₹199</span>
                   </div>
@@ -376,7 +391,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                     type="button"
                     disabled={isPayingFee}
                     onClick={handlePayRegistrationFee}
-                    className="px-6 py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white font-bold text-sm rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full sm:w-auto px-6 min-h-[46px] bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white font-bold text-sm rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
                   >
                     {isPayingFee ? (
                       <span>Verifying ₹199 Payment...</span>
@@ -385,11 +400,11 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                     )}
                   </button>
 
-                  <div className="flex items-center gap-3 text-xs">
+                  <div className="flex flex-wrap items-center justify-center sm:justify-end gap-3 text-xs">
                     <button
                       type="button"
                       onClick={() => switchTab('settings')}
-                      className="text-slate-600 hover:text-slate-900 underline cursor-pointer"
+                      className="min-h-[40px] text-slate-600 hover:text-slate-900 underline cursor-pointer"
                     >
                       Privacy &amp; Account Settings
                     </button>
@@ -397,7 +412,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                     <button
                       type="button"
                       onClick={handleSignOut}
-                      className="text-rose-600 hover:underline font-medium cursor-pointer"
+                      className="min-h-[40px] text-rose-600 hover:underline font-medium cursor-pointer"
                     >
                       Sign Out
                     </button>
@@ -547,12 +562,12 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                             </div>
                             <span
                               className={`self-start px-2.5 py-1 rounded-full text-xs font-bold ${app.status === 'Shortlisted'
-                                  ? 'bg-emerald-100 text-emerald-800'
-                                  : app.status === 'Interview Scheduled'
-                                    ? 'bg-purple-100 text-purple-800'
-                                    : app.status === 'Rejected'
-                                      ? 'bg-red-100 text-red-800'
-                                      : 'bg-blue-100 text-blue-800'
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : app.status === 'Interview Scheduled'
+                                  ? 'bg-purple-100 text-purple-800'
+                                  : app.status === 'Rejected'
+                                    ? 'bg-red-100 text-red-800'
+                                    : 'bg-blue-100 text-blue-800'
                                 }`}
                             >
                               {app.status}
@@ -568,8 +583,8 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                                   <div
                                     key={step}
                                     className={`px-2 py-0.5 rounded flex items-center gap-1 ${isPassed
-                                        ? 'bg-blue-600 text-white font-semibold'
-                                        : 'bg-slate-200 text-slate-500'
+                                      ? 'bg-blue-600 text-white font-semibold'
+                                      : 'bg-slate-200 text-slate-500'
                                       }`}
                                   >
                                     <span>{step}</span>
@@ -657,8 +672,8 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                               </h4>
                               <span
                                 className={`inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full ${isHighMatch
-                                    ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
-                                    : 'bg-blue-100 text-blue-800 border border-blue-300'
+                                  ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                                  : 'bg-blue-100 text-blue-800 border border-blue-300'
                                   }`}
                               >
                                 <Sparkles className="w-3 h-3" />
@@ -748,10 +763,10 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                               </span>
                               <span
                                 className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${inv.status === 'accepted'
-                                    ? 'bg-emerald-100 text-emerald-800'
-                                    : inv.status === 'declined'
-                                      ? 'bg-red-100 text-red-800'
-                                      : 'bg-amber-100 text-amber-800'
+                                  ? 'bg-emerald-100 text-emerald-800'
+                                  : inv.status === 'declined'
+                                    ? 'bg-red-100 text-red-800'
+                                    : 'bg-amber-100 text-amber-800'
                                   }`}
                               >
                                 {inv.status.toUpperCase()}
@@ -836,12 +851,12 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                           <div className="flex items-center gap-2">
                             <span
                               className={`px-3 py-1 rounded-full text-xs font-bold ${app.status === 'Shortlisted'
-                                  ? 'bg-emerald-100 text-emerald-800'
-                                  : app.status === 'Interview Scheduled'
-                                    ? 'bg-purple-100 text-purple-800'
-                                    : app.status === 'Rejected'
-                                      ? 'bg-red-100 text-red-800'
-                                      : 'bg-blue-100 text-blue-800'
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : app.status === 'Interview Scheduled'
+                                  ? 'bg-purple-100 text-purple-800'
+                                  : app.status === 'Rejected'
+                                    ? 'bg-red-100 text-red-800'
+                                    : 'bg-blue-100 text-blue-800'
                                 }`}
                             >
                               {app.status}
@@ -1064,7 +1079,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                 </div>
 
                 {savedJobsList.length === 0 ? (
-                  <div className="p-12 text-center text-slate-500 text-xs">
+                  <div className="p-8 sm:p-12 text-center text-slate-500 text-xs">
                     No jobs bookmarked yet.
                   </div>
                 ) : (
@@ -1072,26 +1087,29 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                     {savedJobsList.map(job => (
                       <div
                         key={job.id}
-                        className="p-4 rounded-xl border border-slate-200 flex items-center justify-between gap-4 hover:border-slate-300"
+                        className="p-4 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-slate-300"
                       >
-                        <div>
-                          <h4 className="font-bold text-slate-900 text-sm">{job.title}</h4>
-                          <p className="text-xs text-slate-600">{job.companyName} • {job.district}</p>
-                          <span className="text-[11px] text-emerald-700 font-bold">
+                        <div className="min-w-0">
+                          <h4 className="font-bold text-slate-900 text-sm truncate">{job.title}</h4>
+                          <p className="text-xs text-slate-600 truncate">{job.companyName} • {job.district}</p>
+                          <span className="text-[11px] text-emerald-700 font-bold block mt-0.5">
                             ₹{job.salaryMin.toLocaleString('en-IN')} - ₹{job.salaryMax.toLocaleString('en-IN')} / {job.salaryType}
                           </span>
                         </div>
 
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 shrink-0">
                           <button
+                            type="button"
                             onClick={() => onViewJob(job)}
-                            className="px-3 py-1.5 bg-blue-600 text-white font-semibold text-xs rounded-lg hover:bg-blue-700"
+                            className="flex-1 sm:flex-initial px-4 min-h-[44px] sm:min-h-[38px] bg-blue-600 text-white font-semibold text-xs rounded-xl hover:bg-blue-700 whitespace-nowrap cursor-pointer"
                           >
-                            View & Apply
+                            View &amp; Apply
                           </button>
                           <button
+                            type="button"
                             onClick={() => toggleSaveJob(job.id)}
-                            className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg text-xs"
+                            aria-label={`Remove ${job.title} bookmark`}
+                            className="min-w-[44px] min-h-[44px] sm:min-w-[38px] sm:min-h-[38px] flex items-center justify-center text-red-500 hover:bg-red-50 border border-red-100 rounded-xl text-xs shrink-0 cursor-pointer"
                             title="Remove"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -1174,9 +1192,9 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                       a.click();
                       URL.revokeObjectURL(url);
                     }}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 transition-colors shadow-2xs shrink-0 cursor-pointer"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 min-h-[44px] sm:min-h-[38px] rounded-xl text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 transition-colors shadow-2xs shrink-0 cursor-pointer"
                   >
-                    <Download className="w-3.5 h-3.5 text-blue-600" />
+                    <Download className="w-3.5 h-3.5 text-blue-600 shrink-0" />
                     <span>Download JSON Archive</span>
                   </button>
                 </div>
@@ -1224,9 +1242,9 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                       db.deleteCandidateAccount(profile.id);
                       handleSignOut();
                     }}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 transition-colors shadow-2xs shrink-0 cursor-pointer"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 min-h-[44px] sm:min-h-[38px] rounded-xl text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 transition-colors shadow-2xs shrink-0 cursor-pointer"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash2 className="w-3.5 h-3.5 shrink-0" />
                     <span>Delete My Account</span>
                   </button>
                 </div>

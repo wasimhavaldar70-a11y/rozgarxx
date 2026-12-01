@@ -34,31 +34,32 @@ export const CompaniesPage: React.FC<CompaniesPageProps> = ({
   );
 
   return (
-    <div className="bg-slate-50 min-h-screen py-10">
+    <div className="bg-slate-50 min-h-screen py-8 sm:py-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="max-w-3xl mb-8">
+        <div className="max-w-3xl mb-6 sm:mb-8">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-semibold mb-2">
-            <Building2 className="w-3.5 h-3.5" />
+            <Building2 className="w-3.5 h-3.5 shrink-0" />
             <span>Maharashtra Employer Directory</span>
           </div>
-          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">
-            Verified Companies & Industrial Employers
+          <h1 className="text-[24px] sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
+            Verified Companies &amp; Industrial Employers
           </h1>
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-slate-600 leading-relaxed">
             Browse registered businesses, MIDC units, and tech firms actively hiring across 36 districts of Maharashtra.
           </p>
         </div>
 
         {/* Search */}
-        <div className="bg-white p-3 rounded-2xl border border-slate-200 shadow-xs mb-8 max-w-xl flex items-center gap-2">
-          <Search className="w-5 h-5 text-slate-400 shrink-0 ml-2" />
+        <div className="bg-white px-3.5 py-2 rounded-2xl border border-slate-200 shadow-xs mb-6 sm:mb-8 max-w-xl flex items-center gap-2.5 min-h-[48px]">
+          <Search className="w-5 h-5 text-slate-400 shrink-0" />
           <input
             type="text"
             value={search}
             onChange={e => setSearch(e.target.value)}
-            placeholder="Search by company name, industry, or district (e.g. Kolhapur, Hinjewadi)..."
-            className="w-full text-sm py-1.5 border-none focus:outline-hidden text-slate-800 placeholder:text-slate-400"
+            aria-label="Search companies by name, industry, or district"
+            placeholder="Search company, industry, or district..."
+            className="w-full text-base sm:text-sm py-1.5 border-none focus:outline-hidden text-slate-800 placeholder:text-slate-400 bg-transparent min-w-0"
           />
         </div>
 
@@ -131,16 +132,17 @@ export const CompaniesPage: React.FC<CompaniesPageProps> = ({
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
+                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
                     <span className="text-xs font-semibold text-blue-600">
                       {companyJobs.length} Active {companyJobs.length === 1 ? 'Job' : 'Jobs'}
                     </span>
                     <button
+                      type="button"
                       onClick={() => onViewJobsForCompany(company.name)}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 hover:text-blue-600"
+                      className="inline-flex items-center gap-1 min-h-[40px] px-2 text-xs font-semibold text-slate-700 hover:text-blue-600 whitespace-nowrap cursor-pointer"
                     >
                       <span>View Openings</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
+                      <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                     </button>
                   </div>
                 </div>

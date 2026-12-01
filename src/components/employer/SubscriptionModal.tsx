@@ -14,6 +14,7 @@ import {
 import { db } from '../../services/db';
 import { useAuth } from '../../context/AuthContext';
 import { SubscriptionPlan } from '../../types';
+import { useModalBehavior } from '../common/MobileDrawer';
 
 interface SubscriptionModalProps {
   isOpen: boolean;
@@ -35,6 +36,8 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
   const [isProcessing, setIsProcessing] = useState(false);
   const [paymentSuccess, setPaymentSuccess] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState('UPI / GPay / PhonePe');
+
+  useModalBehavior(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -75,28 +78,39 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
-      <div className="relative w-full max-w-4xl bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden my-8 max-h-[92vh] flex flex-col">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-xs"
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Employer Hiring & Subscription Plans"
+        onClick={e => e.stopPropagation()}
+        className="relative w-full max-w-4xl bg-white rounded-t-3xl sm:rounded-2xl shadow-xl border border-slate-200 overflow-hidden my-0 sm:my-8 max-h-[92dvh] sm:max-h-[90dvh] flex flex-col overscroll-contain pb-[env(safe-area-inset-bottom)] sm:pb-0"
+      >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-slate-50 shrink-0">
-          <div>
-            <h3 className="font-bold text-slate-900 text-lg">
-              Employer Hiring & Subscription Plans
+        <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-slate-200 bg-slate-50 shrink-0">
+          <div className="min-w-0">
+            <h3 className="font-bold text-slate-900 text-base sm:text-lg">
+              Employer Hiring &amp; Subscription Plans
             </h3>
             <p className="text-xs text-slate-500">
               Upgrade your package to unlock candidate database search and bulk job postings across Maharashtra.
             </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-200"
+            aria-label="Close Subscription Modal"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-500 hover:text-slate-700 rounded-xl hover:bg-slate-200 shrink-0 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Current Subscription Status */}
-        <div className="px-6 py-3 bg-blue-50/70 border-b border-blue-100 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
+        <div className="px-4 sm:px-6 py-3 bg-blue-50/70 border-b border-blue-100 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-blue-600" />
             <span className="text-slate-700">
@@ -119,7 +133,7 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
         </div>
 
         {/* Body / Plans Grid */}
-        <div className="p-6 overflow-y-auto">
+        <div className="p-4 sm:p-6 overflow-y-auto">
           {paymentSuccess ? (
             <div className="p-12 text-center space-y-3">
               <CheckCircle2 className="w-16 h-16 text-emerald-600 mx-auto" />
@@ -219,8 +233,8 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
               </button>
             </div>
           ) : (
-            /* 4 Employer Plans Grid */
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            /* 4 Employer Plans Grid (1 col mobile, 2 cols tablet, 4 cols desktop) */
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-4 pt-3">
               {plans.map(plan => {
                 const isCurrent = currentSub?.planId === plan.id;
                 return (
@@ -266,8 +280,9 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
 
                     <div className="mt-6 pt-4 border-t border-slate-100">
                       <button
+                        type="button"
                         onClick={() => handleSelectPlan(plan)}
-                        className={`w-full py-2 px-3 text-xs font-bold rounded-xl transition-colors ${
+                        className={`w-full min-h-[44px] sm:min-h-[40px] px-3 text-xs font-bold rounded-xl transition-colors whitespace-nowrap cursor-pointer ${
                           isCurrent
                             ? 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                             : plan.isPopular
