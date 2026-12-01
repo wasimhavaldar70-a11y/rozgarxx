@@ -82,6 +82,8 @@ export const Navbar: React.FC<NavbarProps> = ({
     setMobileMenuOpen(false);
   };
 
+  const isCandidateSignedIn = Boolean(isLoggedIn && user?.role === 'candidate');
+
   return (
     <>
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/90 pt-[env(safe-area-inset-top)]">
@@ -172,15 +174,17 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Notifications */}
             {isLoggedIn && <NotificationBell />}
 
-            {/* Desktop Post Job Action */}
-            <button
-              type="button"
-              onClick={onOpenPostJob}
-              className="hidden lg:inline-flex items-center gap-1.5 px-3.5 min-h-[40px] text-xs font-semibold text-blue-700 bg-blue-50/80 hover:bg-blue-100 rounded-xl border border-blue-200 transition-colors whitespace-nowrap cursor-pointer"
-            >
-              <Briefcase className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-              <span>Post Job</span>
-            </button>
+            {/* Desktop Post Job Action (Employers & Guests only; hidden for signed-in Students) */}
+            {!isCandidateSignedIn && (
+              <button
+                type="button"
+                onClick={onOpenPostJob}
+                className="hidden lg:inline-flex items-center gap-1.5 px-3.5 min-h-[40px] text-xs font-semibold text-blue-700 bg-blue-50/80 hover:bg-blue-100 rounded-xl border border-blue-200 transition-colors whitespace-nowrap cursor-pointer"
+              >
+                <Briefcase className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                <span>Post Job</span>
+              </button>
+            )}
 
             {/* User Profile or Login/Register */}
             {isLoggedIn && user ? (
@@ -384,17 +388,19 @@ export const Navbar: React.FC<NavbarProps> = ({
         side="right"
         hideAboveClass="lg:hidden"
         footer={
-          <button
-            type="button"
-            onClick={() => {
-              onOpenPostJob();
-              setMobileMenuOpen(false);
-            }}
-            className="w-full min-h-[44px] px-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-sm rounded-xl shadow-xs flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
-          >
-            <Briefcase className="w-4 h-4 shrink-0" />
-            <span>Post a Job Vacancy (Free)</span>
-          </button>
+          !isCandidateSignedIn ? (
+            <button
+              type="button"
+              onClick={() => {
+                onOpenPostJob();
+                setMobileMenuOpen(false);
+              }}
+              className="w-full min-h-[44px] px-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-sm rounded-xl shadow-xs flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
+            >
+              <Briefcase className="w-4 h-4 shrink-0" />
+              <span>Post a Job Vacancy (Free)</span>
+            </button>
+          ) : undefined
         }
       >
         {/* Language Picker Segmented Control */}
@@ -448,7 +454,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Account Section */}
         <div className="pt-3 mt-3 border-t border-slate-100 space-y-1.5">
-          {role === 'candidate' && (
+          {isLoggedIn && role === 'candidate' && (
             <>
               <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1 px-1">
                 Candidate Portal

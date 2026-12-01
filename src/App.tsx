@@ -145,7 +145,7 @@ const getUrlForView = (
 };
 
 const MainAppContent: React.FC = () => {
-  const { user, role, isLoggedIn } = useAuth();
+  const { user, role, isLoggedIn, authReady } = useAuth();
   const [currentView, setCurrentView] = useState('home');
 
   // Search parameters for FindJobsPage
@@ -179,6 +179,7 @@ const MainAppContent: React.FC = () => {
   // Auto-redirect to home on logout if user was viewing any protected dashboard
   const prevLoggedInRef = React.useRef(isLoggedIn);
   React.useEffect(() => {
+    if (!authReady) return;
     const wasLoggedIn = prevLoggedInRef.current;
     prevLoggedInRef.current = isLoggedIn;
 
@@ -196,7 +197,7 @@ const MainAppContent: React.FC = () => {
         handleNavigate('home');
       }
     }
-  }, [isLoggedIn, currentView]);
+  }, [authReady, isLoggedIn, currentView]);
 
   // Modals state
   const [selectedJob, setSelectedJob] = useState<Job | null>(null);
@@ -295,6 +296,18 @@ const MainAppContent: React.FC = () => {
     setAuthModalOpen(true);
   };
 
+  const canPostJob = Boolean(isLoggedIn && (user?.role === 'employer' || user?.role === 'super_admin'));
+
+  const handleOpenPostJob = () => {
+    if (!isLoggedIn) {
+      handleOpenAuth('register_employer');
+      return;
+    }
+    if (canPostJob) {
+      setPostJobModalOpen(true);
+    }
+  };
+
   const jobs = db.getJobs();
 
   return (
@@ -304,14 +317,14 @@ const MainAppContent: React.FC = () => {
         currentView={currentView}
         onNavigate={handleNavigate}
         onOpenAuth={handleOpenAuth}
-        onOpenPostJob={() => setPostJobModalOpen(true)}
+        onOpenPostJob={handleOpenPostJob}
       />
 
       {/* Main View Router */}
       <main className="flex-1">
         {currentView === 'home' && (
           <>
-            <Hero onSearch={handleHeroSearch} onOpenAuth={handleOpenAuth} />
+            <Hero onSearch={handleHeroSearch} onOpenAuth={handleOpenAuth} onOpenPostJob={handleOpenPostJob} />
             <LatestJobs
               jobs={jobs}
               onSelectJob={j => handleOpenJobDetails(j, false)}
@@ -320,7 +333,7 @@ const MainAppContent: React.FC = () => {
             />
             <PopularCategories onSelectCategory={handleSelectCategory} />
             <PopularDistricts onSelectDistrict={handleSelectDistrict} />
-            <HowItWorks onOpenAuth={handleOpenAuth} />
+            <HowItWorks onOpenAuth={handleOpenAuth} onOpenPostJob={handleOpenPostJob} />
           </>
         )}
 
@@ -459,7 +472,7 @@ const MainAppContent: React.FC = () => {
       />
 
       <PostJobModal
-        isOpen={postJobModalOpen}
+        isOpen={postJobModalOpen && canPostJob}
         onClose={() => setPostJobModalOpen(false)}
         onJobCreated={() => {
           // Job created

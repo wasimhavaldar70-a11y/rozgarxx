@@ -13,13 +13,17 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { useAuth } from '../../context/AuthContext';
 
 interface HowItWorksProps {
   onOpenAuth: (mode?: 'login' | 'register_candidate' | 'register_employer') => void;
+  onOpenPostJob?: () => void;
 }
 
-export const HowItWorks: React.FC<HowItWorksProps> = ({ onOpenAuth }) => {
+export const HowItWorks: React.FC<HowItWorksProps> = ({ onOpenAuth, onOpenPostJob }) => {
   const { t } = useLanguage();
+  const { isLoggedIn, user } = useAuth();
+  const isCandidateSignedIn = Boolean(isLoggedIn && user?.role === 'candidate');
 
   const seekerSteps = [
     {
@@ -167,17 +171,25 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ onOpenAuth }) => {
               </div>
             </div>
 
-            <div className="mt-8 pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <span className="text-xs text-slate-500">Need to fill vacancies quickly?</span>
-              <button
-                type="button"
-                onClick={() => onOpenAuth('register_employer')}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 min-h-[44px] bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs rounded-xl transition-colors whitespace-nowrap cursor-pointer"
-              >
-                <span>Post Vacancy as Employer</span>
-                <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-              </button>
-            </div>
+            {!isCandidateSignedIn && (
+              <div className="mt-8 pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <span className="text-xs text-slate-500">Need to fill vacancies quickly?</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (isLoggedIn && onOpenPostJob) {
+                      onOpenPostJob();
+                    } else {
+                      onOpenAuth('register_employer');
+                    }
+                  }}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 min-h-[44px] bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs rounded-xl transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <span>Post Vacancy as Employer</span>
+                  <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </div>

@@ -3,6 +3,7 @@
 import React from 'react';
 import { Briefcase, MapPin, Mail, Phone, ShieldCheck, Heart } from 'lucide-react';
 import { MAHARASHTRA_DISTRICTS } from '../../data/maharashtra';
+import { useAuth } from '../../context/AuthContext';
 
 interface FooterProps {
   onNavigate: (view: string, payload?: unknown) => void;
@@ -10,6 +11,8 @@ interface FooterProps {
 }
 
 export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenAuth }) => {
+  const { isLoggedIn, user } = useAuth();
+  const isCandidateSignedIn = Boolean(isLoggedIn && user?.role === 'candidate');
   const popularDistricts = MAHARASHTRA_DISTRICTS.slice(0, 12);
 
   return (
@@ -91,38 +94,75 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenAuth }) => {
             </ul>
           </div>
 
-          {/* Col 3: For Employers */}
+          {/* Col 3: For Employers (Hidden post-job CTAs when signed in as Candidate) */}
           <div>
-            <h4 className="text-white font-semibold text-sm mb-3">Employers &amp; MSMEs</h4>
-            <ul className="space-y-1">
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onOpenAuth('register_employer')}
-                  className="hover:text-white transition-colors text-blue-400 font-medium py-1.5 text-left"
-                >
-                  Post a Job (1 Free Post)
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('employer-plans')}
-                  className="hover:text-white transition-colors py-1.5 text-left"
-                >
-                  Subscription Packages
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('recruitment-services')}
-                  className="hover:text-white transition-colors py-1.5 text-left"
-                >
-                  Recruitment Assistance
-                </button>
-              </li>
-            </ul>
+            {isCandidateSignedIn ? (
+              <>
+                <h4 className="text-white font-semibold text-sm mb-3">Candidate Workspace</h4>
+                <ul className="space-y-1">
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('candidate-dashboard')}
+                      className="hover:text-white transition-colors text-blue-400 font-medium py-1.5 text-left"
+                    >
+                      Candidate Dashboard
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('candidate-applications')}
+                      className="hover:text-white transition-colors py-1.5 text-left"
+                    >
+                      My Job Applications
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('resume-builder')}
+                      className="hover:text-white transition-colors py-1.5 text-left"
+                    >
+                      ATS Resume Builder
+                    </button>
+                  </li>
+                </ul>
+              </>
+            ) : (
+              <>
+                <h4 className="text-white font-semibold text-sm mb-3">Employers &amp; MSMEs</h4>
+                <ul className="space-y-1">
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => onOpenAuth('register_employer')}
+                      className="hover:text-white transition-colors text-blue-400 font-medium py-1.5 text-left"
+                    >
+                      Post a Job (1 Free Post)
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('employer-plans')}
+                      className="hover:text-white transition-colors py-1.5 text-left"
+                    >
+                      Subscription Packages
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('recruitment-services')}
+                      className="hover:text-white transition-colors py-1.5 text-left"
+                    >
+                      Recruitment Assistance
+                    </button>
+                  </li>
+                </ul>
+              </>
+            )}
           </div>
 
           {/* Col 4: Top Districts */}

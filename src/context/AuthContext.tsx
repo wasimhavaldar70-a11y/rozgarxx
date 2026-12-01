@@ -19,6 +19,7 @@ interface AuthContextType {
   user: AuthUser | null;
   role: UserRole;
   isLoggedIn: boolean;
+  authReady: boolean;
   candidateProfile: CandidateProfile | null;
   companyProfile: Company | null;
   savedJobIds: string[];
@@ -41,30 +42,28 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | null>(null);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // Real authentication: starts logged out (null) unless a real session was previously saved
-  const [user, setUser] = useState<AuthUser | null>(() => {
-    if (typeof window === 'undefined') return null;
-    try {
-      const stored = localStorage.getItem('mahajobs_current_user');
-      return stored ? JSON.parse(stored) : null;
-    } catch {
-      return null;
-    }
-  });
+  // Initialize uniformly to null on SSR & initial client render to avoid hydration mismatches (#418)
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [savedJobIds, setSavedJobIds] = useState<string[]>([]);
+  const [authReady, setAuthReady] = useState(false);
 
-  const [savedJobIds, setSavedJobIds] = useState<string[]>(() => {
-    if (typeof window === 'undefined') return [];
+  useEffect(() => {
     try {
-      const stored = localStorage.getItem('mahajobs_saved_jobs');
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        return Array.isArray(parsed) ? parsed : [];
+      const storedUser = localStorage.getItem('mahajobs_current_user');
+      if (storedUser) {
+        setUser(JSON.parse(storedUser));
+      }
+      const storedSaved = localStorage.getItem('mahajobs_saved_jobs');
+      if (storedSaved) {
+        const parsedSaved = JSON.parse(storedSaved);
+        if (Array.isArray(parsedSaved)) setSavedJobIds(parsedSaved);
       }
     } catch {
-      // ignore
+      // ignore corrupted storage
+    } finally {
+      setAuthReady(true);
     }
-    return [];
-  });
+  }, []);
 
   const [candidateProfile, setCandidateProfile] = useState<CandidateProfile | null>(null);
   const [companyProfile, setCompanyProfile] = useState<Company | null>(null);
@@ -436,6 +435,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         user,
         role: user?.role || 'candidate',
         isLoggedIn: Boolean(user),
+        authReady,
         candidateProfile,
         companyProfile,
         savedJobIds,

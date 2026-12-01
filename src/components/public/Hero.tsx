@@ -14,15 +14,19 @@ import {
 } from 'lucide-react';
 import { MAHARASHTRA_DISTRICTS } from '../../data/maharashtra';
 import { useLanguage } from '../../context/LanguageContext';
+import { useAuth } from '../../context/AuthContext';
 import { db } from '../../services/db';
 
 interface HeroProps {
   onSearch: (params: { search?: string; district?: string }) => void;
   onOpenAuth: (mode?: 'login' | 'register_candidate' | 'register_employer') => void;
+  onOpenPostJob?: () => void;
 }
 
-export const Hero: React.FC<HeroProps> = ({ onSearch, onOpenAuth }) => {
+export const Hero: React.FC<HeroProps> = ({ onSearch, onOpenAuth, onOpenPostJob }) => {
   const { t } = useLanguage();
+  const { isLoggedIn, user } = useAuth();
+  const isCandidateSignedIn = Boolean(isLoggedIn && user?.role === 'candidate');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedDistrict, setSelectedDistrict] = useState('All');
   const [stats, setStats] = useState(() => db.getLiveStats());
@@ -134,15 +138,23 @@ export const Hero: React.FC<HeroProps> = ({ onSearch, onOpenAuth }) => {
               <ArrowRight className="w-4 h-4 shrink-0 group-hover:translate-x-1 transition-transform" />
             </motion.button>
 
-            <motion.button
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.98 }}
-              onClick={() => onOpenAuth('register_employer')}
-              className="w-full sm:w-auto px-5 min-h-[46px] rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white font-semibold text-sm backdrop-blur-md transition-all flex items-center justify-center gap-2 whitespace-nowrap hover:border-cyan-400/50 cursor-pointer font-sans-modern"
-            >
-              <Building2 className="w-4 h-4 text-cyan-300 shrink-0" />
-              <span>Post a Vacancy (Free)</span>
-            </motion.button>
+            {!isCandidateSignedIn && (
+              <motion.button
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={() => {
+                  if (isLoggedIn && onOpenPostJob) {
+                    onOpenPostJob();
+                  } else {
+                    onOpenAuth('register_employer');
+                  }
+                }}
+                className="w-full sm:w-auto px-5 min-h-[46px] rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white font-semibold text-sm backdrop-blur-md transition-all flex items-center justify-center gap-2 whitespace-nowrap hover:border-cyan-400/50 cursor-pointer font-sans-modern"
+              >
+                <Building2 className="w-4 h-4 text-cyan-300 shrink-0" />
+                <span>Post a Vacancy (Free)</span>
+              </motion.button>
+            )}
           </div>
         </motion.div>
 

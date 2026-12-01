@@ -117,9 +117,11 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
   const [successMessage, setSuccessMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  useModalBehavior(isOpen, onClose);
+  const canSubmitJobs = Boolean(isOpen && user && (user.role === 'employer' || user.role === 'super_admin'));
 
-  if (!isOpen) return null;
+  useModalBehavior(canSubmitJobs, onClose);
+
+  if (!canSubmitJobs) return null;
 
   const handleAddResponsibility = () => {
     if (newResp.trim()) {
