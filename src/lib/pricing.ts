@@ -1,5 +1,5 @@
 /**
- * ROZGARX: Centralized Student Registration Fee, GST (18%), and Receipt Helper
+ * ROZGARX: Centralized optional Career Toolkit price (₹199 + 18% GST) and Receipt Helper
  */
 
 export const STUDENT_BASE_FEE_INR = 199.0;

@@ -1,181 +1,200 @@
 'use client';
 
 import React from 'react';
-import { Briefcase, MapPin, Mail, Phone, ShieldCheck, Heart } from 'lucide-react';
+import { motion } from 'motion/react';
+import { MapPin, Mail, Phone, ArrowUpRight, ArrowUp } from 'lucide-react';
 import { MAHARASHTRA_DISTRICTS } from '../../data/maharashtra';
 import { useAuth } from '../../context/AuthContext';
+import { SUPPORT_EMAIL, SUPPORT_PHONE_DISPLAY, SUPPORT_HOURS } from '../../lib/legalConstants';
 
 interface FooterProps {
   onNavigate: (view: string, payload?: unknown) => void;
   onOpenAuth: (mode?: 'login' | 'register_candidate' | 'register_employer') => void;
 }
 
+interface FooterLink {
+  label: string;
+  onClick: () => void;
+  tag?: string;
+  highlight?: boolean;
+}
+
+const LinkColumn: React.FC<{ title: string; links: FooterLink[] }> = ({ title, links }) => (
+  <div>
+    <h4 className="text-white text-sm font-semibold">{title}</h4>
+    <ul className="mt-4 space-y-1">
+      {links.map(link => (
+        <li key={link.label}>
+          <button
+            type="button"
+            onClick={link.onClick}
+            className={`group inline-flex items-center gap-1.5 py-1.5 text-left text-sm transition-colors cursor-pointer ${
+              link.highlight ? 'text-white font-medium' : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            <span>{link.label}</span>
+            {link.tag && (
+              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-gradient-hero text-white">{link.tag}</span>
+            )}
+            <ArrowUpRight className="w-3.5 h-3.5 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
+          </button>
+        </li>
+      ))}
+    </ul>
+  </div>
+);
+
 export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenAuth }) => {
   const { isLoggedIn, user } = useAuth();
   const isCandidateSignedIn = Boolean(isLoggedIn && user?.role === 'candidate');
   const popularDistricts = MAHARASHTRA_DISTRICTS.slice(0, 12);
 
+  const seekerLinks: FooterLink[] = [
+    { label: 'Browse jobs', onClick: () => onNavigate('find-jobs') },
+    { label: 'Verified companies', onClick: () => onNavigate('companies') },
+    { label: 'Resume builder', onClick: () => onNavigate('resume-builder'), tag: 'Free' },
+    { label: 'Career advice', onClick: () => onNavigate('career-advice') },
+    ...(isLoggedIn ? [] : [{ label: 'Create free profile', onClick: () => onOpenAuth('register_candidate'), highlight: true }])
+  ];
+
+  const secondColumn: { title: string; links: FooterLink[] } = isCandidateSignedIn
+    ? {
+        title: 'Your workspace',
+        links: [
+          { label: 'Dashboard', onClick: () => onNavigate('candidate-dashboard'), highlight: true },
+          { label: 'My applications', onClick: () => onNavigate('candidate-applications') },
+          { label: 'Resume builder', onClick: () => onNavigate('resume-builder') }
+        ]
+      }
+    : {
+        title: 'Employers',
+        links: [
+          { label: 'Post a job', onClick: () => onOpenAuth('register_employer'), tag: '1 free post', highlight: true },
+          { label: 'Subscription packages', onClick: () => onNavigate('employer-plans') },
+          { label: 'Recruitment assistance', onClick: () => onNavigate('recruitment-services') }
+        ]
+      };
+
+  const supportLinks: FooterLink[] = [
+    { label: 'Contact us', onClick: () => onNavigate('contact-us') },
+    { label: 'Grievance redressal', onClick: () => onNavigate('grievance-redressal') },
+    { label: 'Refund policy', onClick: () => onNavigate('refund-policy') }
+  ];
+
+  const legalLinks: { label: string; onClick: () => void }[] = [
+    { label: 'Privacy', onClick: () => onNavigate('privacy-policy') },
+    { label: 'Terms', onClick: () => onNavigate('terms-conditions') },
+    { label: 'Candidate rules', onClick: () => onNavigate('job-seeker-agreement') },
+    { label: 'Employer agreement', onClick: () => onNavigate('employer-agreement') },
+    { label: 'Disclaimer', onClick: () => onNavigate('disclaimer') },
+    { label: 'Cookie policy', onClick: () => onNavigate('cookie-policy') },
+    {
+      label: 'Cookie preferences',
+      onClick: () => {
+        if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('mahajobs:open-cookie-settings'));
+      }
+    }
+  ];
+
+  const contacts = [
+    { icon: Mail, label: SUPPORT_EMAIL, sub: 'Email support', href: `mailto:${SUPPORT_EMAIL}` },
+    { icon: Phone, label: SUPPORT_PHONE_DISPLAY, sub: SUPPORT_HOURS, href: `tel:${SUPPORT_PHONE_DISPLAY.replace(/\s/g, '')}` },
+    { icon: MapPin, label: 'Peth Vadgaon, Kolhapur', sub: 'Maharashtra, India' }
+  ];
+
   return (
-    <footer className="bg-slate-900 text-slate-400 text-xs border-t border-slate-800 pb-[env(safe-area-inset-bottom)]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 mb-10">
-          {/* Col 1: Brand & Contact Info */}
-          <div className="sm:col-span-2 space-y-4">
-            <div className="flex items-center gap-2 text-white">
-              <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center font-bold text-base text-white shrink-0">
-                <Briefcase className="w-4 h-4" />
+    <footer className="relative overflow-hidden isolate bg-ink text-slate-400 pb-[env(safe-area-inset-bottom)]">
+      {/* Gradient hairline + soft glows */}
+      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px] bg-gradient-hero" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 pointer-events-none">
+        <div className="hero-mesh w-[460px] h-[460px] -top-64 left-[10%] bg-[#1f5eff] opacity-30" />
+        <div className="hero-mesh w-[420px] h-[420px] top-[35%] right-[5%] bg-[#ec4899] opacity-20" />
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 sm:pt-20">
+        {/* Brand row */}
+        <div className="grid lg:grid-cols-12 gap-10 items-start">
+          <div className="lg:col-span-5">
+            <div className="flex items-center gap-2.5 text-white">
+              <div aria-hidden="true" className="w-10 h-10 rounded-xl bg-white flex items-center justify-center shrink-0">
+                <svg viewBox="0 0 24 24" className="w-5 h-5 text-ink" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M4 8l8-4 8 4" />
+                  <path d="M4 13l8-4 8 4" />
+                  <path d="M4 18l8-4 8 4" />
+                </svg>
               </div>
-              <span className="text-xl font-bold tracking-tight">
-                Rozgar<span className="text-blue-500">X</span>
+              <span className="text-2xl font-semibold tracking-tight">
+                Rozgar<span className="text-gradient-hero">X</span>
               </span>
             </div>
-            <p className="text-slate-400 text-xs leading-relaxed max-w-sm">
-              RozgarX is Maharashtra’s premier employment and recruitment gateway, connecting job seekers
-              with trusted, verified employers across all 36 districts from Mumbai and Pune to
-              Kolhapur, Nagpur, and Chandrapur.
+            <p className="mt-5 text-2xl sm:text-[28px] font-light text-white leading-snug max-w-md">
+              Jobs close to home, in every district of <span className="font-semibold">Maharashtra.</span>
             </p>
-            <div className="space-y-2 text-xs text-slate-300">
-              <div className="flex items-start gap-2">
-                <MapPin className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
-                <span>Peth Vadgaon, Kolhapur • Connecting MIDC &amp; Corporate Hubs across Maharashtra</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Mail className="w-4 h-4 text-blue-400 shrink-0" />
-                <span className="break-all">support@rozgarx.com</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Phone className="w-4 h-4 text-blue-400 shrink-0" />
-                <span>Toll-Free Helpline: 1800 220 555 (Mon–Sat 9AM–6PM)</span>
-              </div>
+            <p className="mt-2 text-sm text-slate-400">तुमच्या जिल्ह्यात, तुमच्यासाठी नोकरी.</p>
+          </div>
+
+          <div className="lg:col-span-7 grid sm:grid-cols-3 gap-3">
+            {contacts.map(c => {
+              const Icon = c.icon;
+              const inner = (
+                <>
+                  <span className="w-10 h-10 shrink-0 rounded-xl bg-white/[0.06] border border-white/10 flex items-center justify-center text-white group-hover:bg-gradient-hero group-hover:border-transparent transition-colors">
+                    <Icon className="w-[18px] h-[18px]" />
+                  </span>
+                  <span className="min-w-0 sm:block">
+                    <span className="sm:mt-4 block text-sm font-medium text-white break-all">{c.label}</span>
+                    <span className="mt-0.5 block text-xs text-slate-400">{c.sub}</span>
+                  </span>
+                </>
+              );
+              return c.href ? (
+                <a
+                  key={c.label}
+                  href={c.href}
+                  className="group flex items-center gap-3 sm:block rounded-[20px] bg-white/[0.03] border border-white/10 hover:border-white/25 p-4 sm:p-5 transition-colors"
+                >
+                  {inner}
+                </a>
+              ) : (
+                <div key={c.label} className="group flex items-center gap-3 sm:block rounded-[20px] bg-white/[0.03] border border-white/10 p-4 sm:p-5">
+                  {inner}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Links */}
+        <div className="mt-14 pt-12 border-t border-white/10 grid grid-cols-2 lg:grid-cols-12 gap-x-6 gap-y-10">
+          <div className="lg:col-span-2">
+            <LinkColumn title="Job seekers" links={seekerLinks} />
+          </div>
+          <div className="lg:col-span-3">
+            <LinkColumn title={secondColumn.title} links={secondColumn.links} />
+          </div>
+          <div className="lg:col-span-2">
+            <LinkColumn title="Support" links={supportLinks} />
+          </div>
+          <div className="col-span-2 lg:col-span-5">
+            <div className="flex items-baseline justify-between gap-3">
+              <h4 className="text-white text-sm font-semibold">Jobs by district</h4>
+              <button
+                type="button"
+                onClick={() => onNavigate('find-jobs')}
+                className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-white transition-colors cursor-pointer"
+              >
+                All 36 districts
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </button>
             </div>
-          </div>
-
-          {/* Col 2: For Candidates */}
-          <div>
-            <h4 className="text-white font-semibold text-sm mb-3">Job Seekers</h4>
-            <ul className="space-y-1">
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('find-jobs')}
-                  className="hover:text-white transition-colors py-1.5 text-left"
-                >
-                  Browse Maharashtra Jobs
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onOpenAuth('register_candidate')}
-                  className="hover:text-white transition-colors text-blue-400 font-medium py-1.5 text-left"
-                >
-                  Create Candidate Profile
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('resume-builder')}
-                  className="hover:text-white transition-colors flex items-center gap-1.5 py-1.5 text-left"
-                >
-                  <span>Online ATS Resume Builder</span>
-                  <span className="text-[10px] bg-blue-600/80 text-blue-100 px-1.5 py-0.5 rounded font-bold shrink-0">Included</span>
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('companies')}
-                  className="hover:text-white transition-colors py-1.5 text-left"
-                >
-                  Verified Maharashtra Companies
-                </button>
-              </li>
-            </ul>
-          </div>
-
-          {/* Col 3: For Employers (Hidden post-job CTAs when signed in as Candidate) */}
-          <div>
-            {isCandidateSignedIn ? (
-              <>
-                <h4 className="text-white font-semibold text-sm mb-3">Candidate Workspace</h4>
-                <ul className="space-y-1">
-                  <li>
-                    <button
-                      type="button"
-                      onClick={() => onNavigate('candidate-dashboard')}
-                      className="hover:text-white transition-colors text-blue-400 font-medium py-1.5 text-left"
-                    >
-                      Candidate Dashboard
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      type="button"
-                      onClick={() => onNavigate('candidate-applications')}
-                      className="hover:text-white transition-colors py-1.5 text-left"
-                    >
-                      My Job Applications
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      type="button"
-                      onClick={() => onNavigate('resume-builder')}
-                      className="hover:text-white transition-colors py-1.5 text-left"
-                    >
-                      ATS Resume Builder
-                    </button>
-                  </li>
-                </ul>
-              </>
-            ) : (
-              <>
-                <h4 className="text-white font-semibold text-sm mb-3">Employers &amp; MSMEs</h4>
-                <ul className="space-y-1">
-                  <li>
-                    <button
-                      type="button"
-                      onClick={() => onOpenAuth('register_employer')}
-                      className="hover:text-white transition-colors text-blue-400 font-medium py-1.5 text-left"
-                    >
-                      Post a Job (1 Free Post)
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      type="button"
-                      onClick={() => onNavigate('employer-plans')}
-                      className="hover:text-white transition-colors py-1.5 text-left"
-                    >
-                      Subscription Packages
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      type="button"
-                      onClick={() => onNavigate('recruitment-services')}
-                      className="hover:text-white transition-colors py-1.5 text-left"
-                    >
-                      Recruitment Assistance
-                    </button>
-                  </li>
-                </ul>
-              </>
-            )}
-          </div>
-
-          {/* Col 4: Top Districts */}
-          <div>
-            <h4 className="text-white font-semibold text-sm mb-3">Jobs by District</h4>
-            <div className="grid grid-cols-2 gap-x-2 gap-y-0.5">
+            <div className="mt-4 flex flex-wrap gap-2">
               {popularDistricts.map(d => (
                 <button
                   key={d.id}
                   type="button"
                   onClick={() => onNavigate('find-jobs', { district: d.name })}
-                  className="text-left hover:text-white truncate transition-colors py-1.5"
                   title={`${d.name} (${d.marathiName})`}
+                  className="px-3.5 py-2 rounded-full border border-white/10 bg-white/[0.03] text-[13px] text-slate-300 hover:text-ink hover:bg-white hover:border-white transition-colors cursor-pointer"
                 >
                   {d.name}
                 </button>
@@ -183,86 +202,45 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenAuth }) => {
             </div>
           </div>
         </div>
+      </div>
 
-        {/* Bottom Line */}
-        <div className="pt-8 mt-8 border-t border-slate-800 flex flex-col lg:flex-row items-center justify-between gap-4 text-[11px] text-slate-400">
-          <div className="text-center lg:text-left">
-            © {new Date().getFullYear()} RozgarX. All rights reserved. Peth Vadgaon, Kolhapur, Maharashtra. Your Career. Your Opportunity.
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
-            <button
-              onClick={() => onNavigate('privacy-policy')}
-              className="hover:text-slate-300 transition-colors"
-            >
-              Privacy Policy
-            </button>
-            <span>•</span>
-            <button
-              onClick={() => onNavigate('terms-conditions')}
-              className="hover:text-slate-300 transition-colors"
-            >
-              Terms & Conditions
-            </button>
-            <span>•</span>
-            <button
-              onClick={() => onNavigate('job-seeker-agreement')}
-              className="hover:text-slate-300 transition-colors"
-            >
-              Candidate Rules
-            </button>
-            <span>•</span>
-            <button
-              onClick={() => onNavigate('employer-agreement')}
-              className="hover:text-slate-300 transition-colors"
-            >
-              Employer Agreement
-            </button>
-            <span>•</span>
-            <button
-              onClick={() => onNavigate('refund-policy')}
-              className="hover:text-slate-300 transition-colors"
-            >
-              Refund Policy
-            </button>
-            <span>•</span>
-            <button
-              onClick={() => onNavigate('disclaimer')}
-              className="hover:text-slate-300 transition-colors"
-            >
-              Disclaimer
-            </button>
-            <span>•</span>
-            <button
-              onClick={() => onNavigate('cookie-policy')}
-              className="hover:text-slate-300 transition-colors"
-            >
-              Cookie Policy
-            </button>
-            <span>•</span>
+      {/* Giant wordmark */}
+      <div aria-hidden="true" className="relative mt-14 sm:mt-16 select-none pointer-events-none overflow-hidden">
+        <motion.p
+          initial={{ opacity: 0, y: 40 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.8, ease: 'easeOut' }}
+          className="text-center font-semibold tracking-tighter leading-[0.8] text-[25vw] lg:text-[300px] bg-gradient-to-b from-white/[0.14] to-white/0 bg-clip-text text-transparent translate-y-[18%]"
+        >
+          RozgarX
+        </motion.p>
+      </div>
+
+      {/* Bottom bar */}
+      <div className="relative border-t border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col-reverse lg:flex-row lg:items-center justify-between gap-4">
+          <p className="text-xs text-slate-500">© {new Date().getFullYear()} RozgarX. Peth Vadgaon, Kolhapur, Maharashtra.</p>
+          <div className="flex items-center gap-4">
+            <nav aria-label="Legal" className="flex flex-wrap gap-x-4 gap-y-2">
+              {legalLinks.map(l => (
+                <button
+                  key={l.label}
+                  type="button"
+                  onClick={l.onClick}
+                  className="text-xs text-slate-400 hover:text-white transition-colors cursor-pointer"
+                >
+                  {l.label}
+                </button>
+              ))}
+            </nav>
             <button
               type="button"
-              onClick={() => {
-                if (typeof window !== 'undefined') {
-                  window.dispatchEvent(new CustomEvent('mahajobs:open-cookie-settings'));
-                }
-              }}
-              className="hover:text-slate-300 transition-colors cursor-pointer"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              aria-label="Back to top"
+              className="hidden sm:flex w-10 h-10 shrink-0 rounded-full bg-white text-ink items-center justify-center hover:-translate-y-0.5 transition-transform cursor-pointer"
             >
-              Cookie Preferences
-            </button>
-            <span>•</span>
-            <button
-              onClick={() => onNavigate('grievance-redressal')}
-              className="text-purple-400 hover:text-purple-300 font-medium transition-colors"
-            >
-              Grievance Redressal
-            </button>
-            <span>•</span>
-            <button
-              onClick={() => onNavigate('contact-us')}
-              className="hover:text-slate-300 transition-colors"
-            >
-              Contact Us
+              <ArrowUp className="w-4 h-4" />
             </button>
           </div>
         </div>

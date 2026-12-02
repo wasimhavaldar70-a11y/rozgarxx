@@ -98,7 +98,7 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between gap-3 px-4 py-3.5 border-b border-slate-200 bg-slate-50/80 shrink-0">
           <div className="min-w-0">
-            <h2 className="font-bold text-slate-900 text-base truncate">{title}</h2>
+            <h2 className="font-semibold text-slate-900 text-base truncate">{title}</h2>
             {subtitle && (
               <p className="text-xs text-slate-500 truncate mt-0.5">{subtitle}</p>
             )}
@@ -133,6 +133,9 @@ export interface DashboardNavItem {
   id: string;
   label: string;
   icon: React.ComponentType<{ className?: string }>;
+  group?: string;
+  badge?: string | number;
+  badgeAlert?: boolean;
 }
 
 interface DashboardMobileNavProps {
@@ -175,18 +178,16 @@ export const DashboardMobileNav: React.FC<DashboardMobileNavProps> = ({
             onClick={() => onDrawerOpenChange(true)}
             aria-label={`Open ${drawerTitle} menu`}
             aria-expanded={drawerOpen}
-            className="w-full min-h-[46px] px-3.5 py-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-2xl shadow-2xs flex items-center justify-between gap-3 text-left cursor-pointer"
+            className="w-full min-h-[52px] px-3 py-2 bg-white hover:bg-paper border border-line rounded-[20px] flex items-center justify-between gap-3 text-left cursor-pointer transition-colors"
           >
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-gradient-hero text-white flex items-center justify-center shrink-0">
                 <Menu className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Workspace Menu
-                </span>
-                <span className="flex items-center gap-1.5 text-sm font-bold text-slate-900 truncate">
-                  {ActiveIcon && <ActiveIcon className="w-3.5 h-3.5 text-blue-600 shrink-0" />}
+                <span className="block text-[11px] text-slate-400">Menu</span>
+                <span className="flex items-center gap-1.5 text-sm font-semibold text-ink truncate">
+                  {ActiveIcon && <ActiveIcon className="w-3.5 h-3.5 text-slate-500 shrink-0" />}
                   <span className="truncate">{activeItem?.label}</span>
                 </span>
               </div>
@@ -205,16 +206,21 @@ export const DashboardMobileNav: React.FC<DashboardMobileNavProps> = ({
                 key={link.id}
                 type="button"
                 onClick={() => onSelectTab(link.id)}
-                className={`px-3 min-h-[38px] rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 flex items-center gap-1.5 border transition-colors cursor-pointer ${
-                  isActive
-                    ? darkActiveTab
-                      ? 'bg-slate-900 text-white border-slate-900 shadow-2xs'
-                      : 'bg-blue-600 text-white border-blue-600 shadow-2xs'
-                    : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                className={`px-3.5 min-h-[38px] rounded-full text-xs font-medium whitespace-nowrap shrink-0 flex items-center gap-1.5 border transition-colors cursor-pointer ${
+                  isActive ? 'bg-ink text-white border-ink' : 'bg-white text-slate-600 border-line hover:border-ink hover:text-ink'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5 shrink-0" />
                 <span>{link.label}</span>
+                {link.badge !== undefined && link.badge !== '' && (
+                  <span
+                    className={`min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-semibold tabular-nums flex items-center justify-center ${
+                      link.badgeAlert ? 'bg-gradient-hero text-white' : isActive ? 'bg-white/15 text-white' : 'bg-paper text-slate-500'
+                    }`}
+                  >
+                    {link.badge}
+                  </span>
+                )}
               </button>
             );
           })}
@@ -246,10 +252,13 @@ export const DashboardMobileNav: React.FC<DashboardMobileNavProps> = ({
         }
       >
         <div className="space-y-1">
-          {links.map(link => {
+          {links.map((link, i) => {
             const Icon = link.icon;
             const isActive = activeTab === link.id;
+            const showGroup = link.group && link.group !== links[i - 1]?.group;
             return (
+              <React.Fragment key={link.id}>
+              {showGroup && <p className={`px-3 pb-1 text-[11px] font-medium text-slate-400 ${i === 0 ? '' : 'pt-3'}`}>{link.group}</p>}
               <button
                 key={link.id}
                 type="button"
@@ -257,17 +266,23 @@ export const DashboardMobileNav: React.FC<DashboardMobileNavProps> = ({
                   onSelectTab(link.id);
                   onDrawerOpenChange(false);
                 }}
-                className={`w-full min-h-[44px] flex items-center gap-3 px-3.5 text-sm font-semibold rounded-xl text-left transition-colors cursor-pointer ${
-                  isActive
-                    ? darkActiveTab
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-blue-50 text-blue-700 border border-blue-100'
-                    : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900'
+                className={`w-full min-h-[48px] flex items-center gap-3 px-3 text-sm font-medium rounded-2xl text-left transition-colors cursor-pointer ${
+                  isActive ? 'bg-ink text-white' : 'text-slate-700 hover:bg-paper hover:text-ink'
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
-                <span className="truncate">{link.label}</span>
+                <span className="flex-1 truncate">{link.label}</span>
+                {link.badge !== undefined && link.badge !== '' && (
+                  <span
+                    className={`min-w-[22px] h-[22px] px-1.5 rounded-full text-[11px] font-semibold tabular-nums flex items-center justify-center ${
+                      link.badgeAlert ? 'bg-gradient-hero text-white' : isActive ? 'bg-white/15 text-white' : 'bg-paper text-slate-500'
+                    }`}
+                  >
+                    {link.badge}
+                  </span>
+                )}
               </button>
+              </React.Fragment>
             );
           })}
         </div>

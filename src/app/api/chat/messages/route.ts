@@ -5,6 +5,11 @@ import { checkRateLimit } from '@/src/lib/rateLimit';
 import { safeErrorResponse } from '@/src/lib/safeError';
 import { ChatSendMessageSchema, validatePayload } from '@/src/lib/validation';
 
+// Direct HR Chat is free for every registered, non-suspended candidate.
+function canUseHrChat(c: any): boolean {
+  return Boolean(c) && !c.is_suspended;
+}
+
 function mapMessageRow(row: any) {
   return {
     id: row.id,
@@ -26,7 +31,7 @@ async function authorizeConversationParticipant(userId: string, conversationId: 
     supabaseAdmin.from('hr_conversations').select('*').eq('id', conversationId).maybeSingle(),
     supabaseAdmin
       .from('candidates')
-      .select('id, full_name, registration_fee_paid, is_suspended')
+      .select('id, full_name, registration_fee_paid, registration_expires_at, is_suspended')
       .eq('profile_id', userId)
       .maybeSingle(),
     supabaseAdmin.from('employers').select('id, contact_person').eq('profile_id', userId).maybeSingle()
@@ -41,21 +46,20 @@ async function authorizeConversationParticipant(userId: string, conversationId: 
   }
 
   const isSuperAdmin = profile?.role === 'super_admin';
-  const isPaidOwnerCandidate = Boolean(
-    cand && conv.candidate_id === cand.id && cand.registration_fee_paid && !cand.is_suspended
+  const isOwnerCandidate = Boolean(
+    cand && conv.candidate_id === cand.id && canUseHrChat(cand)
   );
   const isOwnerEmployer = Boolean(emp && conv.employer_id === emp.id);
 
-  if (cand && conv.candidate_id === cand.id && (!cand.registration_fee_paid || cand.is_suspended)) {
+  if (cand && conv.candidate_id === cand.id && !canUseHrChat(cand)) {
     return {
       authorized: false,
       status: 403,
-      paymentRequired: true,
-      error: 'Active registration payment (Rs 199 + 18% GST) is required for HR messaging.'
+            error: 'Your account cannot use HR chat right now. Please complete your candidate profile or contact support.'
     };
   }
 
-  if (!isPaidOwnerCandidate && !isOwnerEmployer && !isSuperAdmin) {
+  if (!isOwnerCandidate && !isOwnerEmployer && !isSuperAdmin) {
     return {
       authorized: false,
       status: 403,
@@ -65,7 +69,7 @@ async function authorizeConversationParticipant(userId: string, conversationId: 
 
   const actorRole: 'candidate' | 'employer' | 'super_admin' = isOwnerEmployer
     ? 'employer'
-    : isPaidOwnerCandidate
+    : isOwnerCandidate
       ? 'candidate'
       : 'super_admin';
 

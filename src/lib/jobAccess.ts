@@ -1,12 +1,26 @@
 import { Company, Job, CandidateProfile, UserRole } from '../types';
 import { formatWhatsAppNumber } from './pricing';
 
-export const PAYWALL_UNLOCK_MESSAGE =
-  'Activate your ₹199 + 18% GST (₹234.82) Annual Platform Access & Profile Verification Pass to unlock verified company details, ATS tools, and direct HR chat.';
+/**
+ * Access model (Dec 2026):
+ * - Browsing, company details, HR contacts and applying are FREE for any logged-in user.
+ * - Anonymous visitors see jobs with company/contact details masked (sign up free to view).
+ * - The optional ₹199 + GST "Career Toolkit" unlocks premium tools only
+ *   (Verified Profile Badge, Resume Builder save-to-profile).
+ *   It is never required to see jobs or apply.
+ */
+export const SIGNUP_UNLOCK_MESSAGE =
+  'Create a free account to see the company name, location and HR contact details. Applying is free.';
+
+/** @deprecated kept for backwards compatibility; same value as SIGNUP_UNLOCK_MESSAGE */
+export const PAYWALL_UNLOCK_MESSAGE = SIGNUP_UNLOCK_MESSAGE;
+
+export const TOOLKIT_UPSELL_MESSAGE =
+  'Optional Career Toolkit (₹199 + 18% GST): Verified Profile Badge and Resume Builder save-to-profile for 1 year. Not required to apply or to chat with HR.';
 
 /**
- * Determines whether the current viewer is allowed to see full company details,
- * addresses, HR phone numbers, WhatsApp, and Direct HR Chat.
+ * Whether the viewer may see full company details, addresses, HR phone numbers and WhatsApp.
+ * Free for every logged-in, non-suspended user.
  */
 export function hasUnlockedCompanyAccess(params: {
   isLoggedIn: boolean;
@@ -15,11 +29,18 @@ export function hasUnlockedCompanyAccess(params: {
 }): boolean {
   const { isLoggedIn, role, candidateProfile } = params;
   if (!isLoggedIn) return false;
-  if (role === 'super_admin' || role === 'employer') return true;
-  if (role === 'candidate') {
-    return Boolean(candidateProfile?.registrationFeePaid);
-  }
-  return false;
+  if (role === 'candidate' && candidateProfile?.isSuspended) return false;
+  return true;
+}
+
+/**
+ * Whether a candidate holds an active (paid, unexpired) optional Career Toolkit.
+ */
+export function hasActiveCareerToolkit(candidateProfile?: CandidateProfile | null): boolean {
+  if (!candidateProfile?.registrationFeePaid) return false;
+  const expiresAt = candidateProfile.registrationExpiresAt;
+  if (expiresAt && new Date(expiresAt).getTime() <= Date.now()) return false;
+  return true;
 }
 
 /**
@@ -39,7 +60,7 @@ export function maskJobForViewer(job: Job, unlocked: boolean): Job {
     ...job,
     employerId: '',
     companyId: `locked_${job.id}`,
-    companyName: 'Verified Maharashtra Employer (Locked)',
+    companyName: 'Verified Maharashtra Employer (sign up free to view)',
     companyLogo: undefined,
     district: 'Maharashtra (Locked)',
     city: '',
@@ -61,9 +82,9 @@ export function maskCompanyForViewer(company: Company, unlocked: boolean, index 
     id: `locked_comp_${index + 1}`,
     employerId: '',
     name: `Verified ${company.industry || 'Maharashtra'} Employer #${index + 1}`,
-    tagline: 'Register to view employer identity, address & HR contact',
+    tagline: 'Sign up free to view employer name, address & HR contact',
     logoUrl: undefined,
-    about: PAYWALL_UNLOCK_MESSAGE,
+    about: SIGNUP_UNLOCK_MESSAGE,
     district: 'Maharashtra (Locked)',
     city: '',
     address: '',

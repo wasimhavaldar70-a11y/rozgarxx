@@ -94,33 +94,24 @@ test('Application status workflow and history recording', () => {
   assert.equal(updated?.statusHistory.length, initialHistoryCount + 1);
 });
 
-test('Unpaid candidate registration blocks job application until ₹199 fee is paid', () => {
+test('Free candidate (no Career Toolkit) can apply to jobs', () => {
   const allJobs = db.getJobs();
   assert.ok(allJobs.length > 0);
-  const unpaidCandId = 'cand_unpaid_gate_test';
-  db.updateCandidateProfile(unpaidCandId, {
-    fullName: 'Pending Fee Student',
-    email: 'pending_gate@candidate.com',
+  const freeCandId = 'cand_free_apply_test';
+  db.updateCandidateProfile(freeCandId, {
+    fullName: 'Free Account Student',
+    email: 'free_apply@candidate.com',
     mobile: '9876500098',
     district: 'Pune',
     registrationFeePaid: false
   });
 
-  const blocked = db.submitApplication({
+  const res = db.submitApplication({
     jobId: allJobs[0].id,
-    candidateId: unpaidCandId,
-    coverMessage: 'Attempt before ₹199 payment'
+    candidateId: freeCandId,
+    coverMessage: 'Applying with a free account'
   });
-  assert.equal(blocked.success, false);
-  assert.match(blocked.error || '', /199/);
-
-  db.activateCandidateRegistrationFee(unpaidCandId, true);
-  const allowed = db.submitApplication({
-    jobId: allJobs[0].id,
-    candidateId: unpaidCandId,
-    coverMessage: 'Attempt after ₹199 payment'
-  });
-  assert.equal(allowed.success, true);
+  assert.equal(res.success, true);
 });
 
 test('Duplicate application prevention prevents multiple submissions for same job', () => {

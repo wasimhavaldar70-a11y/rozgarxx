@@ -307,9 +307,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const { data: insertedJob, error: jobErr } = await supabaseAdmin
-      .from('jobs')
-      .insert({
+    const jobInsertRow: Record<string, unknown> = {
         employer_id: resolvedEmployerId,
         company_id: resolvedCompanyId,
         title: title.trim(),
@@ -337,10 +335,24 @@ export async function POST(req: NextRequest) {
         view_count: 0,
         application_count: 0,
         contact_email: contactEmail || userData.user.email,
-        contact_phone: contactPhone
-      })
-      .select('id, title, category, district, city, salary_min, salary_max, validity_days, application_deadline, expires_at, status, created_at')
+        contact_phone: contactPhone,
+        // Employer's choice to show phone / WhatsApp; candidates can always use Chat with HR
+        show_contact_number: validatedJob.showContactNumber !== false
+    };
+    const jobSelect =
+      'id, title, category, district, city, salary_min, salary_max, validity_days, application_deadline, expires_at, status, created_at';
+
+    let { data: insertedJob, error: jobErr } = await supabaseAdmin
+      .from('jobs')
+      .insert(jobInsertRow)
+      .select(jobSelect)
       .single();
+
+    // Backwards compatible: if migration 012 (show_contact_number) is not applied yet, retry without it
+    if (jobErr && /show_contact_number/.test(jobErr.message || '')) {
+      delete jobInsertRow.show_contact_number;
+      ({ data: insertedJob, error: jobErr } = await supabaseAdmin.from('jobs').insert(jobInsertRow).select(jobSelect).single());
+    }
 
     if (jobErr) {
       return safeErrorResponse({

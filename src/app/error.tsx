@@ -30,7 +30,7 @@ export default function ErrorBoundary({
         </div>
 
         {/* Heading (Bilingual English & Marathi) */}
-        <h1 className="text-xl font-bold text-slate-900 mb-2">
+        <h1 className="text-xl font-semibold text-slate-900 mb-2">
           Something went wrong / काहीतरी चूक झाली
         </h1>
 
@@ -41,7 +41,7 @@ export default function ErrorBoundary({
         {/* Reference ID Pill */}
         <div className="bg-slate-100 rounded-lg p-3 mb-6 border border-slate-200">
           <p className="text-xs text-slate-500 font-medium">Error Reference ID / संदर्भ कोड:</p>
-          <p className="font-mono text-xs font-bold text-slate-800 tracking-wider mt-0.5 select-all">
+          <p className="tabular-nums text-xs font-semibold text-slate-800 tracking-wider mt-0.5 select-all">
             {referenceCode}
           </p>
         </div>

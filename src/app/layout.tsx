@@ -1,18 +1,20 @@
 import type { Metadata, Viewport } from 'next';
-import { Plus_Jakarta_Sans } from 'next/font/google';
+import { Poppins } from 'next/font/google';
 import './globals.css';
 
-const plusJakartaSans = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700', '800'],
-  display: 'swap'
+// Poppins: clean geometric sans with Devanagari (Marathi) support, used for headings and body
+const poppins = Poppins({
+  subsets: ['latin', 'devanagari'],
+  weight: ['300', '400', '500', '600', '700'],
+  display: 'swap',
+  variable: '--font-poppins'
 });
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#071330'
+  themeColor: '#ffffff'
 };
 
 export const metadata: Metadata = {
@@ -36,8 +38,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={plusJakartaSans.className}>{children}</body>
+    <html lang="en" className={poppins.variable}>
+      <body className="font-sans antialiased">{children}</body>
     </html>
   );
 }

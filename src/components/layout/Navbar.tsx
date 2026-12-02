@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   Briefcase,
   Search,
@@ -20,6 +21,8 @@ import {
   CreditCard,
   Phone,
   Mail,
+  Languages,
+  Check,
   Home as HomeIcon
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -48,6 +51,13 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [langDropdownOpen, setLangDropdownOpen] = useState(false);
 
   const langRef = useRef<HTMLDivElement>(null);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
   const userRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -89,48 +99,11 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/90 pt-[env(safe-area-inset-top)]">
-        {/* Global Customer Support & Legal Compliance Strip (India Consumer Protection E-Commerce Rules) */}
-        <div className="bg-slate-900 text-slate-200 text-[11px] border-b border-slate-800">
-          <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-1 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-0.5 min-w-0">
-              <a
-                href={`mailto:${SUPPORT_EMAIL}`}
-                className="inline-flex items-center gap-1 hover:text-white transition-colors truncate"
-              >
-                <Mail className="w-3 h-3 text-blue-400 shrink-0" />
-                <span>Support: {SUPPORT_EMAIL}</span>
-              </a>
-              <a
-                href={`tel:${SUPPORT_PHONE_DISPLAY.replace(/\s+/g, '')}`}
-                className="inline-flex items-center gap-1 hover:text-white transition-colors whitespace-nowrap"
-              >
-                <Phone className="w-3 h-3 text-emerald-400 shrink-0" />
-                <span>
-                  {SUPPORT_PHONE_DISPLAY} <span className="hidden md:inline text-slate-400">({SUPPORT_HOURS})</span>
-                </span>
-              </a>
-            </div>
-            <div className="hidden sm:flex items-center gap-3 text-[11px] text-slate-300">
-              <button type="button" onClick={() => onNavigate('terms-conditions')} className="hover:text-white cursor-pointer">
-                Terms
-              </button>
-              <span className="text-slate-600">•</span>
-              <button type="button" onClick={() => onNavigate('privacy-policy')} className="hover:text-white cursor-pointer">
-                Privacy
-              </button>
-              <span className="text-slate-600">•</span>
-              <button type="button" onClick={() => onNavigate('refund-policy')} className="hover:text-white cursor-pointer">
-                Refund Policy
-              </button>
-              <span className="text-slate-600">•</span>
-              <button type="button" onClick={() => onNavigate('grievance-redressal')} className="hover:text-white cursor-pointer">
-                Grievance
-              </button>
-            </div>
-          </div>
-        </div>
-
+      <header
+        className={`sticky top-0 z-40 backdrop-blur-md border-b pt-[env(safe-area-inset-top)] transition-[background-color,box-shadow,border-color] duration-300 ${
+          scrolled ? 'bg-white/90 border-line shadow-[0_8px_30px_-12px_rgba(15,23,42,0.18)]' : 'bg-white/70 border-transparent'
+        }`}
+      >
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4 min-w-0">
           {/* Logo + Desktop Nav */}
           <div className="flex items-center gap-6 lg:gap-8 min-w-0">
@@ -139,80 +112,127 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={() => onNavigate('home')}
               className="flex items-center gap-2 sm:gap-2.5 text-left group shrink-0 min-h-[44px]"
             >
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-xs group-hover:bg-blue-700 transition-colors shrink-0">
-                <Briefcase className="w-4 h-4 sm:w-5 sm:h-5" />
+              <div
+                aria-hidden="true"
+                className="w-9 h-9 rounded-xl bg-ink flex items-center justify-center shrink-0 group-hover:bg-blue-600 transition-colors duration-300"
+              >
+                <svg viewBox="0 0 24 24" className="w-5 h-5 text-white" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M4 8l8-4 8 4" />
+                  <path d="M4 13l8-4 8 4" />
+                  <path d="M4 18l8-4 8 4" />
+                </svg>
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 whitespace-nowrap">
+                  <span className="text-xl font-semibold text-ink whitespace-nowrap leading-none tracking-tight">
                     Rozgar<span className="text-blue-600">X</span>
                   </span>
-                  <span className="bg-blue-100 text-blue-700 text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0">
-                    MH
-                  </span>
                 </div>
-                <p className="text-[10px] text-slate-500 font-medium -mt-0.5 hidden sm:block whitespace-nowrap">
-                  36 Districts • Maharashtra Job Portal
-                </p>
+
               </div>
             </button>
 
             {/* Desktop Navigation Links (1024px+ so 768px tablets never wrap/clip) */}
             <nav className="hidden lg:flex items-center gap-1" aria-label="Main navigation">
-              {navLinks.map(link => (
+              {navLinks.map(link => {
+                const on = currentView === link.id;
+                return (
+                  <button
+                    key={link.id}
+                    type="button"
+                    onClick={() => onNavigate(link.id)}
+                    aria-current={on ? 'page' : undefined}
+                    className={`relative px-2.5 xl:px-3 py-2 text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                      on ? 'text-ink' : 'text-slate-500 hover:text-ink'
+                    }`}
+                  >
+                    {link.label}
+                    {on && (
+                      <motion.span
+                        layoutId="nav-underline"
+                        className="absolute left-3 right-3 -bottom-0.5 h-[3px] rounded-full bg-gradient-hero"
+                        transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                      />
+                    )}
+                  </button>
+                );
+              })}
+              {!isLoggedIn && (
                 <button
-                  key={link.id}
                   type="button"
-                  onClick={() => onNavigate(link.id)}
-                  className={`px-3 py-2 text-sm font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
-                    currentView === link.id
-                      ? 'text-blue-600 bg-blue-50/80'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                  }`}
+                  onClick={() => onOpenAuth('register_employer')}
+                  className="hidden xl:inline-flex px-3 py-2 text-sm font-medium text-slate-500 hover:text-ink transition-colors whitespace-nowrap cursor-pointer"
                 >
-                  {link.label}
+                  For employers
                 </button>
-              ))}
+              )}
             </nav>
           </div>
 
           {/* Right CTA / Controls */}
           <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-            {/* Language Selector on Tablet/Desktop (Mobile gets full 3-language bar inside Drawer so 320px header stays clean) */}
+            {/* Language selector (tablet/desktop; mobile gets it in the drawer) */}
             <div className="relative hidden sm:block" ref={langRef}>
               <button
                 type="button"
                 onClick={() => setLangDropdownOpen(!langDropdownOpen)}
-                className="flex items-center gap-1.5 px-2.5 min-h-[40px] text-xs font-medium text-slate-700 hover:bg-slate-100 rounded-xl border border-slate-200 whitespace-nowrap cursor-pointer"
-                aria-label="Change Language"
+                className={`flex items-center gap-2 pl-1.5 pr-3 min-h-[42px] rounded-full border text-sm font-medium whitespace-nowrap cursor-pointer transition-colors ${
+                  langDropdownOpen ? 'border-ink bg-paper' : 'border-line hover:border-slate-400'
+                }`}
+                aria-label="Change language"
+                aria-haspopup="listbox"
                 aria-expanded={langDropdownOpen}
               >
-                <Globe className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                <span>
-                  {language === 'en' ? 'English' : language === 'mr' ? 'मराठी' : 'हिंदी'}
+                <span className="w-7 h-7 rounded-full bg-gradient-hero text-white flex items-center justify-center">
+                  <Languages className="w-3.5 h-3.5" />
                 </span>
-                <ChevronDown className="w-3 h-3 text-slate-400 shrink-0" />
+                <span className="text-ink">{language === 'en' ? 'EN' : language === 'mr' ? 'मराठी' : 'हिंदी'}</span>
+                <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${langDropdownOpen ? 'rotate-180' : ''}`} />
               </button>
 
-              {langDropdownOpen && (
-                <div className="absolute right-0 mt-1.5 w-36 bg-white border border-slate-200 rounded-xl shadow-lg z-50 py-1 text-xs">
-                  {(['en', 'mr', 'hi'] as Language[]).map(langOpt => (
-                    <button
-                      key={langOpt}
-                      type="button"
-                      onClick={() => {
-                        setLanguage(langOpt);
-                        setLangDropdownOpen(false);
-                      }}
-                      className={`w-full text-left px-3.5 py-2.5 hover:bg-slate-50 flex items-center justify-between ${
-                        language === langOpt ? 'font-bold text-blue-600 bg-blue-50/40' : 'text-slate-700'
-                      }`}
-                    >
-                      <span>{langOpt === 'en' ? 'English' : langOpt === 'mr' ? 'मराठी' : 'हिंदी'}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
+              <AnimatePresence>
+                {langDropdownOpen && (
+                  <motion.div
+                    role="listbox"
+                    aria-label="Language"
+                    initial={{ opacity: 0, y: -6, scale: 0.96 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -6, scale: 0.96 }}
+                    transition={{ duration: 0.16 }}
+                    className="absolute right-0 mt-2 w-56 origin-top-right bg-white border border-line rounded-2xl shadow-[0_24px_50px_-20px_rgba(15,23,42,0.35)] z-50 p-1.5"
+                  >
+                    <p className="px-3 pt-2 pb-1.5 text-[11px] text-slate-400">Choose your language</p>
+                    {(['en', 'mr', 'hi'] as Language[]).map(langOpt => {
+                      const on = language === langOpt;
+                      const label = { en: ['English', 'English', 'EN'], mr: ['मराठी', 'Marathi', 'म'], hi: ['हिंदी', 'Hindi', 'हि'] }[langOpt];
+                      return (
+                        <button
+                          key={langOpt}
+                          type="button"
+                          role="option"
+                          aria-selected={on}
+                          onClick={() => {
+                            setLanguage(langOpt);
+                            setLangDropdownOpen(false);
+                          }}
+                          className={`w-full flex items-center gap-3 px-2.5 py-2 rounded-xl text-left cursor-pointer transition-colors ${
+                            on ? 'bg-paper' : 'hover:bg-paper'
+                          }`}
+                        >
+                          <span className={`w-8 h-8 rounded-lg flex items-center justify-center text-xs font-semibold ${on ? 'bg-ink text-white' : 'bg-paper text-slate-600 border border-line'}`}>
+                            {label[2]}
+                          </span>
+                          <span className="flex-1 min-w-0">
+                            <span className="block text-sm font-medium text-ink">{label[0]}</span>
+                            <span className="block text-[11px] text-slate-400">{label[1]}</span>
+                          </span>
+                          {on && <Check className="w-4 h-4 text-blue-600" />}
+                        </button>
+                      );
+                    })}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
             {/* Notifications */}
@@ -223,7 +243,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={onOpenPostJob}
-                className="hidden lg:inline-flex items-center gap-1.5 px-3.5 min-h-[40px] text-xs font-semibold text-blue-700 bg-blue-50/80 hover:bg-blue-100 rounded-xl border border-blue-200 transition-colors whitespace-nowrap cursor-pointer"
+                className="hidden lg:inline-flex items-center gap-1.5 px-4 min-h-[42px] text-sm font-medium text-ink hover:text-blue-600 rounded-full border border-line transition-colors whitespace-nowrap cursor-pointer"
               >
                 <Briefcase className="w-3.5 h-3.5 text-blue-600 shrink-0" />
                 <span>Post Job</span>
@@ -236,39 +256,52 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   type="button"
                   onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                  className="flex items-center gap-2 p-1.5 min-h-[42px] rounded-xl hover:bg-slate-100 text-left border border-slate-200 cursor-pointer"
+                  className={`flex items-center gap-2.5 pl-1 pr-2.5 lg:pr-3.5 min-h-[44px] rounded-full border text-left cursor-pointer transition-colors ${
+                    userDropdownOpen ? 'border-ink bg-paper' : 'border-line hover:border-slate-400'
+                  }`}
                   aria-label="Account menu"
                   aria-expanded={userDropdownOpen}
                 >
-                  <div className="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-xs overflow-hidden shrink-0">
-                    {user.avatarUrl ? (
-                      <img src={user.avatarUrl} alt="" className="w-full h-full object-cover" />
-                    ) : (
-                      user.fullName.charAt(0)
-                    )}
-                  </div>
-                  <div className="hidden lg:block text-left min-w-0">
-                    <p className="text-xs font-semibold text-slate-800 leading-none truncate max-w-[120px]">
-                      {user.fullName}
-                    </p>
-                    <p className="text-[10px] text-slate-500 font-medium capitalize mt-0.5">
-                      {user.role.replace('_', ' ')}
-                    </p>
-                  </div>
-                  <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <span className="p-[2px] rounded-full bg-gradient-hero shrink-0">
+                    <span className="w-8 h-8 rounded-full bg-white p-[2px] flex">
+                      <span className="w-full h-full rounded-full bg-ink text-white flex items-center justify-center font-semibold text-xs overflow-hidden">
+                        {user.avatarUrl ? (
+                          <img src={user.avatarUrl} alt="" className="w-full h-full object-cover" />
+                        ) : (
+                          user.fullName.charAt(0).toUpperCase()
+                        )}
+                      </span>
+                    </span>
+                  </span>
+                  <span className="hidden lg:block text-left min-w-0">
+                    <span className="block text-sm font-medium text-ink leading-tight truncate max-w-[130px]">{user.fullName}</span>
+                    <span className="block text-[11px] text-slate-400 leading-tight">
+                      {user.role === 'super_admin' ? 'Admin' : user.role === 'employer' ? 'Employer' : 'Job seeker'}
+                    </span>
+                  </span>
+                  <ChevronDown className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${userDropdownOpen ? 'rotate-180' : ''}`} />
                 </button>
 
                 {userDropdownOpen && (
-                  <div className="fixed inset-x-3 top-[4.5rem] sm:inset-x-auto sm:absolute sm:right-0 sm:top-auto sm:mt-2 sm:w-60 bg-white border border-slate-200 rounded-2xl shadow-xl z-50 py-1.5 text-xs">
-                    <div className="px-3.5 py-2.5 border-b border-slate-100">
-                      <p className="font-semibold text-slate-900 truncate">{user.fullName}</p>
-                      <p className="text-slate-500 text-[11px] truncate">{user.email}</p>
-                      <span className="inline-block mt-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-blue-100 text-blue-800">
-                        {user.role === 'super_admin'
-                          ? 'Super Admin'
-                          : user.role === 'employer'
-                          ? 'Employer Account'
-                          : 'Job Seeker'}
+                  <motion.div
+                    initial={{ opacity: 0, y: -6, scale: 0.97 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={{ duration: 0.16 }}
+                    className="fixed inset-x-3 top-[4.5rem] sm:inset-x-auto sm:absolute sm:right-0 sm:top-auto sm:mt-2 sm:w-72 origin-top-right bg-white border border-line rounded-2xl shadow-[0_24px_50px_-20px_rgba(15,23,42,0.35)] z-50 p-1.5 text-sm"
+                  >
+                    <div className="relative overflow-hidden rounded-xl p-3.5 mb-1 bg-ink text-white">
+                      <div aria-hidden="true" className="absolute -right-10 -top-10 w-32 h-32 rounded-full bg-gradient-hero opacity-60 blur-2xl" />
+                      <div className="relative flex items-center gap-3">
+                        <span className="w-11 h-11 rounded-full bg-white/10 border border-white/20 flex items-center justify-center font-semibold overflow-hidden shrink-0">
+                          {user.avatarUrl ? <img src={user.avatarUrl} alt="" className="w-full h-full object-cover" /> : user.fullName.charAt(0).toUpperCase()}
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block font-semibold truncate">{user.fullName}</span>
+                          <span className="block text-xs text-slate-300 truncate">{user.email}</span>
+                        </span>
+                      </div>
+                      <span className="relative inline-block mt-3 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-white/15">
+                        {user.role === 'super_admin' ? 'Super admin' : user.role === 'employer' ? 'Employer account' : 'Job seeker'}
                       </span>
                     </div>
 
@@ -280,9 +313,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                             onNavigate('candidate-dashboard');
                             setUserDropdownOpen(false);
                           }}
-                          className="w-full px-3.5 min-h-[40px] text-left hover:bg-slate-50 flex items-center gap-2.5 text-slate-700"
+                          className="w-full px-2.5 min-h-[44px] rounded-xl text-left hover:bg-paper flex items-center gap-3 text-ink cursor-pointer transition-colors"
                         >
-                          <LayoutDashboard className="w-4 h-4 text-slate-400" />
+                          <span className="w-8 h-8 rounded-lg bg-paper flex items-center justify-center"><LayoutDashboard className="w-4 h-4 text-slate-600" /></span>
                           Candidate Dashboard
                         </button>
                         <button
@@ -291,9 +324,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                             onNavigate('candidate-applications');
                             setUserDropdownOpen(false);
                           }}
-                          className="w-full px-3.5 min-h-[40px] text-left hover:bg-slate-50 flex items-center gap-2.5 text-slate-700"
+                          className="w-full px-2.5 min-h-[44px] rounded-xl text-left hover:bg-paper flex items-center gap-3 text-ink cursor-pointer transition-colors"
                         >
-                          <Briefcase className="w-4 h-4 text-slate-400" />
+                          <span className="w-8 h-8 rounded-lg bg-paper flex items-center justify-center"><Briefcase className="w-4 h-4 text-slate-600" /></span>
                           My Applications
                         </button>
                         <button
@@ -302,9 +335,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                             onNavigate('candidate-profile');
                             setUserDropdownOpen(false);
                           }}
-                          className="w-full px-3.5 min-h-[40px] text-left hover:bg-slate-50 flex items-center gap-2.5 text-slate-700"
+                          className="w-full px-2.5 min-h-[44px] rounded-xl text-left hover:bg-paper flex items-center gap-3 text-ink cursor-pointer transition-colors"
                         >
-                          <User className="w-4 h-4 text-slate-400" />
+                          <span className="w-8 h-8 rounded-lg bg-paper flex items-center justify-center"><User className="w-4 h-4 text-slate-600" /></span>
                           My Profile
                         </button>
                         <button
@@ -313,10 +346,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                             onNavigate('candidate-resume');
                             setUserDropdownOpen(false);
                           }}
-                          className="w-full px-3.5 min-h-[40px] text-left hover:bg-slate-50 flex items-center gap-2.5 text-slate-700"
+                          className="w-full px-2.5 min-h-[44px] rounded-xl text-left hover:bg-paper flex items-center gap-3 text-ink cursor-pointer transition-colors"
                         >
-                          <FileText className="w-4 h-4 text-slate-400" />
-                          My Profile &amp; Resume
+                          <span className="w-8 h-8 rounded-lg bg-paper flex items-center justify-center"><FileText className="w-4 h-4 text-slate-600" /></span>
+                          My Resume
                         </button>
                       </>
                     )}
@@ -329,9 +362,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                             onNavigate('employer-dashboard');
                             setUserDropdownOpen(false);
                           }}
-                          className="w-full px-3.5 min-h-[40px] text-left hover:bg-slate-50 flex items-center gap-2.5 text-slate-700"
+                          className="w-full px-2.5 min-h-[44px] rounded-xl text-left hover:bg-paper flex items-center gap-3 text-ink cursor-pointer transition-colors"
                         >
-                          <LayoutDashboard className="w-4 h-4 text-slate-400" />
+                          <span className="w-8 h-8 rounded-lg bg-paper flex items-center justify-center"><LayoutDashboard className="w-4 h-4 text-slate-600" /></span>
                           Employer Dashboard
                         </button>
                         <button
@@ -340,9 +373,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                             onNavigate('employer-jobs');
                             setUserDropdownOpen(false);
                           }}
-                          className="w-full px-3.5 min-h-[40px] text-left hover:bg-slate-50 flex items-center gap-2.5 text-slate-700"
+                          className="w-full px-2.5 min-h-[44px] rounded-xl text-left hover:bg-paper flex items-center gap-3 text-ink cursor-pointer transition-colors"
                         >
-                          <Briefcase className="w-4 h-4 text-slate-400" />
+                          <span className="w-8 h-8 rounded-lg bg-paper flex items-center justify-center"><Briefcase className="w-4 h-4 text-slate-600" /></span>
                           Manage Posted Jobs
                         </button>
                         <button
@@ -351,9 +384,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                             onNavigate('employer-plans');
                             setUserDropdownOpen(false);
                           }}
-                          className="w-full px-3.5 min-h-[40px] text-left hover:bg-slate-50 flex items-center gap-2.5 text-slate-700"
+                          className="w-full px-2.5 min-h-[44px] rounded-xl text-left hover:bg-paper flex items-center gap-3 text-ink cursor-pointer transition-colors"
                         >
-                          <CreditCard className="w-4 h-4 text-slate-400" />
+                          <span className="w-8 h-8 rounded-lg bg-paper flex items-center justify-center"><CreditCard className="w-4 h-4 text-slate-600" /></span>
                           Subscription &amp; Credits
                         </button>
                       </>
@@ -366,14 +399,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                           onNavigate('admin-dashboard');
                           setUserDropdownOpen(false);
                         }}
-                        className="w-full px-3.5 min-h-[40px] text-left hover:bg-slate-50 flex items-center gap-2.5 text-slate-700"
+                        className="w-full px-2.5 min-h-[44px] rounded-xl text-left hover:bg-paper flex items-center gap-3 text-ink cursor-pointer transition-colors"
                       >
-                        <Shield className="w-4 h-4 text-slate-400" />
+                        <span className="w-8 h-8 rounded-lg bg-paper flex items-center justify-center"><Shield className="w-4 h-4 text-slate-600" /></span>
                         Super Admin Panel
                       </button>
                     )}
 
-                    <div className="border-t border-slate-100 my-1" />
+                    <div className="border-t border-line my-1.5" />
 
                     <button
                       type="button"
@@ -382,12 +415,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                         setUserDropdownOpen(false);
                         onNavigate('home');
                       }}
-                      className="w-full px-3.5 min-h-[40px] text-left hover:bg-red-50 text-red-600 flex items-center gap-2.5"
+                      className="w-full px-2.5 min-h-[44px] rounded-xl text-left hover:bg-red-50 text-red-600 flex items-center gap-3 cursor-pointer transition-colors"
                     >
-                      <LogOut className="w-4 h-4 text-red-500" />
-                      Sign Out
+                      <span className="w-8 h-8 rounded-lg bg-red-50 flex items-center justify-center">
+                        <LogOut className="w-4 h-4 text-red-500" />
+                      </span>
+                      Sign out
                     </button>
-                  </div>
+                  </motion.div>
                 )}
               </div>
             ) : (
@@ -395,14 +430,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   type="button"
                   onClick={() => onOpenAuth('login')}
-                  className="px-3 min-h-[44px] sm:min-h-[40px] text-xs font-semibold text-slate-700 hover:text-blue-600 rounded-xl hover:bg-slate-100 border border-slate-200 sm:border-transparent transition-colors whitespace-nowrap cursor-pointer"
+                  className="px-4 min-h-[42px] text-sm font-medium text-ink hover:text-blue-600 rounded-full transition-colors whitespace-nowrap cursor-pointer"
                 >
                   {t.login}
                 </button>
                 <button
                   type="button"
                   onClick={() => onOpenAuth('register_candidate')}
-                  className="hidden sm:inline-flex items-center px-3.5 min-h-[40px] text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-xs transition-colors whitespace-nowrap cursor-pointer"
+                  className="hidden sm:inline-flex items-center px-5 min-h-[42px] text-sm font-medium text-white bg-ink hover:bg-slate-800 rounded-full transition-colors whitespace-nowrap cursor-pointer"
                 >
                   {t.register}
                 </button>
@@ -439,7 +474,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onOpenPostJob();
                 setMobileMenuOpen(false);
               }}
-              className="w-full min-h-[44px] px-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-sm rounded-xl shadow-xs flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
+              className="w-full min-h-[44px] px-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold text-sm rounded-xl shadow-xs flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
             >
               <Briefcase className="w-4 h-4 shrink-0" />
               <span>Post a Job Vacancy (Free)</span>
@@ -449,7 +484,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       >
         {/* Language Picker Segmented Control */}
         <div className="pb-3 mb-2 border-b border-slate-100">
-          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2 px-1">
+          <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2 px-1">
             Language / भाषा
           </p>
           <div className="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl">
@@ -460,7 +495,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onClick={() => setLanguage(langOpt)}
                 className={`min-h-[40px] rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                   language === langOpt
-                    ? 'bg-white text-blue-700 shadow-2xs font-bold'
+                    ? 'bg-white text-blue-700 shadow-2xs font-semibold'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -472,7 +507,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Navigation Links */}
         <div className="space-y-1">
-          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1 px-1">
+          <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1 px-1">
             Explore
           </p>
           {navLinks.map(link => {
@@ -500,7 +535,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="pt-3 mt-3 border-t border-slate-100 space-y-1.5">
           {isLoggedIn && role === 'candidate' && (
             <>
-              <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1 px-1">
+              <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1 px-1">
                 Candidate Portal
               </p>
               <button
@@ -540,7 +575,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {role === 'employer' && (
             <>
-              <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1 px-1">
+              <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1 px-1">
                 Employer Portal
               </p>
               <button
@@ -582,7 +617,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {!isLoggedIn && (
             <div className="space-y-2.5 pt-1">
-              <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider px-1">
+              <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider px-1">
                 Account
               </p>
               <div className="grid grid-cols-2 gap-2">

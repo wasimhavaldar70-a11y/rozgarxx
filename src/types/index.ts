@@ -76,6 +76,8 @@ export interface CandidateProfile {
   phoneVerified?: boolean;
   registrationFeePaid?: boolean;
   registrationPaidAt?: string;
+  registrationExpiresAt?: string;
+  isSuspended?: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -505,6 +507,8 @@ export interface Company {
 
 export interface Job {
   isRestrictedLocked?: boolean;
+  /** false when the employer chose to hide phone / WhatsApp for this job */
+  showContactNumber?: boolean;
   whatsappNumber?: string;
   validityDays?: number;
   expiresAt?: string;

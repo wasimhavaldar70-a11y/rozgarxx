@@ -7,8 +7,8 @@ import { safeErrorResponse } from '@/src/lib/safeError';
 
 /**
  * POST /api/admin/candidate-access
- * Allows a verified Super Admin to mark a student's ₹199 registration fee as paid
- * and grant or revoke full platform access in PostgreSQL.
+ * Allows a verified Super Admin to grant or revoke a student's optional Career Toolkit
+ * (₹199 + GST) in PostgreSQL. Job browsing and applying are free regardless.
  */
 export async function POST(req: NextRequest) {
   try {
@@ -55,7 +55,7 @@ export async function POST(req: NextRequest) {
       return safeErrorResponse({
         context: 'admin_candidate_access_update',
         internalError: updateErr,
-        userMessage: 'Failed to update candidate platform access.',
+        userMessage: 'Failed to update candidate Career Toolkit status.',
         status: 500
       });
     }
@@ -80,7 +80,7 @@ export async function POST(req: NextRequest) {
       action: grantAccess ? 'ADMIN_GRANT_CANDIDATE_ACCESS' : 'ADMIN_REVOKE_CANDIDATE_ACCESS',
       target_type: 'candidate',
       target_id: candidate.id,
-      details: `${grantAccess ? 'Granted' : 'Revoked'} student platform access (₹199 registration status updated) for ${candidate.full_name}.`
+      details: `${grantAccess ? 'Granted' : 'Revoked'} student Career Toolkit (₹199 + GST) for ${candidate.full_name}.`
     });
 
     return NextResponse.json({

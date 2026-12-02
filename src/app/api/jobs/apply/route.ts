@@ -10,7 +10,7 @@ import { sendAndLogJobApplicationConfirmationEmail } from '@/src/lib/emailServic
 /**
  * POST /api/jobs/apply
  * Server-verified Job Application endpoint:
- * 1. Confirms active, unexpired candidate Annual Platform Access Pass
+ * 1. Confirms the candidate exists and is not suspended (applying is free)
  * 2. Confirms job is approved and has not auto-expired (> 30 days / past deadline)
  * 3. Inserts application + logs consent/delivery audit trail + dispatches confirmation email receipt
  */
@@ -46,16 +46,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const passExpired =
-      candidate.registration_expires_at && new Date(candidate.registration_expires_at).getTime() <= Date.now();
-
-    if (!candidate.registration_fee_paid || candidate.is_suspended || passExpired) {
+    // Applying is FREE for every registered candidate. Only suspended accounts are blocked.
+    if (candidate.is_suspended) {
       return NextResponse.json(
         {
           success: false,
-          paymentRequired: true,
-          error:
-            'An active Annual Platform Access & Profile Verification Pass (₹199 + 18% GST) is required to submit job applications.'
+          error: 'Your account is suspended. Please contact support to restore access.'
         },
         { status: 403 }
       );

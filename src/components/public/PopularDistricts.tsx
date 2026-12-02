@@ -1,11 +1,11 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   MapPin,
   ArrowRight,
   Search,
-  ChevronDown,
   X,
   Laptop,
   Landmark,
@@ -280,17 +280,59 @@ interface PopularDistrictsProps {
   districtCounts?: Record<string, number>;
 }
 
-const INITIAL_DISTRICT_LIMIT = 8;
+
+/**
+ * Tile-map layout: each district placed on an 11 × 6 grid roughly where it
+ * sits on the map (Konkan coast on the left, Vidarbha on the right).
+ */
+const TILE_LAYOUT: Record<string, { col: number; row: number; code: string }> = {
+  nandurbar: { col: 2, row: 0, code: 'NDB' },
+  dhule: { col: 3, row: 0, code: 'DHL' },
+  jalgaon: { col: 4, row: 0, code: 'JLG' },
+  buldhana: { col: 5, row: 0, code: 'BLD' },
+  akola: { col: 6, row: 0, code: 'AKL' },
+  amravati: { col: 7, row: 0, code: 'AMR' },
+  nagpur: { col: 8, row: 0, code: 'NGP' },
+  bhandara: { col: 9, row: 0, code: 'BHD' },
+  gondia: { col: 10, row: 0, code: 'GND' },
+  palghar: { col: 1, row: 1, code: 'PLG' },
+  nashik: { col: 2, row: 1, code: 'NSK' },
+  'chhatrapati-sambhajinagar': { col: 3, row: 1, code: 'CSN' },
+  jalna: { col: 4, row: 1, code: 'JLN' },
+  washim: { col: 5, row: 1, code: 'WSM' },
+  yavatmal: { col: 6, row: 1, code: 'YTL' },
+  wardha: { col: 7, row: 1, code: 'WRD' },
+  chandrapur: { col: 8, row: 1, code: 'CHP' },
+  gadchiroli: { col: 9, row: 1, code: 'GAD' },
+  'mumbai-suburban': { col: 0, row: 2, code: 'MSB' },
+  thane: { col: 1, row: 2, code: 'THN' },
+  ahmednagar: { col: 2, row: 2, code: 'AHN' },
+  beed: { col: 3, row: 2, code: 'BED' },
+  parbhani: { col: 4, row: 2, code: 'PBN' },
+  hingoli: { col: 5, row: 2, code: 'HGL' },
+  nanded: { col: 6, row: 2, code: 'NND' },
+  'mumbai-city': { col: 0, row: 3, code: 'MUM' },
+  raigad: { col: 1, row: 3, code: 'RGD' },
+  pune: { col: 2, row: 3, code: 'PNE' },
+  dharashiv: { col: 3, row: 3, code: 'DRV' },
+  latur: { col: 4, row: 3, code: 'LTR' },
+  ratnagiri: { col: 1, row: 4, code: 'RTG' },
+  satara: { col: 2, row: 4, code: 'STR' },
+  solapur: { col: 3, row: 4, code: 'SLP' },
+  sindhudurg: { col: 1, row: 5, code: 'SDG' },
+  kolhapur: { col: 2, row: 5, code: 'KOP' },
+  sangli: { col: 3, row: 5, code: 'SGL' }
+};
 
 export const PopularDistricts: React.FC<PopularDistrictsProps> = ({
   onSelectDistrict,
   districtCounts: externalDistrictCounts
 }) => {
+  const { language } = useLanguage();
   const [selectedDivision, setSelectedDivision] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [showAllDistricts, setShowAllDistricts] = useState<boolean>(false);
 
-  // Combine server aggregate counts + seeded fallback safely without leaking company info
+  // Server aggregate counts, or local fallback, keyed by lower-case district name
   const districtJobCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     if (externalDistrictCounts && Object.keys(externalDistrictCounts).length > 0) {
@@ -299,278 +341,291 @@ export const PopularDistricts: React.FC<PopularDistrictsProps> = ({
       }
       return counts;
     }
-    const jobs = db.getJobs();
-    jobs.forEach(j => {
+    db.getJobs().forEach(j => {
       const d = (j.district || '').toLowerCase().trim();
-      if (d) {
-        counts[d] = (counts[d] || 0) + 1;
-      }
+      if (d) counts[d] = (counts[d] || 0) + 1;
     });
     return counts;
   }, [externalDistrictCounts]);
 
-  // Division counts
-  const divisionCounts = useMemo(() => {
-    const counts: Record<string, number> = { All: MAHARASHTRA_DISTRICTS.length };
-    MAHARASHTRA_DIVISIONS.forEach(div => {
-      counts[div] = MAHARASHTRA_DISTRICTS.filter(d => d.division === div).length;
-    });
-    return counts;
-  }, []);
+  const countFor = (d: MaharashtraDistrict) => districtJobCounts[d.name.toLowerCase().trim()] || 0;
 
-  const filteredDistricts = useMemo(() => {
-    return MAHARASHTRA_DISTRICTS.filter(d => {
-      const matchesDivision = selectedDivision === 'All' || d.division === selectedDivision;
-      if (!matchesDivision) return false;
+  const busiest = useMemo(() => {
+    let best = MAHARASHTRA_DISTRICTS.find(d => d.id === 'pune') || MAHARASHTRA_DISTRICTS[0];
+    let bestCount = 0;
+    for (const d of MAHARASHTRA_DISTRICTS) {
+      const c = districtJobCounts[d.name.toLowerCase().trim()] || 0;
+      if (c > bestCount) {
+        best = d;
+        bestCount = c;
+      }
+    }
+    return best;
+  }, [districtJobCounts]);
 
-      if (!searchQuery.trim()) return true;
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const active = MAHARASHTRA_DISTRICTS.find(d => d.id === activeId) || busiest;
 
-      const q = searchQuery.toLowerCase().trim();
-      const meta = DISTRICT_METADATA[d.id];
-      return (
-        d.name.toLowerCase().includes(q) ||
-        d.marathiName.toLowerCase().includes(q) ||
-        d.headquarters.toLowerCase().includes(q) ||
-        d.division.toLowerCase().includes(q) ||
-        (meta && (meta.tag.toLowerCase().includes(q) || meta.highlight.toLowerCase().includes(q))) ||
-        d.popularCities.some(city => city.toLowerCase().includes(q))
-      );
-    });
-  }, [selectedDivision, searchQuery]);
+  const totalJobs = Object.values(districtJobCounts).reduce((a, b) => a + b, 0);
+  const districtsHiring = MAHARASHTRA_DISTRICTS.filter(d => countFor(d) > 0).length;
 
-  const isFiltering = Boolean(searchQuery.trim()) || selectedDivision !== 'All';
-  const primaryDistricts = filteredDistricts.slice(0, INITIAL_DISTRICT_LIMIT);
-  const extraDistricts = filteredDistricts.slice(INITIAL_DISTRICT_LIMIT);
-  const isDropdownExpanded = showAllDistricts || isFiltering;
-
-  const renderDistrictTile = (dist: MaharashtraDistrict, compact = false) => {
-    const meta = DISTRICT_METADATA[dist.id] || {
-      icon: Building2,
-      tag: 'Active Hiring',
-      jobsCount: '150+',
-      highlight: `${dist.headquarters} region`
-    };
-    const DistrictIcon = meta.icon;
-    const realCount = districtJobCounts[dist.name.toLowerCase().trim()] || 0;
-    const displayCount = realCount > 0 ? `${realCount} ${realCount === 1 ? 'Job' : 'Jobs'}` : meta.jobsCount;
-
+  const matches = (d: MaharashtraDistrict) => {
+    if (selectedDivision !== 'All' && d.division !== selectedDivision) return false;
+    const q = searchQuery.toLowerCase().trim();
+    if (!q) return true;
+    const meta = DISTRICT_METADATA[d.id];
     return (
-      <button
-        key={dist.id}
-        type="button"
-        onClick={() => onSelectDistrict(dist.name)}
-        className={`group text-left rounded-xl border border-slate-200/90 bg-white hover:border-indigo-500 hover:bg-indigo-600 transition-all duration-200 flex items-center justify-between gap-2.5 shadow-2xs hover:shadow-md cursor-pointer ${
-          compact ? 'px-3 py-2.5' : 'px-3.5 py-3'
-        }`}
-      >
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-9 h-9 rounded-lg flex items-center justify-center bg-indigo-50 text-indigo-600 group-hover:bg-white/20 group-hover:text-white shrink-0 transition-colors">
-            <DistrictIcon className="w-4 h-4" />
-          </div>
-          <div className="min-w-0">
-            <h3 className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-white truncate leading-tight">
-              {dist.name}
-            </h3>
-            <p className="text-[11px] text-slate-500 group-hover:text-indigo-100 truncate mt-0.5">
-              {dist.marathiName} • {meta.tag}
-            </p>
-          </div>
-        </div>
-
-        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 group-hover:bg-white/20 group-hover:text-white shrink-0 whitespace-nowrap transition-colors">
-          {displayCount}
-        </span>
-      </button>
+      d.name.toLowerCase().includes(q) ||
+      d.marathiName.includes(q) ||
+      d.headquarters.toLowerCase().includes(q) ||
+      (meta && (meta.tag.toLowerCase().includes(q) || meta.highlight.toLowerCase().includes(q))) ||
+      d.popularCities.some(c => c.toLowerCase().includes(q))
     );
   };
 
+  const matchCount = MAHARASHTRA_DISTRICTS.filter(matches).length;
+
+  const handleSearch = (value: string) => {
+    setSearchQuery(value);
+    const q = value.toLowerCase().trim();
+    if (!q) return;
+    const first = MAHARASHTRA_DISTRICTS.find(
+      d => (selectedDivision === 'All' || d.division === selectedDivision) &&
+        (d.name.toLowerCase().includes(q) || d.marathiName.includes(q) || d.popularCities.some(c => c.toLowerCase().includes(q)))
+    );
+    if (first) setActiveId(first.id);
+  };
+
+  const activeMeta = DISTRICT_METADATA[active.id];
+  const ActiveIcon = activeMeta?.icon || Building2;
+  const maxCount = Math.max(1, ...MAHARASHTRA_DISTRICTS.map(d => districtJobCounts[d.name.toLowerCase().trim()] || 0));
+  const activeCount = countFor(active);
+  const nameOf = (d: MaharashtraDistrict) => (language === 'mr' ? d.marathiName : d.name);
+
   return (
-    <section className="py-8 sm:py-11 bg-slate-50/70 border-b border-slate-200">
+    <section className="py-14 sm:py-20 bg-paper">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Compact Header + District Search */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold mb-1.5">
-              <MapPin className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
-              <span>All 36 Maharashtra Districts</span>
-            </div>
-            <h2 className="font-sans-modern text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">
-              Jobs Across <span className="text-indigo-600">All 36 Districts</span>
+            <h2 className="text-3xl sm:text-[44px] font-light text-ink leading-tight tracking-tight">
+              Jobs in every <span className="font-semibold">district</span>
             </h2>
-            <p className="text-xs sm:text-sm text-slate-600 mt-1">
-              Explore top 8 hiring hubs or expand to search across every district and MIDC cluster.
+            <p className="text-sm text-slate-500 mt-2 max-w-md">
+              {totalJobs > 0
+                ? `${totalJobs} open ${totalJobs === 1 ? 'job' : 'jobs'} in ${districtsHiring} ${districtsHiring === 1 ? 'district' : 'districts'} right now. Tap your district on the map.`
+                : 'All 36 districts of Maharashtra, from the Konkan coast to Vidarbha. Tap your district on the map.'}
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full md:w-auto">
-            {/* Search District Input */}
-            <div className="relative w-full sm:w-72">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
-                placeholder="Search any of 36 districts..."
-                aria-label="Search Maharashtra districts"
-                className="w-full pl-9 pr-8 min-h-[40px] py-2 bg-white border border-slate-200 rounded-xl text-sm sm:text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 shadow-2xs"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  aria-label="Clear district search"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
-
-            {!isFiltering && extraDistricts.length > 0 && (
+          <div className="relative w-full md:w-72">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={e => handleSearch(e.target.value)}
+              placeholder="Find your district or city"
+              aria-label="Search Maharashtra districts"
+              className="w-full pl-10 pr-9 min-h-[46px] bg-white border border-line rounded-full text-sm text-ink placeholder-slate-400 focus:outline-none focus:border-ink"
+            />
+            {searchQuery && (
               <button
                 type="button"
-                aria-expanded={showAllDistricts}
-                onClick={() => setShowAllDistricts(prev => !prev)}
-                className="inline-flex items-center justify-center gap-1.5 px-4 min-h-[40px] rounded-xl bg-white hover:bg-indigo-50 border border-indigo-200 text-indigo-700 font-bold text-xs shadow-2xs transition-colors whitespace-nowrap cursor-pointer"
+                onClick={() => setSearchQuery('')}
+                aria-label="Clear district search"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-ink cursor-pointer"
               >
-                <span>{showAllDistricts ? 'Show Top 8 Districts' : 'View All Districts'}</span>
-                <span className="px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">
-                  {MAHARASHTRA_DISTRICTS.length}
-                </span>
-                <ChevronDown
-                  className={`w-4 h-4 transition-transform duration-300 ${
-                    showAllDistricts ? 'rotate-180' : 'rotate-0'
-                  }`}
-                />
+                <X className="w-4 h-4" />
               </button>
             )}
           </div>
         </div>
 
-        {/* Compact Division Filter Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-2 scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-0 mb-4">
+        {/* Division legend doubles as a filter */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-2 scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-0 mb-5">
+          {['All', ...MAHARASHTRA_DIVISIONS].map(div => {
+            const on = selectedDivision === div;
+            return (
+              <button
+                key={div}
+                type="button"
+                aria-pressed={on}
+                onClick={() => setSelectedDivision(div)}
+                className={`inline-flex items-center gap-2 px-3.5 min-h-[36px] text-xs font-medium rounded-full whitespace-nowrap shrink-0 border transition-colors cursor-pointer ${
+                  on ? 'bg-ink border-ink text-white' : 'bg-white border-line text-slate-600 hover:border-ink hover:text-ink'
+                }`}
+              >
+                {div === 'All' ? 'All divisions' : div}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="grid lg:grid-cols-12 gap-5 items-stretch">
+          {/* Tile map */}
+          <div className="lg:col-span-7 rounded-[28px] bg-white border border-line p-4 sm:p-7 relative overflow-hidden">
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 opacity-60 pointer-events-none"
+              style={{ backgroundImage: 'radial-gradient(#e6eaf0 1px, transparent 1px)', backgroundSize: '18px 18px' }}
+            />
+            <div className="relative flex items-center justify-between text-[11px] text-slate-400 mb-3">
+              <span>Arabian Sea ←</span>
+              <span>→ Vidarbha</span>
+            </div>
+            <div
+              className="relative grid gap-1 sm:gap-1.5"
+              style={{ gridTemplateColumns: 'repeat(11, minmax(0, 1fr))' }}
+              role="list"
+              aria-label="Map of Maharashtra districts"
+            >
+              {MAHARASHTRA_DISTRICTS.map(d => {
+                const pos = TILE_LAYOUT[d.id];
+                if (!pos) return null;
+                const isActive = d.id === active.id;
+                const visible = matches(d);
+                const count = countFor(d);
+                const heat = count > 0 ? Math.min(1, count / maxCount) : 0;
+                return (
+                  <motion.button
+                    key={d.id}
+                    type="button"
+                    role="listitem"
+                    onMouseEnter={() => setActiveId(d.id)}
+                    onFocus={() => setActiveId(d.id)}
+                    onClick={() => {
+                      if (isActive && activeId === d.id) onSelectDistrict(d.name);
+                      else setActiveId(d.id);
+                    }}
+                    whileHover={{ scale: 1.12, zIndex: 2 }}
+                    whileTap={{ scale: 0.95 }}
+                    aria-label={`${d.name}${count > 0 ? `, ${count} jobs` : ''}`}
+                    aria-pressed={isActive}
+                    title={`${d.name} (${d.marathiName})`}
+                    style={{
+                      gridColumnStart: pos.col + 1,
+                      gridRowStart: pos.row + 1,
+                      ...(isActive
+                        ? {}
+                        : count > 0
+                          ? {
+                              backgroundColor: `rgba(124, 58, 237, ${0.14 + heat * 0.6})`,
+                              color: heat > 0.45 ? '#ffffff' : '#5b21b6'
+                            }
+                          : {})
+                    }}
+                    className={`relative aspect-square rounded-md sm:rounded-xl flex items-center justify-center text-[8px] sm:text-[11px] font-semibold tracking-wide cursor-pointer transition-opacity duration-200 ${
+                      visible ? 'opacity-100' : 'opacity-20'
+                    } ${
+                      isActive
+                        ? 'bg-gradient-hero text-white shadow-[0_12px_26px_-10px_rgba(124,58,237,0.8)]'
+                        : count > 0
+                          ? ''
+                          : 'bg-white border border-line text-slate-400 hover:border-ink hover:text-ink'
+                    }`}
+                  >
+                    <span className="hidden sm:inline">{pos.code}</span>
+                    <span className="sm:hidden">{pos.code.slice(0, 2)}</span>
+                  </motion.button>
+                );
+              })}
+            </div>
+            <div className="relative mt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+              <span className="inline-flex items-center gap-2">
+                <span className="w-3.5 h-3.5 rounded-[5px] bg-white border border-line" />
+                No jobs yet
+                <span className="ml-2">Fewer</span>
+                <span className="w-16 h-2.5 rounded-full bg-gradient-to-r from-[rgba(124,58,237,0.14)] to-[rgba(124,58,237,0.74)]" />
+                <span>More jobs</span>
+              </span>
+              <span>
+                {searchQuery || selectedDivision !== 'All'
+                  ? `${matchCount} matching ${matchCount === 1 ? 'district' : 'districts'}`
+                  : 'Hover or tap a district'}
+              </span>
+            </div>
+          </div>
+
+          {/* Detail panel */}
+          <div className="lg:col-span-5 rounded-[28px] bg-white border border-line overflow-hidden flex flex-col">
+            <div className="h-1.5 bg-gradient-hero" />
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={active.id}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.22 }}
+                className="p-6 sm:p-8 flex-1 flex flex-col"
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <span
+                    className="w-14 h-14 rounded-2xl bg-gradient-hero flex items-center justify-center text-white shrink-0"
+                    style={{ boxShadow: '0 14px 30px -12px rgba(124,58,237,0.8)' }}
+                  >
+                    <ActiveIcon className="w-6 h-6" />
+                  </span>
+                  <span
+                    className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-paper text-slate-600"
+                  >
+                    {active.division} division
+                  </span>
+                </div>
+
+                <h3 className="mt-6 text-3xl font-semibold text-ink leading-tight">{nameOf(active)}</h3>
+                <p className="text-sm text-slate-400">{language === 'mr' ? active.name : active.marathiName}</p>
+
+                {activeMeta && (
+                  <>
+                    <p className="mt-4 text-sm font-medium text-ink">{activeMeta.tag}</p>
+                    <p className="mt-0.5 text-sm text-slate-500 leading-relaxed">{activeMeta.highlight}</p>
+                  </>
+                )}
+
+                <p className="mt-5 text-xs text-slate-400">Popular places</p>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {active.popularCities.slice(0, 5).map(city => (
+                    <span key={city} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-paper text-xs text-slate-600">
+                      <MapPin className="w-3 h-3 text-slate-400" />
+                      {city}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="mt-auto pt-6 flex items-center justify-between gap-3">
+                  <p className="text-sm text-slate-500">
+                    {activeCount > 0 ? (
+                      <>
+                        <span className="block text-3xl font-semibold text-ink tabular-nums leading-none">{activeCount}</span>
+                        {activeCount === 1 ? 'open job' : 'open jobs'}
+                      </>
+                    ) : (
+                      'New jobs are added often'
+                    )}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => onSelectDistrict(active.name)}
+                    className="inline-flex items-center gap-2 min-h-[48px] px-5 rounded-full bg-ink hover:bg-slate-800 text-white text-sm font-medium transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    {activeCount > 0 ? 'See jobs' : 'Browse'} in {active.name.length > 14 ? 'district' : active.name}
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+
+        <div className="mt-5 text-right">
           <button
             type="button"
-            onClick={() => setSelectedDivision('All')}
-            className={`px-3 min-h-[34px] text-xs font-semibold rounded-lg whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-              selectedDivision === 'All'
-                ? 'bg-indigo-600 text-white shadow-xs'
-                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
-            }`}
+            onClick={() => onSelectDistrict('All')}
+            className="inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-ink transition-colors cursor-pointer"
           >
-            All ({divisionCounts['All']})
+            Browse all Maharashtra jobs
+            <ArrowRight className="w-3.5 h-3.5" />
           </button>
-
-          {MAHARASHTRA_DIVISIONS.map(div => (
-            <button
-              key={div}
-              type="button"
-              onClick={() => setSelectedDivision(div)}
-              className={`px-3 min-h-[34px] text-xs font-semibold rounded-lg whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                selectedDivision === div
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
-              }`}
-            >
-              {div} ({divisionCounts[div] || 0})
-            </button>
-          ))}
         </div>
-
-        {/* Empty State or Initial 8 + Smooth Animated Expandable Dropdown */}
-        {filteredDistricts.length === 0 ? (
-          <div className="text-center py-8 px-4 bg-white rounded-2xl border border-slate-200">
-            <p className="text-sm font-semibold text-slate-700">
-              No districts match &ldquo;{searchQuery}&rdquo;
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setSearchQuery('');
-                setSelectedDivision('All');
-              }}
-              className="mt-3 px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-xl hover:bg-indigo-700 transition-colors cursor-pointer"
-            >
-              Reset District Filters
-            </button>
-          </div>
-        ) : (
-          <div>
-            {/* Always Visible Top 8 Districts Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
-              {primaryDistricts.map(dist => renderDistrictTile(dist))}
-            </div>
-
-            {/* Smooth Expandable Container for Remaining Districts */}
-            {extraDistricts.length > 0 && (
-              <div
-                className={`grid transition-all duration-300 ease-in-out ${
-                  isDropdownExpanded
-                    ? 'grid-rows-[1fr] opacity-100 mt-3'
-                    : 'grid-rows-[0fr] opacity-0 pointer-events-none'
-                }`}
-                aria-hidden={!isDropdownExpanded}
-              >
-                <div className="overflow-hidden">
-                  <div className="p-3 sm:p-4 bg-white rounded-2xl border border-slate-200 shadow-xs space-y-3">
-                    <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                      <span className="text-xs font-bold text-slate-700">
-                        Remaining {extraDistricts.length} Districts across Maharashtra
-                      </span>
-                      {!isFiltering && (
-                        <button
-                          type="button"
-                          onClick={() => setShowAllDistricts(false)}
-                          className="text-xs font-semibold text-indigo-600 hover:underline cursor-pointer"
-                        >
-                          Collapse
-                        </button>
-                      )}
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-2.5">
-                      {extraDistricts.map(dist => renderDistrictTile(dist, true))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Compact Footer Toggle / Direct Browse Link */}
-            <div className="mt-4 flex flex-col sm:flex-row items-center justify-between gap-2.5 pt-2">
-              {!isFiltering && extraDistricts.length > 0 ? (
-                <button
-                  type="button"
-                  onClick={() => setShowAllDistricts(prev => !prev)}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-700 hover:text-indigo-800 cursor-pointer"
-                >
-                  <span>
-                    {showAllDistricts
-                      ? 'Hide remaining 28 districts'
-                      : `View All ${MAHARASHTRA_DISTRICTS.length} Districts (+${extraDistricts.length} more)`}
-                  </span>
-                  <ChevronDown
-                    className={`w-4 h-4 transition-transform duration-300 ${
-                      showAllDistricts ? 'rotate-180' : 'rotate-0'
-                    }`}
-                  />
-                </button>
-              ) : (
-                <span className="text-xs text-slate-500">
-                  Showing {filteredDistricts.length} matching district{filteredDistricts.length === 1 ? '' : 's'}
-                </span>
-              )}
-
-              <button
-                type="button"
-                onClick={() => onSelectDistrict('All')}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-indigo-600 transition-colors cursor-pointer"
-              >
-                <span>Browse all Maharashtra vacancies</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
-        )}
       </div>
     </section>
   );

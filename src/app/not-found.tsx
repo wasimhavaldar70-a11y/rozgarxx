@@ -10,12 +10,12 @@ export default function NotFoundPage() {
         <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-blue-600 via-indigo-600 to-amber-500" />
 
         {/* 404 Visual badge */}
-        <div className="w-20 h-20 bg-blue-50 text-blue-600 rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-inner font-extrabold text-2xl tracking-tighter">
+        <div className="w-20 h-20 bg-blue-50 text-blue-600 rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-inner font-semibold text-2xl tracking-tighter">
           404
         </div>
 
         {/* Main Header */}
-        <h1 className="text-2xl font-bold text-slate-900 tracking-tight mb-2">
+        <h1 className="text-2xl font-semibold text-slate-900 tracking-tight mb-2">
           Page Not Found
         </h1>
         <p className="text-xs font-semibold text-blue-600 uppercase tracking-widest mb-3">

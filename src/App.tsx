@@ -25,7 +25,7 @@ import { RecruitmentRequestModal } from './components/public/RecruitmentRequestM
 import { CookieConsentBanner } from './components/common/CookieConsentBanner';
 import { RazorpayCheckoutModal } from './components/common/RazorpayCheckoutModal';
 import { supabase } from './lib/supabase';
-import { hasUnlockedCompanyAccess, maskJobForViewer } from './lib/jobAccess';
+import { hasUnlockedCompanyAccess, hasActiveCareerToolkit, maskJobForViewer } from './lib/jobAccess';
 import {
   PrivacyPolicyPage,
   TermsConditionsPage,
@@ -40,6 +40,10 @@ import {
 } from './components/public/InfoPages';
 import { ResumeBuilder } from './components/candidate/ResumeBuilder';
 import { db } from './services/db';
+import { MotionConfig } from 'motion/react';
+import { TabPanel } from './components/common/Motion';
+import { WhyRozgarX, EmployerCTA } from './components/public/HomeSections';
+import { HomeFAQ } from './components/public/HomeFAQ';
 import { Job, Company } from './types';
 
 // Helper to parse browser pathname & search params into an internal view
@@ -158,6 +162,7 @@ const MainAppContent: React.FC = () => {
   const [districtCounts, setDistrictCounts] = useState<Record<string, number>>({});
   const [jobsFetchNonce, setJobsFetchNonce] = useState(0);
   const [razorpayModalOpen, setRazorpayModalOpen] = useState(false);
+  const [jobsLoading, setJobsLoading] = useState(true);
   const [activeChatConvId, setActiveChatConvId] = useState<string | null>(null);
 
   // Search parameters for FindJobsPage
@@ -321,7 +326,7 @@ const MainAppContent: React.FC = () => {
     }
   };
 
-  // Fetch server-enforced job listings (masked before payment, unlocked after payment)
+  // Fetch server-enforced job listings (masked for anonymous visitors, full details for any logged-in user)
   React.useEffect(() => {
     let active = true;
     const fetchServerJobs = async () => {
@@ -343,6 +348,8 @@ const MainAppContent: React.FC = () => {
         }
       } catch {
         // Fallback smoothly using maskJobForViewer over seeded jobs
+      } finally {
+        if (active) setJobsLoading(false);
       }
     };
     fetchServerJobs();
@@ -371,13 +378,22 @@ const MainAppContent: React.FC = () => {
     }
   }, [unlockedCompanyAccess, serverJobs.length]);
 
+  // Company & contact details are free for any logged-in user: only anonymous visitors are asked to sign up.
   const handleRequestUnlock = () => {
+    if (!isLoggedIn || !user) {
+      setJobModalOpen(false);
+      handleOpenAuth('register_candidate');
+    }
+  };
+
+  // Optional Career Toolkit checkout (Verified Badge, Resume Builder save)
+  const handleOpenCareerToolkit = () => {
     if (!isLoggedIn || !user) {
       setJobModalOpen(false);
       handleOpenAuth('register_candidate');
       return;
     }
-    if (user.role === 'candidate' && !candidateProfile?.registrationFeePaid) {
+    if (user.role === 'candidate' && !hasActiveCareerToolkit(candidateProfile)) {
       setRazorpayModalOpen(true);
     }
   };
@@ -388,8 +404,9 @@ const MainAppContent: React.FC = () => {
       handleOpenAuth('register_candidate');
       return;
     }
-    if (user.role === 'candidate' && !candidateProfile?.registrationFeePaid) {
-      setRazorpayModalOpen(true);
+    // Chat with HR is free for every signed-in job seeker
+    if (user.role !== 'candidate') {
+      handleOpenJobDetails(job, false);
       return;
     }
     try {
@@ -421,7 +438,8 @@ const MainAppContent: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 font-sans text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900">
+    <MotionConfig reducedMotion="user">
+    <div className="min-h-screen flex flex-col bg-paper font-sans text-slate-900 antialiased selection:bg-cyan-200 selection:text-neel">
       {/* Navigation Header */}
       <Navbar
         currentView={currentView}
@@ -432,19 +450,25 @@ const MainAppContent: React.FC = () => {
 
       {/* Main View Router */}
       <main className="flex-1">
+        <TabPanel tabKey={currentView}>
         {currentView === 'home' && (
           <>
-            <Hero onSearch={handleHeroSearch} onOpenAuth={handleOpenAuth} onOpenPostJob={handleOpenPostJob} />
+            <Hero jobs={jobs} onSearch={handleHeroSearch} onOpenAuth={handleOpenAuth} onOpenPostJob={handleOpenPostJob} onSelectJob={j => handleOpenJobDetails(j, false)} />
             <LatestJobs
               jobs={jobs}
               onSelectJob={j => handleOpenJobDetails(j, false)}
               onApplyJob={j => handleOpenJobDetails(j, true)}
               onViewAllJobs={() => handleNavigate('find-jobs')}
               onRequestUnlock={handleRequestUnlock}
+              onStartHRChat={handleStartHRChat}
+              isLoading={jobsLoading}
             />
-            <PopularCategories onSelectCategory={handleSelectCategory} />
+            <PopularCategories jobs={jobs} onSelectCategory={handleSelectCategory} />
+            <WhyRozgarX />
             <PopularDistricts onSelectDistrict={handleSelectDistrict} districtCounts={districtCounts} />
             <HowItWorks onOpenAuth={handleOpenAuth} onOpenPostJob={handleOpenPostJob} />
+            <HomeFAQ />
+            <EmployerCTA onPostJob={handleOpenPostJob} onRegisterEmployer={() => handleOpenAuth('register_employer')} />
           </>
         )}
 
@@ -457,6 +481,8 @@ const MainAppContent: React.FC = () => {
             onSelectJob={j => handleOpenJobDetails(j, false)}
             onApplyJob={j => handleOpenJobDetails(j, true)}
             onRequestUnlock={handleRequestUnlock}
+            onStartHRChat={handleStartHRChat}
+            isLoading={jobsLoading}
           />
         )}
 
@@ -569,6 +595,7 @@ const MainAppContent: React.FC = () => {
         {currentView === 'grievance-redressal' && <GrievanceRedressalPage onNavigate={handleNavigate} />}
         {currentView === 'legal' && <LegalHubPage onNavigate={handleNavigate} />}
         {currentView === 'contact-us' && <ContactUsPage onNavigate={handleNavigate} />}
+        </TabPanel>
       </main>
 
       {/* Footer */}
@@ -630,6 +657,7 @@ const MainAppContent: React.FC = () => {
 
       <CookieConsentBanner onNavigate={handleNavigate} />
     </div>
+    </MotionConfig>
   );
 };
 

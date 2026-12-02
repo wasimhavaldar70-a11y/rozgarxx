@@ -107,7 +107,7 @@ export const CookieConsentBanner: React.FC<{ onNavigate?: (view: string) => void
             <Cookie className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <h4 className="text-sm font-bold text-white flex items-center gap-2 flex-wrap">
+            <h4 className="text-sm font-semibold text-white flex items-center gap-2 flex-wrap">
               <span>Your Privacy &amp; Cookie Choices</span>
               <span className="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-500/30 font-semibold whitespace-nowrap">
                 No Ad Trackers
@@ -123,7 +123,7 @@ export const CookieConsentBanner: React.FC<{ onNavigate?: (view: string) => void
                     <div className="font-semibold text-white">Essential Cookies (Always Active)</div>
                     <div className="text-slate-400 text-[11px]">Necessary for authentication, session security, and anti-CSRF protection.</div>
                   </div>
-                  <span className="text-emerald-400 text-xs font-bold shrink-0">Required</span>
+                  <span className="text-emerald-400 text-xs font-semibold shrink-0">Required</span>
                 </div>
                 <div className="flex items-center justify-between gap-3 pt-2 border-t border-slate-700/60">
                   <div>
@@ -179,7 +179,7 @@ export const CookieConsentBanner: React.FC<{ onNavigate?: (view: string) => void
           <button
             type="button"
             onClick={showSettings ? handleSaveCustom : handleAcceptAll}
-            className="col-span-2 sm:col-span-1 px-5 min-h-[44px] rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-500 shadow-md shadow-blue-600/30 transition-all whitespace-nowrap cursor-pointer"
+            className="col-span-2 sm:col-span-1 px-5 min-h-[44px] rounded-xl text-xs font-semibold text-white bg-blue-600 hover:bg-blue-500 shadow-md shadow-blue-600/30 transition-all whitespace-nowrap cursor-pointer"
           >
             {showSettings ? 'Save My Choices' : 'Accept All'}
           </button>

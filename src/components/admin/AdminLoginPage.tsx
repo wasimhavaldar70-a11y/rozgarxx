@@ -44,7 +44,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({
             <Shield className="w-8 h-8" />
           </div>
 
-          <h2 className="text-xl font-bold text-slate-900 mb-2">
+          <h2 className="text-xl font-semibold text-slate-900 mb-2">
             Administrator Access Required
           </h2>
           <p className="text-sm text-slate-600 mb-6">
@@ -183,11 +183,11 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({
               <div className="w-12 h-12 rounded-xl bg-blue-600 flex items-center justify-center shadow-lg shadow-blue-500/20">
                 <ShieldCheck className="w-6 h-6 text-white" />
               </div>
-              <span className="bg-blue-900/60 text-blue-300 text-[10px] font-bold px-2.5 py-1 rounded-full border border-blue-700/50 uppercase tracking-wider">
+              <span className="bg-blue-900/60 text-blue-300 text-[10px] font-semibold px-2.5 py-1 rounded-full border border-blue-700/50 uppercase tracking-wider">
                 RozgarX Admin Control
               </span>
             </div>
-            <h1 className="text-xl font-bold tracking-tight text-white">
+            <h1 className="text-xl font-semibold tracking-tight text-white">
               Super Admin Control Center
             </h1>
             <p className="text-xs text-slate-400 mt-1">
@@ -257,7 +257,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full min-h-[46px] py-3 px-4 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-bold text-sm rounded-xl transition-all shadow-md shadow-blue-500/20 flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full min-h-[46px] py-3 px-4 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-semibold text-sm rounded-xl transition-all shadow-md shadow-blue-500/20 flex items-center justify-center gap-2 cursor-pointer"
             >
               {isLoading ? (
                 <>

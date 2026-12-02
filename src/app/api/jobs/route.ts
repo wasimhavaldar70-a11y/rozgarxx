@@ -7,7 +7,9 @@ import { Job } from '@/src/types';
 
 function mapDbJobToAppJob(row: any, unlocked: boolean): Job {
   const rawCompanyName = row.companies?.name || row.company_name || 'Verified Maharashtra Employer';
-  const rawPhone = row.contact_phone || row.companies?.contact_phone || '';
+  // Employers can hide phone / WhatsApp per job; candidates then use in-app Chat with HR
+  const contactAllowed = row.show_contact_number !== false;
+  const rawPhone = contactAllowed ? row.contact_phone || row.companies?.contact_phone || '' : '';
   const rawEmail = row.contact_email || row.companies?.contact_email || '';
   const wa = unlocked ? formatWhatsAppNumber(rawPhone) : { waDigits: '', displayPhone: '', isValid: false };
 
@@ -15,7 +17,7 @@ function mapDbJobToAppJob(row: any, unlocked: boolean): Job {
     id: String(row.id),
     employerId: unlocked ? String(row.employer_id || '') : '',
     companyId: unlocked ? String(row.company_id || '') : `locked_${row.id}`,
-    companyName: unlocked ? rawCompanyName : 'Verified Maharashtra Employer (Locked)',
+    companyName: unlocked ? rawCompanyName : 'Verified Maharashtra Employer (sign up free to view)',
     companyLogo: unlocked ? row.companies?.logo_url || undefined : undefined,
     title: String(row.title || ''),
     category: String(row.category || 'General'),
@@ -48,7 +50,8 @@ function mapDbJobToAppJob(row: any, unlocked: boolean): Job {
     applicationCount: Number(row.application_count ?? 0),
     createdAt: String(row.created_at || new Date().toISOString()),
     updatedAt: String(row.updated_at || row.created_at || new Date().toISOString()),
-    isRestrictedLocked: !unlocked
+    isRestrictedLocked: !unlocked,
+    showContactNumber: contactAllowed
   };
 }
 
@@ -70,7 +73,7 @@ function redactSeedJob(job: Job, unlocked: boolean): Job {
     ...job,
     employerId: '',
     companyId: `locked_${job.id}`,
-    companyName: 'Verified Maharashtra Employer (Locked)',
+    companyName: 'Verified Maharashtra Employer (sign up free to view)',
     companyLogo: undefined,
     companyVerified: false,
     district: 'Maharashtra (Locked)',
@@ -83,11 +86,16 @@ function redactSeedJob(job: Job, unlocked: boolean): Job {
   };
 }
 
+function isExpired(expiresAt?: string | null): boolean {
+  return Boolean(expiresAt && new Date(expiresAt).getTime() <= Date.now());
+}
+
 /**
  * GET /api/jobs
- * Server-enforced Paid Access endpoint.
- * Unregistered/unpaid users receive ONLY job title, description, salary range, required skills,
- * requirements, and job type — NEVER company name, address, location, HR phone, or WhatsApp.
+ * Server-enforced access endpoint.
+ * Anonymous visitors receive ONLY job title, description, salary range, required skills,
+ * requirements, and job type — never company name, address, location, HR phone, or WhatsApp.
+ * Any logged-in, non-suspended user (free account) receives full details. No payment required.
  */
 export async function GET(req: NextRequest) {
   try {
@@ -100,6 +108,7 @@ export async function GET(req: NextRequest) {
 
     let callerUserId: string | null = null;
     let isPaidStudent = false;
+    let hasFreeAccountAccess = false;
     let isSuperAdmin = false;
     let currentEmployerId: string | null = null;
 
@@ -112,14 +121,16 @@ export async function GET(req: NextRequest) {
           supabaseAdmin.from('profiles').select('role').eq('id', callerUserId).maybeSingle(),
           supabaseAdmin
             .from('candidates')
-            .select('id, registration_fee_paid, is_suspended')
+            .select('id, registration_fee_paid, registration_expires_at, is_suspended')
             .eq('profile_id', callerUserId)
             .maybeSingle(),
           supabaseAdmin.from('employers').select('id').eq('profile_id', callerUserId).maybeSingle()
         ]);
 
         isSuperAdmin = prof?.role === 'super_admin';
-        isPaidStudent = Boolean(cand?.registration_fee_paid) && !Boolean(cand?.is_suspended);
+        isPaidStudent = Boolean(cand?.registration_fee_paid) && !Boolean(cand?.is_suspended) && !isExpired(cand?.registration_expires_at);
+        // Free access model: any logged-in, non-suspended user sees full company & contact details
+        hasFreeAccountAccess = !Boolean(cand?.is_suspended);
         currentEmployerId = emp?.id || null;
       }
     }
@@ -132,11 +143,7 @@ export async function GET(req: NextRequest) {
     const { data: dbJobs, error: jobsErr } = await supabaseAdmin
       .from('jobs')
       .select(`
-        id, employer_id, company_id, title, category, description, responsibilities,
-        required_skills, education_requirement, experience_min_years, experience_max_years,
-        salary_min, salary_max, salary_type, vacancies, job_type, work_mode,
-        district, city, address, application_deadline, validity_days, expires_at, contact_email, contact_phone, status,
-        is_featured, featured_until, view_count, application_count, created_at, updated_at,
+        *,
         companies ( id, name, logo_url, verification_status, district, city, address, contact_email, contact_phone )
       `)
       .eq('status', 'approved')
@@ -165,7 +172,7 @@ export async function GET(req: NextRequest) {
     // Build masked or unlocked DB jobs
     const mappedDbJobs: Job[] = rawDbRows.map((row) => {
       const unlocked =
-        isPaidStudent ||
+        hasFreeAccountAccess ||
         isSuperAdmin ||
         Boolean(currentEmployerId && row.employer_id === currentEmployerId);
       return mapDbJobToAppJob(row, unlocked);
@@ -182,7 +189,7 @@ export async function GET(req: NextRequest) {
       if (seedJob.district) {
         districtCounts[seedJob.district] = (districtCounts[seedJob.district] || 0) + 1;
       }
-      const unlocked = isPaidStudent || isSuperAdmin;
+      const unlocked = hasFreeAccountAccess || isSuperAdmin;
       extraSeedJobs.push(redactSeedJob(seedJob, unlocked));
     }
 
@@ -217,7 +224,7 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      accessUnlocked: isPaidStudent || isSuperAdmin,
+      accessUnlocked: hasFreeAccountAccess || isSuperAdmin,
       isPaidStudent,
       isSuperAdmin,
       jobs: filteredJobs,

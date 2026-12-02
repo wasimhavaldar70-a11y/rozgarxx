@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { SuccessBurst, DrawCheck } from './Motion';
 import {
   X,
   ShieldCheck,
@@ -257,7 +258,7 @@ export const RazorpayCheckoutModal: React.FC<RazorpayCheckoutModalProps> = ({
             email: initData.candidate?.email || candidateEmail || '',
             contact: initData.candidate?.contact || candidateMobile || ''
           },
-          theme: { color: '#4f46e5' },
+          theme: { color: '#0e6b6b' },
           handler: async (response: {
             razorpay_order_id: string;
             razorpay_payment_id: string;
@@ -272,7 +273,7 @@ export const RazorpayCheckoutModal: React.FC<RazorpayCheckoutModalProps> = ({
           modal: {
             ondismiss: async () => {
               await recordOrderFailure(initData.orderId, 'cancelled', 'Checkout closed by student before payment.');
-              setErrorMsg('Payment was cancelled before completion. Paid company details remain locked.');
+              setErrorMsg('Payment was cancelled. No money was taken. You can still browse and apply to jobs for free.');
               setStep('error');
               onPaymentFailure?.('Payment cancelled.');
             }
@@ -302,7 +303,7 @@ export const RazorpayCheckoutModal: React.FC<RazorpayCheckoutModalProps> = ({
     setVerifying(true);
     await recordOrderFailure(orderData.orderId, 'failed', 'Simulated gateway failure / insufficient funds.');
     setVerifying(false);
-    const msg = 'Payment failed at Razorpay gateway. Your paid access has NOT been unlocked.';
+    const msg = 'Payment failed at Razorpay gateway. Your Career Toolkit was not activated. If money was deducted, Razorpay will auto-refund it.';
     setErrorMsg(msg);
     setStep('error');
     onPaymentFailure?.(msg);
@@ -316,8 +317,8 @@ export const RazorpayCheckoutModal: React.FC<RazorpayCheckoutModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-slate-900/65 backdrop-blur-sm">
-      <div className="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+    <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-neel/70 backdrop-blur-sm animate-backdrop-in">
+      <div className="animate-modal-in bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
         {/* Header */}
         <div className="bg-gradient-to-r from-indigo-600 to-violet-700 px-5 py-4 flex items-center justify-between text-white">
           <div className="flex items-center gap-2.5">
@@ -325,7 +326,7 @@ export const RazorpayCheckoutModal: React.FC<RazorpayCheckoutModalProps> = ({
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-bold text-sm sm:text-base leading-tight">{ANNUAL_PASS_PLAN_NAME}</h3>
+              <h3 className="font-semibold text-sm sm:text-base leading-tight">{ANNUAL_PASS_PLAN_NAME}</h3>
               <p className="text-[11px] text-indigo-100">1-Year Validity • Digital Tools + Verified Profile • Incl. 18% GST</p>
             </div>
           </div>
@@ -344,8 +345,8 @@ export const RazorpayCheckoutModal: React.FC<RazorpayCheckoutModalProps> = ({
           {step === 'breakdown' && (
             <div className="space-y-4">
               <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  Tax Invoice Breakdown (1-Year Pass)
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  Tax Invoice Breakdown (1 Year)
                 </p>
                 <div className="flex justify-between text-xs sm:text-sm text-slate-700">
                   <span>{ANNUAL_PASS_PLAN_NAME}</span>
@@ -356,13 +357,13 @@ export const RazorpayCheckoutModal: React.FC<RazorpayCheckoutModalProps> = ({
                   <span className="font-semibold">{formatInr(STUDENT_GST_AMOUNT_INR)}</span>
                 </div>
                 <div className="border-t border-slate-200 pt-2 flex justify-between items-center">
-                  <span className="text-sm font-bold text-slate-900">Total Payable</span>
-                  <span className="text-xl font-extrabold text-indigo-700">{formatInr(STUDENT_TOTAL_PAYABLE_INR)}</span>
+                  <span className="text-sm font-semibold text-slate-900">Total Payable</span>
+                  <span className="text-xl font-semibold text-indigo-700">{formatInr(STUDENT_TOTAL_PAYABLE_INR)}</span>
                 </div>
               </div>
 
               <div className="bg-indigo-50/70 border border-indigo-100 rounded-xl p-3 text-[11px] text-indigo-900 space-y-1">
-                <p className="font-bold flex items-center gap-1.5">
+                <p className="font-semibold flex items-center gap-1.5">
                   <Lock className="w-3.5 h-3.5 text-indigo-600 shrink-0" /> Instant Digital Value Delivered Upon Activation:
                 </p>
                 <ul className="space-y-1 text-indigo-800 pl-4 list-disc">
@@ -374,7 +375,7 @@ export const RazorpayCheckoutModal: React.FC<RazorpayCheckoutModalProps> = ({
 
               {/* Ironclad Pre-Payment Disclaimers & Consent Audit */}
               <div className="bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 space-y-2.5 text-[11px] text-slate-700">
-                <p className="font-bold text-amber-950 uppercase tracking-wide text-[10px]">
+                <p className="font-semibold text-amber-950 uppercase tracking-wide text-[10px]">
                   Mandatory Pre-Payment Declarations (IP &amp; Timestamp Logged):
                 </p>
 
@@ -389,7 +390,7 @@ export const RazorpayCheckoutModal: React.FC<RazorpayCheckoutModalProps> = ({
                     className="w-4 h-4 mt-0.5 rounded text-indigo-600 border-slate-300 shrink-0"
                   />
                   <span>
-                    <strong>I Agree (No Job Guarantee):</strong> RozgarX is an online job-board technology platform, not a recruitment agency. Paying {formatInr(STUDENT_TOTAL_PAYABLE_INR)} grants platform access &amp; digital tools only; it does not guarantee an interview or job offer.
+                    <strong>I Agree (No Job Guarantee):</strong> RozgarX is an online job-board technology platform, not a recruitment agency. Searching and applying for jobs is free. Paying {formatInr(STUDENT_TOTAL_PAYABLE_INR)} buys optional digital tools only; it does not guarantee an interview or job offer or improve my chances of selection.
                   </span>
                 </label>
 
@@ -419,10 +420,10 @@ export const RazorpayCheckoutModal: React.FC<RazorpayCheckoutModalProps> = ({
                     className="w-4 h-4 mt-0.5 rounded text-indigo-600 border-slate-300 shrink-0"
                   />
                   <span>
-                    <strong>I Agree (Non-Refundable Digital Pass &amp; Legal Terms):</strong> I accept the{' '}
+                    <strong>I Agree (Refund Policy &amp; Legal Terms):</strong> I accept the{' '}
                     <a href="/terms-conditions" target="_blank" rel="noopener noreferrer" className="text-indigo-700 underline font-semibold">Terms</a>,{' '}
                     <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" className="text-indigo-700 underline font-semibold">Privacy Policy</a>, and{' '}
-                    <a href="/refund-policy" target="_blank" rel="noopener noreferrer" className="text-indigo-700 underline font-semibold">Refund Policy</a>. Once activated, instant digital pass access is non-refundable except for duplicate/technical errors.
+                    <a href="/refund-policy" target="_blank" rel="noopener noreferrer" className="text-indigo-700 underline font-semibold">Refund Policy</a>. Once activated, the Career Toolkit is non-refundable except for duplicate/technical errors.
                   </span>
                 </label>
               </div>
@@ -438,12 +439,12 @@ export const RazorpayCheckoutModal: React.FC<RazorpayCheckoutModalProps> = ({
                 type="button"
                 disabled={!allConsented}
                 onClick={handleStartCheckout}
-                className="w-full py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 disabled:from-slate-300 disabled:to-slate-300 disabled:cursor-not-allowed text-white font-bold text-sm shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 transition-all cursor-pointer"
+                className="w-full py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 disabled:from-slate-300 disabled:to-slate-300 disabled:cursor-not-allowed text-white font-semibold text-sm shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 transition-all cursor-pointer"
               >
                 <CreditCard className="w-4 h-4" />
                 {allConsented
-                  ? `Activate Pass & Pay ${formatInr(STUDENT_TOTAL_PAYABLE_INR)}`
-                  : 'Tick All 3 Agreements Above to Unlock Payment'}
+                  ? `Pay ${formatInr(STUDENT_TOTAL_PAYABLE_INR)} for Career Toolkit`
+                  : 'Tick all 3 agreements above to continue'}
               </button>
               <button
                 type="button"
@@ -462,7 +463,7 @@ export const RazorpayCheckoutModal: React.FC<RazorpayCheckoutModalProps> = ({
           {step === 'processing' && (
             <div className="py-10 text-center space-y-3">
               <Loader2 className="w-10 h-10 text-indigo-600 animate-spin mx-auto" />
-              <p className="text-sm font-bold text-slate-800">Initiating Razorpay Secure Order...</p>
+              <p className="text-sm font-semibold text-slate-800">Initiating Razorpay Secure Order...</p>
               <p className="text-xs text-slate-500">Creating verified server order for {formatInr(STUDENT_TOTAL_PAYABLE_INR)}</p>
             </div>
           )}
@@ -472,12 +473,12 @@ export const RazorpayCheckoutModal: React.FC<RazorpayCheckoutModalProps> = ({
             <div className="space-y-4">
               <div className="flex items-center justify-between bg-slate-900 text-white px-4 py-3 rounded-xl">
                 <div>
-                  <p className="text-[10px] uppercase tracking-wider text-amber-300 font-bold">Razorpay Test Mode</p>
-                  <p className="text-xs text-slate-300 font-mono truncate max-w-[200px]">{orderData.orderId}</p>
+                  <p className="text-[10px] uppercase tracking-wider text-amber-300 font-semibold">Razorpay Test Mode</p>
+                  <p className="text-xs text-slate-300 tabular-nums truncate max-w-[200px]">{orderData.orderId}</p>
                 </div>
                 <div className="text-right">
                   <p className="text-[11px] text-slate-300">Payable</p>
-                  <p className="text-lg font-extrabold text-white">{formatInr(STUDENT_TOTAL_PAYABLE_INR)}</p>
+                  <p className="text-lg font-semibold text-white">{formatInr(STUDENT_TOTAL_PAYABLE_INR)}</p>
                 </div>
               </div>
 
@@ -494,7 +495,7 @@ export const RazorpayCheckoutModal: React.FC<RazorpayCheckoutModalProps> = ({
                       key={tab.id}
                       type="button"
                       onClick={() => setPaymentMethodTab(tab.id)}
-                      className={`py-2.5 px-2 rounded-xl border text-xs font-bold flex flex-col items-center gap-1 transition-all cursor-pointer ${
+                      className={`py-2.5 px-2 rounded-xl border text-xs font-semibold flex flex-col items-center gap-1 transition-all cursor-pointer ${
                         active
                           ? 'bg-indigo-50 border-indigo-500 text-indigo-700'
                           : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
@@ -527,7 +528,7 @@ export const RazorpayCheckoutModal: React.FC<RazorpayCheckoutModalProps> = ({
                     paymentId: `pay_sandbox_${Date.now().toString(36)}`
                   })
                 }
-                className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-semibold text-sm shadow-md flex items-center justify-center gap-2 cursor-pointer"
               >
                 {verifying ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
                 {verifying ? 'Verifying on Server...' : `Confirm & Pay ${formatInr(STUDENT_TOTAL_PAYABLE_INR)}`}
@@ -538,7 +539,7 @@ export const RazorpayCheckoutModal: React.FC<RazorpayCheckoutModalProps> = ({
                   type="button"
                   disabled={verifying}
                   onClick={handleSandboxFail}
-                  className="py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer"
+                  className="py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold cursor-pointer"
                 >
                   Simulate Failure
                 </button>
@@ -546,7 +547,7 @@ export const RazorpayCheckoutModal: React.FC<RazorpayCheckoutModalProps> = ({
                   type="button"
                   disabled={verifying}
                   onClick={handleSandboxCancel}
-                  className="py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs font-bold cursor-pointer"
+                  className="py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs font-semibold cursor-pointer"
                 >
                   Cancel Payment
                 </button>
@@ -556,12 +557,11 @@ export const RazorpayCheckoutModal: React.FC<RazorpayCheckoutModalProps> = ({
 
           {/* Success Receipt */}
           {step === 'success' && (
-            <div className="py-4 text-center space-y-4">
-              <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
-                <CheckCircle2 className="w-8 h-8" />
-              </div>
+            <div className="relative py-4 text-center space-y-4">
+              <SuccessBurst show />
+              <DrawCheck className="w-16 h-16 text-emerald-600 mx-auto" />
               <div>
-                <h4 className="text-lg font-extrabold text-slate-900">Annual Pass &amp; Digital Tools Activated!</h4>
+                <h4 className="text-lg font-semibold text-slate-900">Career Toolkit Activated!</h4>
                 <p className="text-xs text-slate-600 mt-1">
                   <strong>{ANNUAL_PASS_PLAN_NAME}</strong> ({formatInr(STUDENT_TOTAL_PAYABLE_INR)} incl. 18% GST) verified on server. Invoice logged for {candidateEmail || 'your account'}.
                 </p>
@@ -570,20 +570,20 @@ export const RazorpayCheckoutModal: React.FC<RazorpayCheckoutModalProps> = ({
                 <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-left space-y-1">
                   <div className="flex justify-between">
                     <span className="text-slate-500 flex items-center gap-1"><Receipt className="w-3.5 h-3.5" /> Invoice No:</span>
-                    <span className="font-mono font-bold text-slate-900">{receiptInfo.receiptNumber}</span>
+                    <span className="tabular-nums font-semibold text-slate-900">{receiptInfo.receiptNumber}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-500">Badge &amp; Tools:</span>
-                    <span className="font-bold text-emerald-700">Verified Pass Active (1 Year)</span>
+                    <span className="font-semibold text-emerald-700">Career Toolkit Active (1 Year)</span>
                   </div>
                 </div>
               )}
               <button
                 type="button"
                 onClick={onClose}
-                className="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm cursor-pointer"
+                className="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm cursor-pointer"
               >
-                Explore Unlocked Companies &amp; HR Chat
+                Go to my dashboard
               </button>
             </div>
           )}
@@ -595,7 +595,7 @@ export const RazorpayCheckoutModal: React.FC<RazorpayCheckoutModalProps> = ({
                 <AlertCircle className="w-7 h-7" />
               </div>
               <div>
-                <h4 className="text-base font-bold text-slate-900">Payment Not Completed</h4>
+                <h4 className="text-base font-semibold text-slate-900">Payment Not Completed</h4>
                 <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-2.5 mt-2">
                   {errorMsg || 'Transaction could not be verified.'}
                 </p>
@@ -604,14 +604,14 @@ export const RazorpayCheckoutModal: React.FC<RazorpayCheckoutModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setStep('breakdown')}
-                  className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs cursor-pointer"
+                  className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs cursor-pointer"
                 >
                   Retry Payment
                 </button>
                 <button
                   type="button"
                   onClick={onClose}
-                  className="flex-1 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs cursor-pointer"
+                  className="flex-1 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold text-xs cursor-pointer"
                 >
                   Close
                 </button>

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { SuccessBurst, DrawCheck } from '../common/Motion';
 import {
   X,
   MapPin,
@@ -101,10 +102,10 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
 
   const locationDisplay = hasAccess
     ? getJobLocationDisplay(job)
-    : 'Location Protected (Unlock with ₹199 + 18% GST)';
+    : 'Location hidden (sign up free to view)';
   const companyDisplay = hasAccess
     ? job.companyName
-    : 'Protected Employer (Register to View)';
+    : 'Employer hidden (sign up free to view)';
   const postedDate = formatNumericDate(job.createdAt || '2026-11-16');
 
   // Derive smart attributes matching user screenshot
@@ -129,7 +130,6 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
   const waInfo = hasAccess
     ? formatWhatsAppNumber(job.whatsappNumber || job.contactPhone)
     : { waDigits: '', displayPhone: '', isValid: false };
-  const isUnpaidCandidate = Boolean(isLoggedIn && user?.role === 'candidate' && !candidateProfile?.registrationFeePaid);
 
   const handleWhatsApp = () => {
     if (!hasAccess) {
@@ -164,14 +164,6 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
     e.preventDefault();
     if (!isLoggedIn || !user) {
       onOpenAuth('login');
-      return;
-    }
-
-    if (isUnpaidCandidate) {
-      setErrorMsg(
-        'An active ₹199 + 18% GST (₹234.82) Annual Platform Access & Profile Verification Pass is required to apply and connect directly with employers.'
-      );
-      onRequestUnlock?.();
       return;
     }
 
@@ -239,14 +231,14 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/65 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-neel/70 backdrop-blur-xs animate-backdrop-in"
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={job.title}
         onClick={e => e.stopPropagation()}
-        className="relative w-full max-w-3xl bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-0 sm:my-6 max-h-[92dvh] sm:max-h-[90dvh] flex flex-col overscroll-contain"
+        className="animate-modal-in relative w-full max-w-3xl bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-0 sm:my-6 max-h-[92dvh] sm:max-h-[90dvh] flex flex-col overscroll-contain"
       >
         
         {/* JSON-LD Schema for Google Search Indexing (omits restricted org/location when locked) */}
@@ -302,22 +294,26 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
         <div className="p-4 sm:p-6 border-b border-slate-200/90 bg-white shrink-0">
           <div className="flex items-start justify-between gap-3">
             <div className="flex-1 min-w-0">
-              <h2 className="text-xl sm:text-3xl font-extrabold text-blue-600 tracking-tight leading-snug break-words">
+              <h2 className="text-xl sm:text-3xl font-semibold text-blue-600 tracking-tight leading-snug break-words">
                 {job.title}
               </h2>
-              <div className="text-base sm:text-xl font-bold text-slate-900 mt-1">
+              <div className="text-base sm:text-xl font-semibold text-slate-900 mt-1">
                 Rs. {job.salaryMin.toLocaleString('en-IN')} - Rs. {job.salaryMax.toLocaleString('en-IN')}
               </div>
 
               {/* Badges Bar below salary */}
               <div className="flex items-center gap-2 mt-2.5 flex-wrap">
-                <span className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-full bg-amber-50 border border-amber-300 text-amber-700 text-xs font-bold shadow-2xs">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-500 fill-amber-400" />
-                  <span>New</span>
-                </span>
-                <span className="inline-flex items-center px-2.5 sm:px-3 py-1 rounded-full bg-rose-50 border border-rose-300 text-rose-700 text-xs font-bold shadow-2xs">
-                  Apply First
-                </span>
+                {job.createdAt && Date.now() - new Date(job.createdAt).getTime() < 7 * 86400000 && (
+                  <span className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-full bg-amber-50 border border-amber-300 text-amber-700 text-xs font-semibold shadow-2xs">
+                    <Sparkles className="w-3.5 h-3.5 text-amber-500 fill-amber-400" />
+                    <span>New</span>
+                  </span>
+                )}
+                {(job.applicationCount ?? 0) < 5 && (
+                  <span className="inline-flex items-center px-2.5 sm:px-3 py-1 rounded-full bg-rose-50 border border-rose-300 text-rose-700 text-xs font-semibold shadow-2xs">
+                    Few applicants so far
+                  </span>
+                )}
                 {job.companyVerified && (
                   <span className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold shadow-2xs">
                     <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
@@ -329,51 +325,6 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
 
             {/* Top Right Action Buttons (Desktop quick links + always visible 44px Close button) */}
             <div className="flex items-center gap-2 shrink-0">
-              {hasAccess ? (
-                <>
-                  {onStartHRChat && (
-                    <button
-                      type="button"
-                      onClick={() => onStartHRChat(job)}
-                      className="hidden sm:inline-flex items-center gap-1.5 px-3.5 min-h-[40px] rounded-full border border-indigo-500 text-indigo-700 bg-indigo-50 hover:bg-indigo-100 font-bold text-xs transition-colors shadow-2xs cursor-pointer"
-                      title="Direct Chat with Company HR"
-                    >
-                      <MessageSquare className="w-3.5 h-3.5" />
-                      <span>Chat with HR</span>
-                    </button>
-                  )}
-
-                  {waInfo.isValid && (
-                    <button
-                      type="button"
-                      onClick={handleWhatsApp}
-                      className="hidden sm:inline-flex items-center gap-1.5 px-3.5 min-h-[40px] rounded-full border border-emerald-500 text-emerald-700 bg-emerald-50/70 hover:bg-emerald-100 font-bold text-xs transition-colors shadow-2xs cursor-pointer"
-                      title="Chat with Employer on WhatsApp"
-                    >
-                      <WhatsAppIcon className="w-4 h-4 text-emerald-600" />
-                      <span>Chat on WhatsApp</span>
-                    </button>
-                  )}
-
-                  {waInfo.isValid && (
-                    <button
-                      type="button"
-                      onClick={handleCall}
-                      className="hidden sm:inline-flex items-center gap-1.5 px-4 min-h-[40px] rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-bold text-xs transition-all shadow-2xs cursor-pointer"
-                      title="Call Employer Directly"
-                    >
-                      <Phone className="w-3.5 h-3.5 fill-current" />
-                      <span>Call</span>
-                    </button>
-                  )}
-                </>
-              ) : (
-                <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 font-bold text-xs">
-                  <Lock className="w-3.5 h-3.5 text-amber-600" />
-                  <span>Contacts Locked</span>
-                </span>
-              )}
-
               <button
                 type="button"
                 onClick={onClose}
@@ -401,9 +352,9 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
                     onRequestUnlock?.();
                   }
                 }}
-                className="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs whitespace-nowrap cursor-pointer shrink-0"
+                className="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs whitespace-nowrap cursor-pointer shrink-0"
               >
-                Unlock for ₹234.82
+                Sign Up Free
               </button>
             </div>
           )}
@@ -475,7 +426,7 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
           {/* SECTION 1: SHIFT TIMINGS & ADDRESS CARDS (Matching Image 2) */}
           <div className="bg-slate-50/80 rounded-2xl border border-slate-200/80 p-4 sm:p-5 space-y-3.5">
             <div>
-              <div className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+              <div className="text-xs font-semibold text-slate-900 flex items-center gap-1.5">
                 <Clock className="w-4 h-4 text-blue-600" />
                 <span>Job Timings</span>
               </div>
@@ -485,7 +436,7 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
             </div>
 
             <div className="border-t border-slate-200/60 pt-3">
-              <div className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+              <div className="text-xs font-semibold text-slate-900 flex items-center gap-1.5">
                 <Calendar className="w-4 h-4 text-amber-600" />
                 <span>Interview Timings</span>
               </div>
@@ -495,7 +446,7 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
             </div>
 
             <div className="border-t border-slate-200/60 pt-3">
-              <div className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+              <div className="text-xs font-semibold text-slate-900 flex items-center gap-1.5">
                 <MapPin className="w-4 h-4 text-emerald-600" />
                 <span>Job Address</span>
               </div>
@@ -510,7 +461,7 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
             <div className="bg-blue-50/70 p-5 rounded-2xl border border-blue-200 space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="font-bold text-slate-900 text-sm">
+                  <h3 className="font-semibold text-slate-900 text-sm">
                     Submit Job Application
                   </h3>
                   <p className="text-xs text-slate-500">
@@ -534,9 +485,11 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
               )}
 
               {successMsg && (
-                <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs rounded-xl flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
-                  <span>{successMsg}</span>
+                <div className="relative p-5 bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-2xl flex flex-col items-center text-center gap-2">
+                  <SuccessBurst show />
+                  <DrawCheck className="w-14 h-14 text-emerald-600" />
+                  <p className="font-display text-xl font-semibold">Application sent</p>
+                  <p className="text-sm text-emerald-800">{successMsg}</p>
                 </div>
               )}
 
@@ -638,50 +591,50 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
 
           {/* SECTION 2: STRUCTURED JOB ATTRIBUTES LIST */}
           <div className="space-y-3">
-            <h3 className="font-bold text-slate-900 text-base">Job Description</h3>
+            <h3 className="font-semibold text-slate-900 text-base">Job Description</h3>
 
             <div className="divide-y divide-slate-100 text-xs sm:text-[13px] text-slate-700">
               <div className="py-2.5 flex flex-col sm:flex-row sm:items-start justify-between gap-1 sm:gap-4">
-                <span className="font-bold text-slate-800 sm:min-w-[170px] shrink-0">Salary Range :</span>
+                <span className="font-semibold text-slate-800 sm:min-w-[170px] shrink-0">Salary Range :</span>
                 <span className="text-slate-600 flex-1">
                   Rs. {job.salaryMin.toLocaleString('en-IN')} - Rs. {job.salaryMax.toLocaleString('en-IN')} , based on skills, experience, and interview performance
                 </span>
               </div>
 
               <div className="py-2.5 flex flex-col sm:flex-row sm:items-start justify-between gap-1 sm:gap-4">
-                <span className="font-bold text-slate-800 sm:min-w-[170px] shrink-0">Educational Requirement :</span>
+                <span className="font-semibold text-slate-800 sm:min-w-[170px] shrink-0">Educational Requirement :</span>
                 <span className="text-slate-600 flex-1">{educationDisplay}</span>
               </div>
 
               <div className="py-2.5 flex flex-col sm:flex-row sm:items-start justify-between gap-1 sm:gap-4">
-                <span className="font-bold text-slate-800 sm:min-w-[170px] shrink-0">Work Arrangement :</span>
+                <span className="font-semibold text-slate-800 sm:min-w-[170px] shrink-0">Work Arrangement :</span>
                 <span className="text-slate-600 flex-1">
                   {job.workMode === 'Office' ? 'Work From Office' : job.workMode}
                 </span>
               </div>
 
               <div className="py-2.5 flex flex-col sm:flex-row sm:items-start justify-between gap-1 sm:gap-4">
-                <span className="font-bold text-slate-800 sm:min-w-[170px] shrink-0">Gender Preference :</span>
+                <span className="font-semibold text-slate-800 sm:min-w-[170px] shrink-0">Gender Preference :</span>
                 <span className="text-slate-600 flex-1">{genderPreferenceDisplay}</span>
               </div>
 
               <div className="py-2.5 flex flex-col sm:flex-row sm:items-start justify-between gap-1 sm:gap-4">
-                <span className="font-bold text-slate-800 sm:min-w-[170px] shrink-0">Skills Requirement :</span>
+                <span className="font-semibold text-slate-800 sm:min-w-[170px] shrink-0">Skills Requirement :</span>
                 <span className="text-slate-600 flex-1">{skillsRequirementDisplay}</span>
               </div>
 
               <div className="py-2.5 flex flex-col sm:flex-row sm:items-start justify-between gap-1 sm:gap-4">
-                <span className="font-bold text-slate-800 sm:min-w-[170px] shrink-0">Experience Requirement :</span>
+                <span className="font-semibold text-slate-800 sm:min-w-[170px] shrink-0">Experience Requirement :</span>
                 <span className="text-slate-600 flex-1">{experienceDisplay}</span>
               </div>
 
               <div className="py-2.5 flex flex-col sm:flex-row sm:items-start justify-between gap-1 sm:gap-4">
-                <span className="font-bold text-slate-800 sm:min-w-[170px] shrink-0">Location :</span>
+                <span className="font-semibold text-slate-800 sm:min-w-[170px] shrink-0">Location :</span>
                 <span className="text-slate-600 flex-1">{locationDisplay}</span>
               </div>
 
               <div className="py-2.5 flex flex-col sm:flex-row sm:items-start justify-between gap-1 sm:gap-4">
-                <span className="font-bold text-slate-800 sm:min-w-[170px] shrink-0">Working Hours :</span>
+                <span className="font-semibold text-slate-800 sm:min-w-[170px] shrink-0">Working Hours :</span>
                 <span className="text-slate-600 flex-1">{jobTimingsDisplay}</span>
               </div>
             </div>
@@ -689,7 +642,7 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
 
           {/* SECTION 3: ADDITIONAL INFO (Matching Image 2) */}
           <div className="space-y-2 pt-2">
-            <h4 className="font-bold text-slate-900 text-sm">Additional Info</h4>
+            <h4 className="font-semibold text-slate-900 text-sm">Additional Info</h4>
             <p className="text-xs text-slate-600 leading-relaxed bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
               {additionalInfoDisplay}
             </p>
@@ -697,7 +650,7 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
 
           {/* SECTION 4: MORE INFO ABOUT THIS JOB (Matching Image 2) */}
           <div className="space-y-3 pt-2">
-            <h4 className="font-bold text-slate-900 text-sm">
+            <h4 className="font-semibold text-slate-900 text-sm">
               More info about {job.title} Job :
             </h4>
             
@@ -707,7 +660,7 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
 
             {job.responsibilities && job.responsibilities.length > 0 && (
               <div className="space-y-2 pt-1">
-                <span className="text-xs font-bold text-slate-800 block">Daily Work Tasks:</span>
+                <span className="text-xs font-semibold text-slate-800 block">Daily Work Tasks:</span>
                 <ul className="space-y-1.5 text-xs text-slate-600 list-disc pl-5">
                   {job.responsibilities.map((r, i) => (
                     <li key={i}>{r}</li>
@@ -718,7 +671,7 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
 
             {job.requiredSkills && job.requiredSkills.length > 0 && (
               <div className="pt-2">
-                <span className="text-xs font-bold text-slate-800 block mb-2">Key Skills:</span>
+                <span className="text-xs font-semibold text-slate-800 block mb-2">Key Skills:</span>
                 <div className="flex flex-wrap gap-2">
                   {job.requiredSkills.map((s, i) => (
                     <span
@@ -760,49 +713,49 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
           <div className="p-3.5 bg-emerald-50/70 rounded-2xl border border-emerald-200/70 text-xs text-emerald-900 flex items-center justify-between gap-3">
             <span className="flex items-center gap-2 font-medium">
               <HeartHandshake className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span>Direct Candidate Application • Zero Placement Fees • Verified Employers</span>
+              <span>Free to Apply • No Placement Fees • Verified Employers</span>
             </span>
-            <span className="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full shrink-0">
+            <span className="text-[10px] font-semibold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full shrink-0">
               Verified
             </span>
           </div>
         </div>
 
-        {/* FOOTER BAR (Quick Apply, WhatsApp, Call, HR Chat / Unlock) */}
+        {/* FOOTER BAR (Chat with HR first, optional WhatsApp/Call, Apply) */}
         <div className="px-4 sm:px-6 pt-3.5 pb-[calc(0.875rem+env(safe-area-inset-bottom))] sm:py-4 border-t border-slate-200 bg-slate-50 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3 shrink-0">
           {hasAccess ? (
             <>
-              <div className="grid grid-cols-2 sm:flex items-center gap-2">
+              <div className="flex items-center gap-2">
+                {onStartHRChat && user?.role !== 'employer' && user?.role !== 'super_admin' && (
+                  <button
+                    type="button"
+                    onClick={() => onStartHRChat(job)}
+                    className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-5 min-h-[44px] rounded-full bg-gradient-hero text-white font-medium text-sm shadow-[0_10px_24px_-10px_rgba(124,58,237,0.7)] whitespace-nowrap cursor-pointer"
+                  >
+                    <MessageSquare className="w-4 h-4 shrink-0" />
+                    <span>Chat with HR</span>
+                  </button>
+                )}
                 {waInfo.isValid && (
                   <button
                     type="button"
                     onClick={handleWhatsApp}
-                    className="inline-flex items-center justify-center gap-1.5 px-3.5 min-h-[44px] sm:min-h-[40px] rounded-xl border border-emerald-500 text-emerald-700 bg-white hover:bg-emerald-50 font-bold text-xs transition-colors shadow-2xs whitespace-nowrap cursor-pointer"
+                    aria-label="WhatsApp the HR"
+                    title="WhatsApp the HR"
+                    className="w-11 h-11 inline-flex items-center justify-center rounded-full border border-line text-emerald-600 hover:border-emerald-400 hover:bg-emerald-50 transition-colors cursor-pointer shrink-0"
                   >
-                    <WhatsAppIcon className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <span>Chat on WhatsApp</span>
+                    <WhatsAppIcon className="w-4 h-4" />
                   </button>
                 )}
-
                 {waInfo.isValid && (
                   <button
                     type="button"
                     onClick={handleCall}
-                    className="inline-flex items-center justify-center gap-1.5 px-4 min-h-[44px] sm:min-h-[40px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-all shadow-2xs whitespace-nowrap cursor-pointer"
+                    aria-label="Call the HR"
+                    title="Call the HR"
+                    className="w-11 h-11 inline-flex items-center justify-center rounded-full border border-line text-ink hover:border-ink transition-colors cursor-pointer shrink-0"
                   >
-                    <Phone className="w-3.5 h-3.5 fill-current shrink-0" />
-                    <span>Call Direct</span>
-                  </button>
-                )}
-
-                {onStartHRChat && (
-                  <button
-                    type="button"
-                    onClick={() => onStartHRChat(job)}
-                    className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-4 min-h-[44px] sm:min-h-[40px] rounded-xl border border-indigo-500 text-indigo-700 bg-indigo-50 hover:bg-indigo-100 font-bold text-xs transition-colors shadow-2xs whitespace-nowrap cursor-pointer"
-                  >
-                    <MessageSquare className="w-3.5 h-3.5 shrink-0" />
-                    <span>Chat with HR</span>
+                    <Phone className="w-4 h-4" />
                   </button>
                 )}
               </div>
@@ -817,7 +770,7 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
                     }
                     setIsApplying(true);
                   }}
-                  className="px-6 min-h-[44px] bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm rounded-xl shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap"
+                  className="px-6 min-h-[44px] bg-ink hover:bg-slate-800 text-white font-medium text-sm rounded-full transition-colors cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap"
                 >
                   <Send className="w-3.5 h-3.5 shrink-0" />
                   <span>Apply Now</span>
@@ -836,7 +789,7 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
             <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <p className="text-xs text-slate-600 font-medium flex items-center gap-1.5">
                 <Lock className="w-4 h-4 text-amber-600 shrink-0" />
-                <span>Company name, location, WhatsApp &amp; HR Chat locked</span>
+                <span>Sign up free to see the employer, chat with HR and apply</span>
               </p>
               <button
                 type="button"
@@ -848,13 +801,11 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
                     onRequestUnlock?.();
                   }
                 }}
-                className="px-5 min-h-[44px] bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold text-xs sm:text-sm rounded-xl shadow-sm transition-colors cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap"
+                className="px-5 min-h-[44px] bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-sm transition-colors cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap"
               >
                 <ShieldCheck className="w-4 h-4 shrink-0" />
                 <span>
-                  {isUnpaidCandidate
-                    ? 'Pay ₹234.82 (₹199 + 18% GST) to Unlock'
-                    : 'Register (₹199 + 18% GST) to Unlock'}
+                  Sign Up Free to Apply
                 </span>
               </button>
             </div>

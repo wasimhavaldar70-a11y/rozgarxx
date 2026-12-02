@@ -114,7 +114,8 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
     new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
   );
   const [contactEmail, setContactEmail] = useState(companyProfile?.contactEmail || user?.email || 'hr@company.com');
-  const [contactPhone, setContactPhone] = useState(companyProfile?.contactPhone || '9822012345');
+  const [contactPhone, setContactPhone] = useState(companyProfile?.contactPhone || '');
+  const [showContactNumber, setShowContactNumber] = useState(true);
 
   const handleValidityChange = (days: number) => {
     const clamped = Math.min(30, Math.max(15, days));
@@ -229,6 +230,7 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
       applicationDeadline,
       contactEmail,
       contactPhone,
+      showContactNumber,
       status: 'pending' as const
     };
 
@@ -289,19 +291,19 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-neel/70 backdrop-blur-xs animate-backdrop-in"
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Post a Job Vacancy"
         onClick={e => e.stopPropagation()}
-        className="relative w-full max-w-3xl bg-white rounded-t-3xl sm:rounded-2xl shadow-xl border border-slate-200 overflow-hidden my-0 sm:my-8 max-h-[92dvh] sm:max-h-[90dvh] flex flex-col overscroll-contain"
+        className="animate-modal-in relative w-full max-w-3xl bg-white rounded-t-3xl sm:rounded-2xl shadow-xl border border-slate-200 overflow-hidden my-0 sm:my-8 max-h-[92dvh] sm:max-h-[90dvh] flex flex-col overscroll-contain"
       >
         {/* Header */}
         <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-slate-200 bg-slate-50 shrink-0">
           <div className="min-w-0">
-            <h3 className="font-bold text-slate-900 text-base sm:text-lg">Post a Job Vacancy</h3>
+            <h3 className="font-semibold text-slate-900 text-base sm:text-lg">Post a Job Vacancy</h3>
             <p className="text-xs text-slate-500">
               Publish a verified opportunity across Maharashtra districts.
             </p>
@@ -331,7 +333,7 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
             <button
               type="button"
               onClick={onOpenSubscriptionPlans}
-              className="text-xs text-blue-600 font-bold hover:underline min-h-[36px]"
+              className="text-xs text-blue-600 font-semibold hover:underline min-h-[36px]"
             >
               Get More Credits
             </button>
@@ -483,7 +485,7 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
             <div className="bg-slate-50/80 p-3.5 rounded-xl border border-slate-200/80 space-y-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <label className="block text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                  <label className="block text-xs font-semibold text-slate-800 flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5 text-blue-600" />
                     <span>Required Skills & Candidate Capabilities *</span>
                   </label>
@@ -813,6 +815,30 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
                     />
                   </div>
                 </div>
+              </div>
+
+              {/* Contact preference: Chat with HR is always on; phone/WhatsApp optional */}
+              <div className="rounded-2xl border border-line p-3.5 flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-ink">Show my phone &amp; WhatsApp to candidates</p>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Candidates can always message you through Chat with HR. Turn this off to receive messages only in your dashboard.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={showContactNumber}
+                  aria-label="Show phone and WhatsApp to candidates"
+                  onClick={() => setShowContactNumber(v => !v)}
+                  className={`relative shrink-0 w-12 h-7 rounded-full transition-colors cursor-pointer ${showContactNumber ? 'bg-blue-600' : 'bg-slate-300'}`}
+                >
+                  <span
+                    className={`absolute top-1 left-1 w-5 h-5 rounded-full bg-white shadow transition-transform duration-200 ${
+                      showContactNumber ? 'translate-x-5' : 'translate-x-0'
+                    }`}
+                  />
+                </button>
               </div>
 
               <div className="p-2.5 bg-blue-50/70 border border-blue-100 rounded-lg flex items-center gap-2 text-[11px] text-blue-800">

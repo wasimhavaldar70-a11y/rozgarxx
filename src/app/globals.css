@@ -1,13 +1,83 @@
 @import "tailwindcss";
 
+/* ==========================================================================
+   RozgarX design tokens — clean professional theme
+   White surfaces, near-black ink, one confident blue. The blue / indigo /
+   violet / purple / cyan scales all map to the same brand blue so existing
+   utility classes and gradients stay consistent.
+   ========================================================================== */
 @theme {
-  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: var(--font-poppins), 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: var(--font-poppins), 'Poppins', system-ui, sans-serif;
+
+  --color-blue-50: #eef3ff;
+  --color-blue-100: #dce6ff;
+  --color-blue-200: #bdd0ff;
+  --color-blue-300: #8fb0ff;
+  --color-blue-400: #5b88ff;
+  --color-blue-500: #3470ff;
+  --color-blue-600: #1f5eff;
+  --color-blue-700: #1648d6;
+  --color-blue-800: #173daa;
+  --color-blue-900: #183785;
+  --color-blue-950: #12224f;
+  --color-indigo-50: #eef3ff;
+  --color-indigo-100: #dce6ff;
+  --color-indigo-200: #bdd0ff;
+  --color-indigo-300: #8fb0ff;
+  --color-indigo-400: #5b88ff;
+  --color-indigo-500: #3470ff;
+  --color-indigo-600: #1f5eff;
+  --color-indigo-700: #1648d6;
+  --color-indigo-800: #173daa;
+  --color-indigo-900: #183785;
+  --color-indigo-950: #12224f;
+  --color-violet-50: #eef3ff;
+  --color-violet-100: #dce6ff;
+  --color-violet-200: #bdd0ff;
+  --color-violet-300: #8fb0ff;
+  --color-violet-400: #5b88ff;
+  --color-violet-500: #3470ff;
+  --color-violet-600: #1f5eff;
+  --color-violet-700: #1648d6;
+  --color-violet-800: #173daa;
+  --color-violet-900: #183785;
+  --color-violet-950: #12224f;
+  --color-purple-50: #eef3ff;
+  --color-purple-100: #dce6ff;
+  --color-purple-200: #bdd0ff;
+  --color-purple-300: #8fb0ff;
+  --color-purple-400: #5b88ff;
+  --color-purple-500: #3470ff;
+  --color-purple-600: #1f5eff;
+  --color-purple-700: #1648d6;
+  --color-purple-800: #173daa;
+  --color-purple-900: #183785;
+  --color-purple-950: #12224f;
+  --color-cyan-50: #eef3ff;
+  --color-cyan-100: #dce6ff;
+  --color-cyan-200: #bdd0ff;
+  --color-cyan-300: #8fb0ff;
+  --color-cyan-400: #5b88ff;
+  --color-cyan-500: #3470ff;
+  --color-cyan-600: #1f5eff;
+  --color-cyan-700: #1648d6;
+  --color-cyan-800: #173daa;
+  --color-cyan-900: #183785;
+  --color-cyan-950: #12224f;
+
+  /* Brand aliases */
+  --color-ink: #0b1220;
+  --color-neel: #0b1220;
+  --color-paper: #f5f7fb;
+  --color-line: #e6eaf0;
+
+  --ease-spring-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @layer base {
   *, ::before, ::after {
     box-sizing: border-box;
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   }
 
   html {
@@ -20,8 +90,22 @@
   body {
     max-width: 100%;
     overflow-x: clip;
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: var(--font-sans);
+    background-color: var(--color-paper);
+    color: var(--color-slate-900);
     -webkit-tap-highlight-color: transparent;
+  }
+
+  /* One family everywhere (Poppins); headings get tighter tracking and balanced line breaks */
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2.5px solid var(--color-blue-500);
+    outline-offset: 2px;
   }
 
   img, svg, video, canvas {
@@ -29,14 +113,17 @@
   }
 }
 
-/* Unified Typography Classes - Plus Jakarta Sans */
-.font-sans-modern,
+/* Legacy typography helper classes, now mapped to the brand faces */
+.font-sans-modern {
+  font-family: var(--font-sans);
+}
 .font-editorial,
-.font-editorial-italic {
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+.font-editorial-italic,
+.font-display {
+  font-family: var(--font-display);
 }
 
-/* Clean Horizontal Scroll Helpers for Mobile Filter Ribbons */
+/* Horizontal scroll helpers for mobile filter ribbons */
 .no-scrollbar,
 .scrollbar-none {
   -ms-overflow-style: none;
@@ -48,7 +135,7 @@
   display: none;
 }
 
-/* iPhone Safe-Area Utilities */
+/* iPhone safe-area utilities */
 .pt-safe {
   padding-top: env(safe-area-inset-top);
 }
@@ -57,7 +144,6 @@
   padding-bottom: env(safe-area-inset-bottom);
 }
 
-/* Premium Animations (Linear / Stripe Level) */
 @keyframes shimmer-sweep {
   0% {
     transform: translateX(-150%);
@@ -103,11 +189,158 @@
   animation: slow-spin 50s linear infinite reverse;
 }
 
+@keyframes board-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+.animate-board-blink {
+  animation: board-blink 1.2s steps(2, jump-none) infinite;
+}
+
+/* Modal open: springy slide-up (overshoot easing) + backdrop fade */
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(48px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.animate-modal-in {
+  animation: modal-in 0.42s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+.animate-backdrop-in {
+  animation: backdrop-in 0.2s ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .animate-modal-in,
+  .animate-backdrop-in,
   .animate-shimmer-sweep,
   .animate-pulse-glow,
   .animate-spin-orbit,
-  .animate-spin-orbit-reverse {
+  .animate-spin-orbit-reverse,
+  .animate-board-blink {
     animation: none !important;
   }
+}
+
+/* ===== Hero gradient system ===== */
+.hero-mesh {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(70px);
+  opacity: 0.75;
+  will-change: transform;
+}
+@keyframes blob-drift-a {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(40px, -30px) scale(1.08); }
+  66% { transform: translate(-30px, 25px) scale(0.95); }
+}
+@keyframes blob-drift-b {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-50px, 35px) scale(1.12); }
+}
+.animate-blob-a { animation: blob-drift-a 16s ease-in-out infinite; }
+.animate-blob-b { animation: blob-drift-b 20s ease-in-out infinite; }
+
+/* Animated gradient text */
+.text-gradient-hero {
+  background-image: linear-gradient(90deg, #1f5eff 0%, #7c3aed 30%, #ec4899 60%, #f97316 80%, #1f5eff 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradient-pan 6s ease-in-out infinite alternate;
+}
+@keyframes gradient-pan {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
+
+/* Large animated gradient surface for banners */
+.bg-gradient-banner {
+  background-image: linear-gradient(120deg, #1f5eff 0%, #4f46e5 30%, #7c3aed 55%, #db2777 85%, #f97316 100%);
+  background-size: 180% 180%;
+  animation: banner-pan 10s ease-in-out infinite alternate;
+}
+@keyframes banner-pan {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
+
+/* Gradient fill for buttons */
+.bg-gradient-hero {
+  background-image: linear-gradient(120deg, #1f5eff 0%, #7c3aed 55%, #ec4899 100%);
+  background-size: 200% 100%;
+  transition: background-position 0.5s ease;
+}
+.bg-gradient-hero:hover { background-position: 100% 50%; }
+
+/* Rotating conic glow ring behind the hero card */
+@property --ring-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+.gradient-ring {
+  background: conic-gradient(from var(--ring-angle), #1f5eff, #7c3aed, #ec4899, #f97316, #1f5eff);
+  animation: ring-spin 6s linear infinite;
+}
+@keyframes ring-spin {
+  to { --ring-angle: 360deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-blob-a,
+  .animate-blob-b,
+  .text-gradient-hero,
+  .bg-gradient-banner,
+  .gradient-ring {
+    animation: none !important;
+  }
+}
+
+/* Gradient salary slider (Find Jobs filters) */
+.salary-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #1f5eff, #a855f7, #ec4899) 0 0 / var(--fill, 0%) 100% no-repeat, #e6eaf0;
+  cursor: pointer;
+}
+.salary-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 2px solid #0b1220;
+  box-shadow: 0 6px 16px -6px rgba(124, 58, 237, 0.7);
+  transition: transform 0.15s ease;
+}
+.salary-range::-webkit-slider-thumb:hover { transform: scale(1.12); }
+.salary-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 2px solid #0b1220;
+}
+.salary-range:focus-visible { outline: 2px solid #1f5eff; outline-offset: 4px; }
+
+/* Flowing dashed line (ConnectScene) */
+.cs-dash {
+  stroke-dasharray: 6 9;
+  animation: cs-dash-flow 1.2s linear infinite;
+}
+@keyframes cs-dash-flow {
+  to { stroke-dashoffset: -30; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-dash { animation: none; }
 }

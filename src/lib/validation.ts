@@ -266,7 +266,8 @@ export const CreateJobSchema = z
     contactPhone: z.string().trim().regex(INDIAN_MOBILE_REGEX, 'Invalid contact phone format').optional(),
     validityDays: z.number().int().min(15, 'Job validity must be at least 15 days').max(30, 'Job validity cannot exceed 30 days').optional().default(30),
     applicationDeadline: z.string().trim().max(32).optional(),
-    status: z.enum(['pending', 'approved', 'rejected', 'paused', 'closed', 'expired']).optional()
+    status: z.enum(['pending', 'approved', 'rejected', 'paused', 'closed', 'expired']).optional(),
+    showContactNumber: z.boolean().optional()
   })
   .strict()
   .refine((data) => data.experienceMaxYears >= data.experienceMinYears, {

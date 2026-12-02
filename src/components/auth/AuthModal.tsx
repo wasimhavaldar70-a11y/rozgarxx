@@ -350,7 +350,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
           }
         }
 
-        // Register in client auth context as pending ₹199 activation
+        // Register in client auth context (free account; Career Toolkit optional)
         registerCandidate({
           fullName,
           email: cleanEmail,
@@ -362,8 +362,8 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
         loginAs('candidate', cleanEmail, fullName, undefined, authUserId);
         setSuccessMessage(
           otpDisabled
-            ? 'Student account created! Review the fee breakdown below and complete ₹234.82 payment (₹199 + 18% GST) to unlock companies.'
-            : 'Mobile verified & account created! Complete the ₹234.82 registration payment below to unlock company details & HR chat.'
+            ? 'Your free account is ready! You can now see employer details and apply to jobs.'
+            : 'Mobile verified & your free account is ready! You can now see employer details and apply to jobs.'
         );
         setRegStep(4);
       } else {
@@ -522,21 +522,21 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
     return (
       <div
         onClick={onClose}
-        className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-xs"
+        className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-neel/70 backdrop-blur-xs animate-backdrop-in"
       >
         <div
           role="dialog"
           aria-modal="true"
           aria-label="Authentication modal"
           onClick={e => e.stopPropagation()}
-          className="relative w-full max-w-md bg-white rounded-t-3xl sm:rounded-2xl shadow-xl border border-slate-200 overflow-hidden my-0 sm:my-8 max-h-[92dvh] sm:max-h-[90dvh] flex flex-col overscroll-contain"
+          className="animate-modal-in relative w-full max-w-md bg-white rounded-t-3xl sm:rounded-2xl shadow-xl border border-slate-200 overflow-hidden my-0 sm:my-8 max-h-[92dvh] sm:max-h-[90dvh] flex flex-col overscroll-contain"
         >
 
           {/* Header */}
           <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-slate-200 bg-slate-50 shrink-0">
             <div className="min-w-0 pr-2">
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="font-bold text-slate-900 text-base sm:text-lg">
+                <h3 className="font-semibold text-slate-900 text-base sm:text-lg">
                   {mode === 'login' && 'Sign In to RozgarX'}
                   {mode === 'register_candidate' && 'Candidate Registration'}
                   {mode === 'register_employer' && 'Employer Registration'}
@@ -544,7 +544,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                 </h3>
                 {(mode === 'register_candidate' || mode === 'register_employer') && (
                   <span
-                    className={`text-[10px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider shrink-0 ${
+                    className={`text-[10px] font-semibold px-1.5 py-0.5 rounded uppercase tracking-wider shrink-0 ${
                       otpDisabled ? 'bg-emerald-100 text-emerald-700' : 'bg-blue-100 text-blue-700'
                     }`}
                   >
@@ -554,7 +554,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
               </div>
               <p className="text-xs text-slate-500 mt-0.5">
                 {mode === 'login' && 'Access candidate portal, employer tools or admin.'}
-                {mode === 'register_candidate' && 'Candidate portal registration (₹199 + 18% GST = ₹234.82).'}
+                {mode === 'register_candidate' && 'Free job seeker account. Search, view employers and apply at no cost.'}
                 {mode === 'register_employer' && 'Post vacancies and hire talent across 36 districts.'}
               </p>
             </div>
@@ -575,7 +575,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                   <>
                     <div className="flex items-center gap-1.5 shrink-0">
                       <div
-                        className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] shrink-0 ${
+                        className={`w-5 h-5 rounded-full flex items-center justify-center font-semibold text-[10px] shrink-0 ${
                           regStep >= 1 ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-600'
                         }`}
                       >
@@ -588,7 +588,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                     <div className="flex-1 min-w-[12px] h-px bg-slate-300" />
                     <div className="flex items-center gap-1.5 shrink-0">
                       <div
-                        className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] shrink-0 ${
+                        className={`w-5 h-5 rounded-full flex items-center justify-center font-semibold text-[10px] shrink-0 ${
                           regStep >= 2 ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-600'
                         }`}
                       >
@@ -601,7 +601,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                     <div className="flex-1 min-w-[12px] h-px bg-slate-300" />
                     <div className="flex items-center gap-1.5 shrink-0">
                       <div
-                        className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] shrink-0 ${
+                        className={`w-5 h-5 rounded-full flex items-center justify-center font-semibold text-[10px] shrink-0 ${
                           regStep >= 3 ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-600'
                         }`}
                       >
@@ -616,14 +616,14 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                         <div className="flex-1 min-w-[12px] h-px bg-slate-300" />
                         <div className="flex items-center gap-1.5 shrink-0">
                           <div
-                            className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] shrink-0 ${
+                            className={`w-5 h-5 rounded-full flex items-center justify-center font-semibold text-[10px] shrink-0 ${
                               regStep >= 4 ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-600'
                             }`}
                           >
                             4
                           </div>
                           <span className={`${regStep === 4 ? 'font-semibold text-blue-900' : 'text-slate-500 hidden min-[370px]:inline'} whitespace-nowrap`}>
-                            ₹234.82 Annual Pass
+                            Optional Toolkit
                           </span>
                         </div>
                       </>
@@ -633,7 +633,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                   <>
                     <div className="flex items-center gap-1.5 shrink-0">
                       <div
-                        className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] shrink-0 ${
+                        className={`w-5 h-5 rounded-full flex items-center justify-center font-semibold text-[10px] shrink-0 ${
                           regStep >= 3 ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-600'
                         }`}
                       >
@@ -646,14 +646,14 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                     <div className="flex-1 min-w-[16px] h-px bg-slate-300" />
                     <div className="flex items-center gap-1.5 shrink-0">
                       <div
-                        className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] shrink-0 ${
+                        className={`w-5 h-5 rounded-full flex items-center justify-center font-semibold text-[10px] shrink-0 ${
                           regStep >= 4 ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-600'
                         }`}
                       >
                         2
                       </div>
                       <span className={`${regStep === 4 ? 'font-semibold text-blue-900' : 'text-slate-500'} whitespace-nowrap`}>
-                        ₹234.82 Annual Pass
+                        Optional Toolkit
                       </span>
                     </div>
                   </>
@@ -828,7 +828,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                             value={mobile}
                             onChange={e => setMobile(e.target.value.replace(/\D/g, '').slice(0, 10))}
                             placeholder="9876543210"
-                            className="w-full px-3 py-2 text-sm border border-slate-300 rounded-r-lg focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600 font-mono tracking-wider"
+                            className="w-full px-3 py-2 text-sm border border-slate-300 rounded-r-lg focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600 tabular-nums tracking-wider"
                           />
                         </div>
                         <p className="text-[11px] text-slate-500 mt-1">
@@ -873,7 +873,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                         <p className="text-xs text-blue-900 font-medium">
                           Enter the 6-digit OTP sent to:
                         </p>
-                        <p className="text-sm font-bold text-blue-900 font-mono mt-0.5">
+                        <p className="text-sm font-semibold text-blue-900 tabular-nums mt-0.5">
                           {verifiedPhone || `+91 ${mobile}`}
                         </p>
                         <button
@@ -901,7 +901,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                               onChange={e => handleOtpDigitChange(idx, e.target.value)}
                               onKeyDown={e => handleOtpKeyDown(idx, e)}
                               onPaste={idx === 0 ? handleOtpPaste : undefined}
-                              className="w-9 h-11 sm:w-11 sm:h-12 text-center text-lg sm:text-xl font-bold font-mono border-2 border-slate-300 rounded-lg focus:outline-hidden focus:border-blue-600 focus:ring-2 focus:ring-blue-600/30 transition-all bg-white"
+                              className="w-9 h-11 sm:w-11 sm:h-12 text-center text-lg sm:text-xl font-semibold tabular-nums border-2 border-slate-300 rounded-lg focus:outline-hidden focus:border-blue-600 focus:ring-2 focus:ring-blue-600/30 transition-all bg-white"
                             />
                           ))}
                         </div>
@@ -926,7 +926,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                       <div className="flex items-center justify-between text-xs text-slate-600 pt-1">
                         <span>Didn't receive SMS?</span>
                         {resendCooldown > 0 ? (
-                          <span className="text-slate-400 font-mono">
+                          <span className="text-slate-400 tabular-nums">
                             Resend in {resendCooldown}s
                           </span>
                         ) : (
@@ -984,7 +984,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                               value={mobile}
                               onChange={e => setMobile(e.target.value.replace(/\D/g, '').slice(0, 10))}
                               placeholder="9822012345"
-                              className="w-full px-3 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-r-xl focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600 font-mono tracking-wider"
+                              className="w-full px-3 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-r-xl focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600 tabular-nums tracking-wider"
                             />
                           </div>
                         </div>
@@ -1043,9 +1043,8 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                       </div>
 
                       <div className="p-3 bg-blue-50/70 border border-blue-200 rounded-xl text-[11px] text-slate-700 leading-relaxed space-y-1">
-                        <p className="font-bold text-slate-900">Annual Platform Access &amp; Profile Verification Pass:</p>
-                        <p>1-Year Annual Pass Base Fee: <strong>{formatInr(STUDENT_BASE_FEE_INR)}</strong> + GST ({GST_RATE_PERCENT}%): <strong>{formatInr(STUDENT_GST_AMOUNT_INR)}</strong> = Total Payable: <strong className="text-indigo-700">{formatInr(STUDENT_TOTAL_PAYABLE_INR)}</strong>.</p>
-                        <p className="text-slate-600">Includes Automated ATS Resume Builder, Verified Profile Badge, instant WhatsApp/company unlock &amp; Direct HR Chat. Not a job guarantee.</p>
+                        <p className="font-semibold text-slate-900">Your account is free.</p>
+                        <p>Searching jobs, seeing employer contacts and applying cost nothing. After sign-up you can optionally add the Career Toolkit (Verified Profile Badge, Resume Builder save) for <strong>{formatInr(STUDENT_BASE_FEE_INR)}</strong> + GST ({GST_RATE_PERCENT}%) <strong>{formatInr(STUDENT_GST_AMOUNT_INR)}</strong> = <strong className="text-indigo-700">{formatInr(STUDENT_TOTAL_PAYABLE_INR)}</strong> for 1 year. Not a job guarantee.</p>
                       </div>
 
                       {/* Legal, Consent & Age Verification (India DPDP Act & GDPR Compliant) */}
@@ -1121,15 +1120,23 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                     </form>
                   )}
 
-                  {/* STEP 4: Razorpay Registration Fee Breakdown & Activation (₹199 + 18% GST = ₹234.82) */}
+                  {/* STEP 4: Account ready + OPTIONAL Career Toolkit offer (₹199 + 18% GST = ₹234.82) */}
                   {regStep === 4 && (
                     <div className="space-y-4">
+                      <button
+                        type="button"
+                        onClick={() => onClose()}
+                        className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+                      >
+                        Start Browsing &amp; Applying (Free)
+                      </button>
+
                       <div className="p-4 bg-gradient-to-br from-indigo-50 to-blue-50 border border-indigo-200 rounded-xl space-y-2.5">
-                        <span className="text-[11px] font-bold text-indigo-700 uppercase tracking-wider block">
-                          Annual Platform Access &amp; Profile Verification Pass
+                        <span className="text-[11px] font-semibold text-indigo-700 uppercase tracking-wider block">
+                          Optional: Career Toolkit (1 year)
                         </span>
                         <div className="flex justify-between text-xs text-slate-700">
-                          <span>1-Year Platform Access &amp; Tools Pass</span>
+                          <span>Career Toolkit (1 year)</span>
                           <span className="font-semibold">{formatInr(STUDENT_BASE_FEE_INR)}</span>
                         </div>
                         <div className="flex justify-between text-xs text-slate-700">
@@ -1137,16 +1144,17 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                           <span className="font-semibold">{formatInr(STUDENT_GST_AMOUNT_INR)}</span>
                         </div>
                         <div className="pt-2 border-t border-indigo-200/80 flex items-center justify-between">
-                          <span className="text-sm font-bold text-slate-900">Total Payable</span>
-                          <span className="text-2xl font-black text-indigo-800">{formatInr(STUDENT_TOTAL_PAYABLE_INR)}</span>
+                          <span className="text-sm font-semibold text-slate-900">Total Payable</span>
+                          <span className="text-2xl font-semibold text-indigo-800">{formatInr(STUDENT_TOTAL_PAYABLE_INR)}</span>
                         </div>
                       </div>
 
                       <div className="text-[11px] text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
-                        <p className="font-semibold text-slate-800">Digital perks activated immediately after review &amp; Razorpay payment:</p>
-                        <p>✓ Automated ATS Resume / CV Builder &amp; Verified Annual Pass Badge</p>
-                        <p>✓ Full verified company names, office locations &amp; WhatsApp connect (1 Year)</p>
-                        <p>✓ Real-time Direct HR Chat + GST Invoice &amp; application receipt emails</p>
+                        <p className="font-semibold text-slate-800">Extra tools, activated right after payment (you can buy later from your Dashboard):</p>
+                        <p>✓ Direct in-app HR Chat with employers you apply to</p>
+                        <p>✓ Verified Profile Badge shown in employer candidate search</p>
+                        <p>✓ Save built CVs to your profile + GST invoice by email</p>
+                        <p className="text-slate-500">Does not improve your chances of selection. Applying stays free without it.</p>
                       </div>
 
                       <button
@@ -1155,17 +1163,9 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                           setErrorMessage('');
                           setShowRazorpayModal(true);
                         }}
-                        className="w-full py-3 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+                        className="w-full py-2.5 border border-indigo-300 bg-white hover:bg-indigo-50 text-indigo-700 font-semibold text-sm rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer"
                       >
-                        Review Disclaimers &amp; Pay ({formatInr(STUDENT_TOTAL_PAYABLE_INR)})
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => onClose()}
-                        className="w-full text-center text-xs text-slate-500 hover:text-slate-800 hover:underline cursor-pointer"
-                      >
-                        Browse free listings now (Pay ₹234.82 later from Dashboard)
+                        Add Career Toolkit ({formatInr(STUDENT_TOTAL_PAYABLE_INR)})
                       </button>
 
                       <RazorpayCheckoutModal
@@ -1178,7 +1178,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                           await refreshCandidateProfile();
                           setShowRazorpayModal(false);
                           setSuccessMessage(
-                            `Payment verified (${res.receiptNumber || 'Confirmed'})! All company details, WhatsApp, and Direct HR Chat are now unlocked.`
+                            `Payment verified (${res.receiptNumber || 'Confirmed'})! Your Career Toolkit (Verified Badge, Resume save) is now active.`
                           );
                           setTimeout(() => onClose(), 1100);
                         }}
@@ -1228,7 +1228,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                             value={mobile}
                             onChange={e => setMobile(e.target.value.replace(/\D/g, '').slice(0, 10))}
                             placeholder="9822012345"
-                            className="w-full px-3 py-2 text-sm border border-slate-300 rounded-r-lg focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600 font-mono tracking-wider"
+                            className="w-full px-3 py-2 text-sm border border-slate-300 rounded-r-lg focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600 tabular-nums tracking-wider"
                           />
                         </div>
                         <p className="text-[11px] text-slate-500 mt-1">
@@ -1273,7 +1273,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                         <p className="text-xs text-blue-900 font-medium">
                           Enter the 6-digit OTP sent to:
                         </p>
-                        <p className="text-sm font-bold text-blue-900 font-mono mt-0.5">
+                        <p className="text-sm font-semibold text-blue-900 tabular-nums mt-0.5">
                           {verifiedPhone || `+91 ${mobile}`}
                         </p>
                         <button
@@ -1301,7 +1301,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                               onChange={e => handleOtpDigitChange(idx, e.target.value)}
                               onKeyDown={e => handleOtpKeyDown(idx, e)}
                               onPaste={idx === 0 ? handleOtpPaste : undefined}
-                              className="w-9 h-11 sm:w-11 sm:h-12 text-center text-lg sm:text-xl font-bold font-mono border-2 border-slate-300 rounded-lg focus:outline-hidden focus:border-blue-600 focus:ring-2 focus:ring-blue-600/30 transition-all bg-white"
+                              className="w-9 h-11 sm:w-11 sm:h-12 text-center text-lg sm:text-xl font-semibold tabular-nums border-2 border-slate-300 rounded-lg focus:outline-hidden focus:border-blue-600 focus:ring-2 focus:ring-blue-600/30 transition-all bg-white"
                             />
                           ))}
                         </div>
@@ -1326,7 +1326,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                       <div className="flex items-center justify-between text-xs text-slate-600 pt-1">
                         <span>Didn't receive SMS?</span>
                         {resendCooldown > 0 ? (
-                          <span className="text-slate-400 font-mono">
+                          <span className="text-slate-400 tabular-nums">
                             Resend in {resendCooldown}s
                           </span>
                         ) : (
@@ -1396,7 +1396,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                                 value={mobile}
                                 onChange={e => setMobile(e.target.value.replace(/\D/g, '').slice(0, 10))}
                                 placeholder="9822012345"
-                                className="w-full px-3 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-r-xl focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600 font-mono tracking-wider"
+                                className="w-full px-3 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-r-xl focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600 tabular-nums tracking-wider"
                               />
                             </div>
                           </div>

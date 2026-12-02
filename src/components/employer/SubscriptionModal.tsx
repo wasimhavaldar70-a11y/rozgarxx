@@ -80,19 +80,19 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-neel/70 backdrop-blur-xs animate-backdrop-in"
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Employer Hiring & Subscription Plans"
         onClick={e => e.stopPropagation()}
-        className="relative w-full max-w-4xl bg-white rounded-t-3xl sm:rounded-2xl shadow-xl border border-slate-200 overflow-hidden my-0 sm:my-8 max-h-[92dvh] sm:max-h-[90dvh] flex flex-col overscroll-contain pb-[env(safe-area-inset-bottom)] sm:pb-0"
+        className="animate-modal-in relative w-full max-w-4xl bg-white rounded-t-3xl sm:rounded-2xl shadow-xl border border-slate-200 overflow-hidden my-0 sm:my-8 max-h-[92dvh] sm:max-h-[90dvh] flex flex-col overscroll-contain pb-[env(safe-area-inset-bottom)] sm:pb-0"
       >
         {/* Header */}
         <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-slate-200 bg-slate-50 shrink-0">
           <div className="min-w-0">
-            <h3 className="font-bold text-slate-900 text-base sm:text-lg">
+            <h3 className="font-semibold text-slate-900 text-base sm:text-lg">
               Employer Hiring &amp; Subscription Plans
             </h3>
             <p className="text-xs text-slate-500">
@@ -137,7 +137,7 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
           {paymentSuccess ? (
             <div className="p-12 text-center space-y-3">
               <CheckCircle2 className="w-16 h-16 text-emerald-600 mx-auto" />
-              <h4 className="text-xl font-bold text-slate-900">
+              <h4 className="text-xl font-semibold text-slate-900">
                 Payment Verified & Subscription Activated!
               </h4>
               <p className="text-xs text-slate-600 max-w-md mx-auto">
@@ -150,10 +150,10 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
             <div className="max-w-md mx-auto bg-slate-50 p-6 rounded-2xl border border-slate-200 space-y-5">
               <div className="flex items-center justify-between pb-3 border-b border-slate-200">
                 <div>
-                  <span className="text-[10px] font-bold text-blue-600 uppercase">
+                  <span className="text-[10px] font-semibold text-blue-600 uppercase">
                     Checkout & Payment
                   </span>
-                  <h4 className="font-bold text-slate-900 text-base">{selectedPlan.name}</h4>
+                  <h4 className="font-semibold text-slate-900 text-base">{selectedPlan.name}</h4>
                 </div>
                 <button
                   type="button"
@@ -168,19 +168,19 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
               <div className="space-y-2 text-xs">
                 <div className="flex justify-between text-slate-600">
                   <span>Job Posting Credits:</span>
-                  <span className="font-bold text-slate-900">{selectedPlan.jobPostingLimit} Credits</span>
+                  <span className="font-semibold text-slate-900">{selectedPlan.jobPostingLimit} Credits</span>
                 </div>
                 <div className="flex justify-between text-slate-600">
                   <span>Package Validity:</span>
-                  <span className="font-bold text-slate-900">{selectedPlan.validityDays} Days</span>
+                  <span className="font-semibold text-slate-900">{selectedPlan.validityDays} Days</span>
                 </div>
                 <div className="flex justify-between text-slate-600">
                   <span>Candidate Database Search:</span>
-                  <span className="font-bold text-slate-900">
+                  <span className="font-semibold text-slate-900">
                     {selectedPlan.candidateSearchAllowed ? 'Included' : 'Not Included'}
                   </span>
                 </div>
-                <div className="pt-2 border-t border-slate-200 flex justify-between text-sm font-bold text-slate-900">
+                <div className="pt-2 border-t border-slate-200 flex justify-between text-sm font-semibold text-slate-900">
                   <span>Total Payable:</span>
                   <span className="text-blue-600">
                     {selectedPlan.price === 0 ? 'FREE' : `₹${selectedPlan.price}`}
@@ -220,7 +220,7 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
               <button
                 onClick={handleSimulateRazorpay}
                 disabled={isProcessing}
-                className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2"
+                className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2"
               >
                 <Lock className="w-3.5 h-3.5" />
                 <span>
@@ -247,19 +247,19 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
                     }`}
                   >
                     {plan.isPopular && (
-                      <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold uppercase tracking-wider shadow-xs">
+                      <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-semibold uppercase tracking-wider shadow-xs">
                         Most Popular
                       </span>
                     )}
 
                     <div>
-                      <h4 className="font-bold text-slate-900 text-base">{plan.name}</h4>
+                      <h4 className="font-semibold text-slate-900 text-base">{plan.name}</h4>
                       <p className="text-[11px] text-slate-500 mt-0.5 min-h-[32px]">
                         {plan.description}
                       </p>
 
                       <div className="mt-4 pb-4 border-b border-slate-100">
-                        <span className="text-3xl font-extrabold text-slate-900">
+                        <span className="text-3xl font-semibold text-slate-900">
                           {plan.price === 0 ? '₹0' : `₹${plan.price}`}
                         </span>
                         <span className="text-xs text-slate-400 font-medium ml-1">
@@ -282,7 +282,7 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
                       <button
                         type="button"
                         onClick={() => handleSelectPlan(plan)}
-                        className={`w-full min-h-[44px] sm:min-h-[40px] px-3 text-xs font-bold rounded-xl transition-colors whitespace-nowrap cursor-pointer ${
+                        className={`w-full min-h-[44px] sm:min-h-[40px] px-3 text-xs font-semibold rounded-xl transition-colors whitespace-nowrap cursor-pointer ${
                           isCurrent
                             ? 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                             : plan.isPopular

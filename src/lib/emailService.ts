@@ -107,14 +107,14 @@ export async function sendAndLogPaymentInvoiceEmail(params: {
         <tr><td style="padding:6px 0;color:#64748b;">Activated At:</td><td>${params.paidAtIso}</td></tr>
         <tr><td style="padding:6px 0;color:#64748b;">Valid Until (1 Year):</td><td>${params.expiresAtIso}</td></tr>
         <tr><td style="padding:6px 0;color:#64748b;">Client Consent IP:</td><td>${params.clientIp || 'Recorded on server'}</td></tr>
-        <tr><td style="padding:6px 0;color:#64748b;">Annual Pass Base Fee:</td><td>INR ${STUDENT_BASE_FEE_INR.toFixed(2)}</td></tr>
+        <tr><td style="padding:6px 0;color:#64748b;">Career Toolkit Base Fee:</td><td>INR ${STUDENT_BASE_FEE_INR.toFixed(2)}</td></tr>
         <tr><td style="padding:6px 0;color:#64748b;">GST (${GST_RATE_PERCENT}%):</td><td>INR ${STUDENT_GST_AMOUNT_INR.toFixed(2)}</td></tr>
         <tr><td style="padding:8px 0;font-weight:700;border-top:1px solid #cbd5e1;">Total Paid:</td><td style="padding:8px 0;font-weight:700;border-top:1px solid #cbd5e1;">INR ${STUDENT_TOTAL_PAYABLE_INR.toFixed(2)}</td></tr>
       </table>
       <p style="font-size:13px;font-weight:700;color:#0f172a;">Digital Services Delivered Immediately:</p>
       <ul style="font-size:13px;color:#334155;">${toolsHtml}</ul>
       <p style="font-size:12px;color:#64748b;margin-top:16px;">
-        Disclaimer: RozgarX is an online job-board technology platform, not a recruitment agency. Hiring decisions are made solely by third-party employers. Once platform access and digital tools are activated, the Annual Pass is non-refundable except for verified duplicate payments or technical failures.<br/>
+        Disclaimer: RozgarX is an online job-board technology platform, not a recruitment agency. Hiring decisions are made solely by third-party employers. Searching and applying for jobs on RozgarX is free; this invoice is for the optional Career Toolkit only. Once activated, the toolkit is non-refundable except for verified duplicate payments or technical failures.<br/>
         Support: ${SUPPORT_EMAIL} | Helpline: ${SUPPORT_PHONE_DISPLAY} (${SUPPORT_HOURS}) | ${OPERATOR_ADDRESS}
       </p>
     </div>

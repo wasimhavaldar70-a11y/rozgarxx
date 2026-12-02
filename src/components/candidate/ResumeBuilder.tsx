@@ -277,16 +277,16 @@ export const ResumeBuilder: React.FC<ResumeBuilderProps> = ({
     setResume({ ...resume, experience: resume.experience.filter(e => e.id !== id) });
   };
 
-  // Save to Database Service (requires active paid candidate registration when logged in)
+  // Save to profile (optional Career Toolkit feature; PDF download/print stays free)
   const handleSaveToProfile = () => {
     setSaveNotice('');
     if (!user) {
-      setSaveNotice('Sign in and complete ₹199 student registration to save this CV to your profile.');
+      setSaveNotice('Sign in (free) to save this CV to your profile. You can still Download PDF / Print without an account.');
       onOpenAuth?.('login');
       return;
     }
     if (user.role === 'candidate' && candidateProfile && !candidateProfile.registrationFeePaid) {
-      setSaveNotice('Complete your ₹199 student registration fee in Dashboard to save CVs and apply to jobs.');
+      setSaveNotice('Saving built CVs to your profile is part of the optional Career Toolkit (₹199 + GST). Download PDF / Print is free, and you can apply to jobs for free.');
       return;
     }
     if (candidateProfile?.id) {
@@ -368,105 +368,100 @@ export const ResumeBuilder: React.FC<ResumeBuilderProps> = ({
 
       <div className={`${isEmbedded ? '' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'} space-y-5 sm:space-y-6`}>
         
-        {/* Top Control Header */}
-        <div className="no-print bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-          <div className="flex items-start gap-3 min-w-0">
+        {/* Top Control Header: title row, then a tools row (never squeezes the title) */}
+        <div className="no-print bg-white rounded-[24px] border border-line overflow-hidden">
+          <div className="p-5 sm:p-6 flex items-start gap-3 sm:gap-4">
             {onBack && !isEmbedded && (
               <button
                 type="button"
                 onClick={onBack}
                 aria-label="Back to portal"
-                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 transition-colors shrink-0 cursor-pointer"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full border border-line hover:border-ink text-slate-600 transition-colors shrink-0 cursor-pointer"
                 title="Back to portal"
               >
                 <ArrowLeft className="w-5 h-5" />
               </button>
             )}
-            <div className="min-w-0">
+            <span className="w-12 h-12 rounded-2xl bg-gradient-hero text-white flex items-center justify-center shrink-0 shadow-[0_12px_26px_-12px_rgba(124,58,237,0.8)]">
+              <FileText className="w-5 h-5" />
+            </span>
+            <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <div className="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center shadow-xs shrink-0">
-                  <FileText className="w-4 h-4" />
-                </div>
-                <h1 className="text-lg sm:text-xl font-bold text-slate-900 leading-tight">
-                  Online ATS Resume Builder
+                <h1 className="text-2xl sm:text-[28px] font-light text-ink leading-tight tracking-tight">
+                  Resume <span className="font-semibold">builder</span>
                 </h1>
-                <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full whitespace-nowrap">
-                  <Sparkles className="w-3 h-3 text-emerald-600" />
-                  ATS Compliant
+                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full whitespace-nowrap">
+                  <Sparkles className="w-3 h-3" />
+                  ATS friendly
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">
-                Generate a clean, modern curriculum vitae formatted for top corporate and industrial recruiters in Maharashtra.
+              <p className="text-sm text-slate-500 mt-1 leading-relaxed max-w-2xl">
+                Build a clean CV that hiring software can read, then download it as a PDF for free.
               </p>
             </div>
           </div>
 
-          {/* Action Tools */}
-          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-wrap shrink-0">
-            {/* Theme Picker */}
-            <div className="grid grid-cols-3 sm:flex items-center bg-slate-100 p-1 rounded-xl text-xs font-semibold text-slate-600">
-              <button
-                type="button"
-                onClick={() => setTheme('navy')}
-                className={`px-3 min-h-[38px] rounded-lg transition-all cursor-pointer ${theme === 'navy' ? 'bg-white shadow-2xs text-blue-700 font-bold' : 'hover:text-slate-900'}`}
-              >
-                Navy
-              </button>
-              <button
-                type="button"
-                onClick={() => setTheme('slate')}
-                className={`px-3 min-h-[38px] rounded-lg transition-all cursor-pointer ${theme === 'slate' ? 'bg-white shadow-2xs text-slate-900 font-bold' : 'hover:text-slate-900'}`}
-              >
-                Slate
-              </button>
-              <button
-                type="button"
-                onClick={() => setTheme('emerald')}
-                className={`px-3 min-h-[38px] rounded-lg transition-all cursor-pointer ${theme === 'emerald' ? 'bg-white shadow-2xs text-emerald-700 font-bold' : 'hover:text-slate-900'}`}
-              >
-                Emerald
-              </button>
+          <div className="px-5 sm:px-6 py-3.5 border-t border-line bg-paper/60 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            {/* Theme picker */}
+            <div className="flex items-center gap-3">
+              <span className="text-xs text-slate-500">Colour</span>
+              <div className="inline-flex items-center gap-1 p-1 rounded-full bg-white border border-line">
+                {([
+                  ['navy', 'Navy', '#1e3a8a'],
+                  ['slate', 'Slate', '#334155'],
+                  ['emerald', 'Emerald', '#047857']
+                ] as const).map(([id, label, color]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setTheme(id)}
+                    aria-pressed={theme === id}
+                    className={`inline-flex items-center gap-1.5 px-3 min-h-[34px] rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                      theme === id ? 'bg-ink text-white' : 'text-slate-600 hover:text-ink'
+                    }`}
+                  >
+                    <span className="w-2.5 h-2.5 rounded-full ring-1 ring-white/60" style={{ backgroundColor: color }} />
+                    {label}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            <div className="grid grid-cols-2 sm:flex items-center gap-2">
+            {/* Actions */}
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => setResume({ ...SAMPLE_DUMMY_RESUME })}
-                className="px-3 min-h-[44px] sm:min-h-[40px] bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
-                title="Fill sample dummy resume data"
+                className="px-3.5 min-h-[40px] bg-white border border-line hover:border-ink text-slate-700 text-xs font-medium rounded-full flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
+                title="Fill the form with a sample resume"
               >
                 <RotateCcw className="w-3.5 h-3.5 shrink-0" />
-                <span>Sample Data</span>
+                Sample data
               </button>
-
               <button
                 type="button"
                 onClick={() => setResume({ ...BLANK_RESUME })}
-                className="px-3 min-h-[44px] sm:min-h-[40px] bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
-                title="Clear fields and start blank"
+                className="px-3.5 min-h-[40px] bg-white border border-line hover:border-ink text-slate-700 text-xs font-medium rounded-full flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
+                title="Clear all fields"
               >
                 <Eraser className="w-3.5 h-3.5 shrink-0" />
-                <span>Clear</span>
+                Clear
               </button>
-            </div>
-
-            <div className="grid grid-cols-1 min-[380px]:grid-cols-2 sm:flex items-center gap-2">
               <button
                 type="button"
                 onClick={handleSaveToProfile}
-                className="px-3.5 min-h-[44px] sm:min-h-[40px] bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
+                className="px-3.5 min-h-[40px] bg-white border border-line hover:border-ink text-slate-700 text-xs font-medium rounded-full flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
               >
-                <Save className="w-4 h-4 shrink-0" />
-                <span>{saveSuccess ? 'Saved!' : 'Save to Profile'}</span>
+                <Save className="w-3.5 h-3.5 shrink-0" />
+                {saveSuccess ? 'Saved!' : 'Save to profile'}
               </button>
-
               <button
                 type="button"
                 onClick={handlePrint}
-                className="px-4 min-h-[44px] sm:min-h-[40px] bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold rounded-xl shadow-xs flex items-center justify-center gap-1.5 transition-all whitespace-nowrap cursor-pointer"
+                className="px-5 min-h-[40px] bg-gradient-hero text-white text-xs font-semibold rounded-full shadow-[0_10px_24px_-12px_rgba(124,58,237,0.8)] flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
               >
                 <Download className="w-4 h-4 shrink-0" />
-                <span>Download PDF / Print</span>
+                Download PDF
               </button>
             </div>
           </div>
@@ -477,7 +472,7 @@ export const ResumeBuilder: React.FC<ResumeBuilderProps> = ({
           <button
             type="button"
             onClick={() => setMobilePane('editor')}
-            className={`min-h-[44px] rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            className={`min-h-[44px] rounded-xl text-xs font-semibold transition-all cursor-pointer ${
               mobilePane === 'editor'
                 ? 'bg-blue-600 text-white shadow-xs'
                 : 'text-slate-600 hover:bg-slate-50'
@@ -488,7 +483,7 @@ export const ResumeBuilder: React.FC<ResumeBuilderProps> = ({
           <button
             type="button"
             onClick={() => setMobilePane('preview')}
-            className={`min-h-[44px] rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            className={`min-h-[44px] rounded-xl text-xs font-semibold transition-all cursor-pointer ${
               mobilePane === 'preview'
                 ? 'bg-blue-600 text-white shadow-xs'
                 : 'text-slate-600 hover:bg-slate-50'
@@ -515,35 +510,35 @@ export const ResumeBuilder: React.FC<ResumeBuilderProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveEditorSection('personal')}
-                className={`px-3 min-h-[40px] rounded-xl whitespace-nowrap shrink-0 cursor-pointer transition-colors ${activeEditorSection === 'personal' ? 'bg-blue-50 text-blue-700 font-bold' : 'hover:bg-slate-50'}`}
+                className={`px-3 min-h-[40px] rounded-xl whitespace-nowrap shrink-0 cursor-pointer transition-colors ${activeEditorSection === 'personal' ? 'bg-blue-50 text-blue-700 font-semibold' : 'hover:bg-slate-50'}`}
               >
                 1. Personal
               </button>
               <button
                 type="button"
                 onClick={() => setActiveEditorSection('summary')}
-                className={`px-3 min-h-[40px] rounded-xl whitespace-nowrap shrink-0 cursor-pointer transition-colors ${activeEditorSection === 'summary' ? 'bg-blue-50 text-blue-700 font-bold' : 'hover:bg-slate-50'}`}
+                className={`px-3 min-h-[40px] rounded-xl whitespace-nowrap shrink-0 cursor-pointer transition-colors ${activeEditorSection === 'summary' ? 'bg-blue-50 text-blue-700 font-semibold' : 'hover:bg-slate-50'}`}
               >
                 2. Summary
               </button>
               <button
                 type="button"
                 onClick={() => setActiveEditorSection('education')}
-                className={`px-3 min-h-[40px] rounded-xl whitespace-nowrap shrink-0 cursor-pointer transition-colors ${activeEditorSection === 'education' ? 'bg-blue-50 text-blue-700 font-bold' : 'hover:bg-slate-50'}`}
+                className={`px-3 min-h-[40px] rounded-xl whitespace-nowrap shrink-0 cursor-pointer transition-colors ${activeEditorSection === 'education' ? 'bg-blue-50 text-blue-700 font-semibold' : 'hover:bg-slate-50'}`}
               >
                 3. Education
               </button>
               <button
                 type="button"
                 onClick={() => setActiveEditorSection('experience')}
-                className={`px-3 min-h-[40px] rounded-xl whitespace-nowrap shrink-0 cursor-pointer transition-colors ${activeEditorSection === 'experience' ? 'bg-blue-50 text-blue-700 font-bold' : 'hover:bg-slate-50'}`}
+                className={`px-3 min-h-[40px] rounded-xl whitespace-nowrap shrink-0 cursor-pointer transition-colors ${activeEditorSection === 'experience' ? 'bg-blue-50 text-blue-700 font-semibold' : 'hover:bg-slate-50'}`}
               >
                 4. Experience
               </button>
               <button
                 type="button"
                 onClick={() => setActiveEditorSection('skills')}
-                className={`px-3 min-h-[40px] rounded-xl whitespace-nowrap shrink-0 cursor-pointer transition-colors ${activeEditorSection === 'skills' ? 'bg-blue-50 text-blue-700 font-bold' : 'hover:bg-slate-50'}`}
+                className={`px-3 min-h-[40px] rounded-xl whitespace-nowrap shrink-0 cursor-pointer transition-colors ${activeEditorSection === 'skills' ? 'bg-blue-50 text-blue-700 font-semibold' : 'hover:bg-slate-50'}`}
               >
                 5. Skills
               </button>
@@ -656,7 +651,7 @@ export const ResumeBuilder: React.FC<ResumeBuilderProps> = ({
 
                 {/* 1-Click Template Helpers */}
                 <div className="pt-2">
-                  <p className="text-[11px] font-bold text-slate-600 mb-1.5 uppercase tracking-wider">
+                  <p className="text-[11px] font-semibold text-slate-600 mb-1.5 uppercase tracking-wider">
                     Quick Sample Templates:
                   </p>
                   <div className="space-y-1.5">
@@ -695,7 +690,7 @@ export const ResumeBuilder: React.FC<ResumeBuilderProps> = ({
             {activeEditorSection === 'education' && (
               <div className="space-y-4 text-xs">
                 <div className="flex items-center justify-between">
-                  <p className="font-bold text-slate-800">Academic Qualifications</p>
+                  <p className="font-semibold text-slate-800">Academic Qualifications</p>
                   <button
                     type="button"
                     onClick={handleAddEducation}
@@ -709,7 +704,7 @@ export const ResumeBuilder: React.FC<ResumeBuilderProps> = ({
                 {resume.education.map((edu, idx) => (
                   <div key={edu.id} className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-2.5 relative">
                     <div className="flex items-center justify-between">
-                      <span className="font-bold text-slate-700 text-[11px] uppercase tracking-wider">
+                      <span className="font-semibold text-slate-700 text-[11px] uppercase tracking-wider">
                         Entry #{idx + 1}
                       </span>
                       {resume.education.length > 1 && (
@@ -777,7 +772,7 @@ export const ResumeBuilder: React.FC<ResumeBuilderProps> = ({
               <div className="space-y-4 text-xs">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <p className="font-bold text-slate-800">Employment History</p>
+                    <p className="font-semibold text-slate-800">Employment History</p>
                     <label className="inline-flex items-center gap-1.5 cursor-pointer text-slate-600">
                       <input
                         type="checkbox"
@@ -811,7 +806,7 @@ export const ResumeBuilder: React.FC<ResumeBuilderProps> = ({
                   resume.experience.map((exp, idx) => (
                     <div key={exp.id} className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-2.5 relative">
                       <div className="flex items-center justify-between">
-                        <span className="font-bold text-slate-700 text-[11px] uppercase tracking-wider">
+                        <span className="font-semibold text-slate-700 text-[11px] uppercase tracking-wider">
                           Position #{idx + 1}
                         </span>
                         <button
@@ -984,14 +979,14 @@ export const ResumeBuilder: React.FC<ResumeBuilderProps> = ({
               <div className={`${themeClasses.headerBg} p-4 sm:p-8 space-y-2.5 relative`}>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/20 pb-4">
                   <div className="min-w-0">
-                    <h1 className="text-xl sm:text-3xl font-black tracking-tight uppercase break-words">
+                    <h1 className="text-xl sm:text-3xl font-semibold tracking-tight uppercase break-words">
                       {resume.fullName || 'Candidate Name'}
                     </h1>
                     <p className="text-sm font-semibold tracking-wide text-blue-100 sm:text-base mt-0.5 break-words">
                       {resume.jobTitle || 'Target Designation'}
                     </p>
                   </div>
-                  <span className="self-start sm:self-auto text-[10px] font-bold uppercase tracking-widest bg-white/10 px-2.5 py-1 rounded-md border border-white/20 shrink-0">
+                  <span className="self-start sm:self-auto text-[10px] font-semibold uppercase tracking-widest bg-white/10 px-2.5 py-1 rounded-md border border-white/20 shrink-0">
                     Curriculum Vitae
                   </span>
                 </div>
@@ -1022,7 +1017,7 @@ export const ResumeBuilder: React.FC<ResumeBuilderProps> = ({
                 {/* 1. PROFESSIONAL SUMMARY */}
                 {resume.summary && (
                   <div className="space-y-1.5">
-                    <h2 className={`text-xs font-black uppercase tracking-wider ${themeClasses.accentColor} border-b ${themeClasses.borderAccent} pb-1 flex items-center gap-1.5`}>
+                    <h2 className={`text-xs font-semibold uppercase tracking-wider ${themeClasses.accentColor} border-b ${themeClasses.borderAccent} pb-1 flex items-center gap-1.5`}>
                       <User className="w-3.5 h-3.5" />
                       <span>Professional Summary</span>
                     </h2>
@@ -1035,7 +1030,7 @@ export const ResumeBuilder: React.FC<ResumeBuilderProps> = ({
                 {/* 2. EXPERIENCE */}
                 {!resume.isFresher && resume.experience.length > 0 && (
                   <div className="space-y-3">
-                    <h2 className={`text-xs font-black uppercase tracking-wider ${themeClasses.accentColor} border-b ${themeClasses.borderAccent} pb-1 flex items-center gap-1.5`}>
+                    <h2 className={`text-xs font-semibold uppercase tracking-wider ${themeClasses.accentColor} border-b ${themeClasses.borderAccent} pb-1 flex items-center gap-1.5`}>
                       <Briefcase className="w-3.5 h-3.5" />
                       <span>Work Experience</span>
                     </h2>
@@ -1044,7 +1039,7 @@ export const ResumeBuilder: React.FC<ResumeBuilderProps> = ({
                       {resume.experience.map(exp => (
                         <div key={exp.id} className="space-y-1">
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between">
-                            <h3 className="font-bold text-slate-900 text-xs sm:text-sm">
+                            <h3 className="font-semibold text-slate-900 text-xs sm:text-sm">
                               {exp.title}{' '}
                               <span className="font-normal text-slate-600">at {exp.company}</span>
                             </h3>
@@ -1067,7 +1062,7 @@ export const ResumeBuilder: React.FC<ResumeBuilderProps> = ({
                 {/* 3. EDUCATION */}
                 {resume.education.length > 0 && (
                   <div className="space-y-3">
-                    <h2 className={`text-xs font-black uppercase tracking-wider ${themeClasses.accentColor} border-b ${themeClasses.borderAccent} pb-1 flex items-center gap-1.5`}>
+                    <h2 className={`text-xs font-semibold uppercase tracking-wider ${themeClasses.accentColor} border-b ${themeClasses.borderAccent} pb-1 flex items-center gap-1.5`}>
                       <GraduationCap className="w-3.5 h-3.5" />
                       <span>Education & Qualifications</span>
                     </h2>
@@ -1076,7 +1071,7 @@ export const ResumeBuilder: React.FC<ResumeBuilderProps> = ({
                       {resume.education.map(edu => (
                         <div key={edu.id} className="flex flex-col sm:flex-row sm:items-start justify-between gap-1 pb-1.5 border-b border-slate-100 last:border-none">
                           <div>
-                            <h3 className="font-bold text-slate-900 text-xs">
+                            <h3 className="font-semibold text-slate-900 text-xs">
                               {edu.degree}
                             </h3>
                             <p className="text-[11px] text-slate-600">
@@ -1102,7 +1097,7 @@ export const ResumeBuilder: React.FC<ResumeBuilderProps> = ({
                 {/* 4. KEY SKILLS */}
                 {resume.skills.length > 0 && (
                   <div className="space-y-2">
-                    <h2 className={`text-xs font-black uppercase tracking-wider ${themeClasses.accentColor} border-b ${themeClasses.borderAccent} pb-1 flex items-center gap-1.5`}>
+                    <h2 className={`text-xs font-semibold uppercase tracking-wider ${themeClasses.accentColor} border-b ${themeClasses.borderAccent} pb-1 flex items-center gap-1.5`}>
                       <Sparkles className="w-3.5 h-3.5" />
                       <span>Skills & Core Competencies</span>
                     </h2>
@@ -1123,7 +1118,7 @@ export const ResumeBuilder: React.FC<ResumeBuilderProps> = ({
                 {/* 5. LANGUAGES */}
                 {resume.languages.length > 0 && (
                   <div className="space-y-2">
-                    <h2 className={`text-xs font-black uppercase tracking-wider ${themeClasses.accentColor} border-b ${themeClasses.borderAccent} pb-1 flex items-center gap-1.5`}>
+                    <h2 className={`text-xs font-semibold uppercase tracking-wider ${themeClasses.accentColor} border-b ${themeClasses.borderAccent} pb-1 flex items-center gap-1.5`}>
                       <Languages className="w-3.5 h-3.5" />
                       <span>Languages Known</span>
                     </h2>

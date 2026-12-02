@@ -13,6 +13,7 @@ import {
 import { calculateProfileCompletion } from './profileCompletion';
 import {
   hasUnlockedCompanyAccess,
+  hasActiveCareerToolkit,
   maskJobForViewer,
   maskCompanyForViewer,
   PAYWALL_UNLOCK_MESSAGE
@@ -161,13 +162,32 @@ test('Restricted company info & WhatsApp contacts remain redacted for unregister
   };
 
   assert.equal(hasUnlockedCompanyAccess({ isLoggedIn: false }), false);
+  // Free access model: any logged-in, non-suspended candidate sees full details without paying
   assert.equal(
     hasUnlockedCompanyAccess({
       isLoggedIn: true,
       role: 'candidate',
       candidateProfile: { registrationFeePaid: false } as CandidateProfile
     }),
+    true
+  );
+  assert.equal(
+    hasUnlockedCompanyAccess({
+      isLoggedIn: true,
+      role: 'candidate',
+      candidateProfile: { registrationFeePaid: false, isSuspended: true } as CandidateProfile
+    }),
     false
+  );
+  // Optional Career Toolkit: paid and unexpired only
+  assert.equal(hasActiveCareerToolkit({ registrationFeePaid: false } as CandidateProfile), false);
+  assert.equal(
+    hasActiveCareerToolkit({ registrationFeePaid: true, registrationExpiresAt: '2000-01-01T00:00:00Z' } as CandidateProfile),
+    false
+  );
+  assert.equal(
+    hasActiveCareerToolkit({ registrationFeePaid: true, registrationExpiresAt: '2999-01-01T00:00:00Z' } as CandidateProfile),
+    true
   );
   assert.equal(
     hasUnlockedCompanyAccess({
@@ -231,8 +251,10 @@ test('Profile picture source validator rejects invalid mime types cleanly', () =
 });
 
 test('Legal compliance: Annual Pass rebrand, KYC validators, 15-30d expiry & consent schemas', () => {
-  assert.equal(ANNUAL_PASS_PLAN_NAME, 'Annual Platform Access & Profile Verification Pass');
+  assert.equal(ANNUAL_PASS_PLAN_NAME, 'RozgarX Career Toolkit (1 Year)');
   assert.equal(PASS_INCLUDED_DIGITAL_TOOLS.length, 4);
+  assert.ok(PASS_INCLUDED_DIGITAL_TOOLS.some(t => t.includes('no cash value')));
+  assert.ok(CHECKOUT_CONSENT_CLAUSES.noJobGuarantee.includes('no cash value'));
   assert.ok(CHECKOUT_CONSENT_CLAUSES.noJobGuarantee.includes('does not guarantee'));
   assert.ok(CHECKOUT_CONSENT_CLAUSES.thirdPartyEmployers.includes('third-party'));
   assert.ok(CHECKOUT_CONSENT_CLAUSES.refundAndPolicies.includes('non-refundable'));

@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { grantToolkitCredits } from '@/src/lib/creditsServer';
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseAdmin, sha256 } from '@/src/lib/otpServer';
 import { safeErrorResponse } from '@/src/lib/safeError';
@@ -156,6 +157,9 @@ export async function POST(req: NextRequest) {
             .select('full_name, email')
             .maybeSingle();
 
+          // Career Toolkit includes RozgarX Credits (same ref as the verify route, so never doubled).
+          await grantToolkitCredits(supabaseAdmin, paymentRow.user_id, orderId);
+
           if (candInfo?.email && paymentRow.user_id) {
             await sendAndLogPaymentInvoiceEmail({
               userId: paymentRow.user_id,
@@ -174,8 +178,8 @@ export async function POST(req: NextRequest) {
         await supabaseAdmin.from('notifications').insert({
           user_id: paymentRow.user_id,
           role: 'candidate',
-          title: 'Annual Platform Access Pass Activated',
-          message: `Webhook verified Rs ${STUDENT_TOTAL_PAYABLE_INR.toFixed(2)} (${ANNUAL_PASS_PLAN_NAME}). Receipt ${receiptNumber}. All employer details & digital tools unlocked for 1 year.`,
+          title: 'Career Toolkit Activated',
+          message: `Webhook verified Rs ${STUDENT_TOTAL_PAYABLE_INR.toFixed(2)} (${ANNUAL_PASS_PLAN_NAME}). Receipt ${receiptNumber}. Verified Profile Badge, Resume Builder save and 120 RozgarX Credits unlocked for 1 year.`,
           type: 'success',
           link: '/candidate/dashboard'
         });

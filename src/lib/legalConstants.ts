@@ -1,4 +1,4 @@
-export const ANNUAL_PASS_PLAN_NAME = 'Annual Platform Access & Profile Verification Pass';
+export const ANNUAL_PASS_PLAN_NAME = 'RozgarX Career Toolkit (1 Year)';
 export const CURRENT_POLICY_VERSION = '2026-12-v2';
 
 export const SUPPORT_EMAIL = 'support@rozgarx.com';
@@ -9,19 +9,19 @@ export const SUPPORT_HOURS = 'Mon–Sat, 9:00 AM – 6:00 PM IST';
 export const OPERATOR_ADDRESS = 'Main Road, Peth Vadgaon, Kolhapur, Maharashtra 416112, India';
 
 export const PASS_INCLUDED_DIGITAL_TOOLS = [
-  'Automated ATS Resume / CV Builder & Private Document Vault',
-  'Verified Annual Pass Profile Badge visible across employer search',
-  'Instant Job Alerts, Verified Company Profiles, Location & WhatsApp Connect (1 Year)',
-  'Real-Time Direct HR Chat & Timestamped Application Delivery Receipts'
+  'Verified Profile Badge on your candidate profile for 1 year',
+  'ATS Resume / CV Builder: save your built CV to your profile',
+  'GST tax invoice and timestamped application delivery receipts',
+  '120 RozgarX Credits for career tools (valid 12 months, no cash value)'
 ] as const;
 
 export const CHECKOUT_CONSENT_CLAUSES = {
   noJobGuarantee:
-    'No Job Guarantee: RozgarX is an online job-board technology platform, not a recruitment agency. Paying for the ₹199 + 18% GST (₹234.82) Annual Platform Access & Profile Verification Pass grants platform access and digital tools only; it does not guarantee an interview or job offer.',
+    'No Job Guarantee: RozgarX is an online job-board technology platform, not a recruitment agency. Searching and applying for jobs is free. The optional ₹199 + 18% GST (₹234.82) Career Toolkit pays for premium digital tools only, including 120 RozgarX Credits that can be used only on RozgarX career tools (no cash value, not transferable, valid 12 months). It does not guarantee an interview or job offer and does not improve your chances of selection.',
   thirdPartyEmployers:
     'Third-Party Employers: Hiring decisions, interview scheduling, salary terms, and final job offers are made solely by the respective third-party companies.',
   refundAndPolicies:
-    'Terms, Privacy & Non-Refundable Digital Service Policy: I agree to the Terms of Service, Privacy Policy, and Refund Policy. Once my Annual Pass account access and bundled digital tools (Resume Builder, Verified Profile Badge & Company Directory) are activated, this pass is non-refundable except for verified duplicate transactions or technical failures.'
+    'Terms, Privacy & Refund Policy: I agree to the Terms of Service, Privacy Policy, and Refund Policy. Once the Career Toolkit (Verified Profile Badge, Resume Builder save) is activated it is non-refundable, except for verified duplicate transactions or technical failures.'
 } as const;
 
 const INDIAN_GSTIN_REGEX = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;

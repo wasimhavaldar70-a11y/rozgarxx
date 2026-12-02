@@ -6,6 +6,11 @@ import { safeErrorResponse } from '@/src/lib/safeError';
 import { ChatStartConversationSchema, validatePayload } from '@/src/lib/validation';
 import { formatWhatsAppNumber } from '@/src/lib/pricing';
 
+// Direct HR Chat is free for every registered, non-suspended candidate.
+function canUseHrChat(c: any): boolean {
+  return Boolean(c) && !c.is_suspended;
+}
+
 function mapConversationRow(row: any) {
   const wa = formatWhatsAppNumber(row.hr_contact_phone);
   return {
@@ -54,16 +59,15 @@ export async function GET(req: NextRequest) {
     if (role === 'candidate') {
       const { data: cand } = await supabaseAdmin
         .from('candidates')
-        .select('id, registration_fee_paid, is_suspended')
+        .select('id, registration_fee_paid, registration_expires_at, is_suspended')
         .eq('profile_id', user.id)
         .maybeSingle();
 
-      if (!cand || !cand.registration_fee_paid || cand.is_suspended) {
+      if (!canUseHrChat(cand)) {
         return NextResponse.json(
           {
             success: false,
-            paymentRequired: true,
-            error: 'Register for Rs 199 + 18% GST to unlock company details and direct HR chat.'
+            error: 'Your account cannot use HR chat right now. Please complete your candidate profile or contact support.'
           },
           { status: 403 }
         );
@@ -170,19 +174,18 @@ export async function POST(req: NextRequest) {
 
     const supabaseAdmin = getSupabaseAdmin();
 
-    // Must be a verified paid, non-suspended student
+    // Any registered, non-suspended candidate can start a free HR chat
     const { data: cand } = await supabaseAdmin
       .from('candidates')
-      .select('id, profile_id, full_name, profile_photo_url, registration_fee_paid, is_suspended')
+      .select('id, profile_id, full_name, profile_photo_url, registration_fee_paid, registration_expires_at, is_suspended')
       .eq('profile_id', user.id)
       .maybeSingle();
 
-    if (!cand || !cand.registration_fee_paid || cand.is_suspended) {
+    if (!canUseHrChat(cand)) {
       return NextResponse.json(
         {
           success: false,
-          paymentRequired: true,
-          error: 'Register for Rs 199 + 18% GST to unlock company details and connect directly with employers.'
+          error: 'Your account cannot use HR chat right now. Please complete your candidate profile or contact support.'
         },
         { status: 403 }
       );
@@ -193,11 +196,12 @@ export async function POST(req: NextRequest) {
     let resolvedJobId: string | null = jobId || null;
     let resolvedJobTitle: string | null = null;
     let resolvedPhone: string | null = null;
+    let hidePhone = false;
 
     if (jobId) {
       const { data: jobRow } = await supabaseAdmin
         .from('jobs')
-        .select('id, title, employer_id, company_id, contact_phone')
+        .select('*')
         .eq('id', jobId)
         .maybeSingle();
 
@@ -208,7 +212,9 @@ export async function POST(req: NextRequest) {
       resolvedJobTitle = jobRow.title;
       resolvedCompanyId = jobRow.company_id;
       resolvedEmployerId = jobRow.employer_id;
-      resolvedPhone = jobRow.contact_phone || null;
+      // Respect the employer's per-job choice to hide phone / WhatsApp (chat only)
+      hidePhone = (jobRow as any).show_contact_number === false;
+      resolvedPhone = hidePhone ? null : jobRow.contact_phone || null;
     }
 
     if (!resolvedCompanyId) {
@@ -226,7 +232,7 @@ export async function POST(req: NextRequest) {
     }
 
     resolvedEmployerId = resolvedEmployerId || companyRow.employer_id;
-    resolvedPhone = resolvedPhone || companyRow.contact_phone || null;
+    resolvedPhone = hidePhone ? null : resolvedPhone || companyRow.contact_phone || null;
 
     const { data: employerRow } = resolvedEmployerId
       ? await supabaseAdmin
@@ -272,7 +278,7 @@ export async function POST(req: NextRequest) {
         employer_user_id: employerRow.profile_id || null,
         company_name: companyRow.name,
         hr_contact_name: employerRow.contact_person || 'HR Manager',
-        hr_contact_phone: resolvedPhone || employerRow.mobile || null,
+        hr_contact_phone: hidePhone ? null : resolvedPhone || employerRow.mobile || null,
         candidate_name: cand.full_name,
         candidate_photo_url: cand.profile_photo_url || null,
         job_title: resolvedJobTitle,

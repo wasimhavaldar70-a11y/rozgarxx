@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { PageHero } from '../common/PageHero';
+import { AnimatedList, AnimatedItem } from '../common/Motion';
 import {
   Building2,
   MapPin,
@@ -83,21 +85,19 @@ export const CompaniesPage: React.FC<CompaniesPageProps> = ({
   );
 
   return (
-    <div className="bg-slate-50 min-h-screen py-8 sm:py-10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="max-w-3xl mb-6 sm:mb-8">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-semibold mb-2">
+    <div className="bg-paper min-h-screen pb-10">
+      <PageHero
+        eyebrow={
+          <>
             <Building2 className="w-3.5 h-3.5 shrink-0" />
-            <span>Maharashtra Employer Directory</span>
-          </div>
-          <h1 className="text-[24px] sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
-            Verified Companies &amp; Industrial Employers
-          </h1>
-          <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-            Browse registered businesses, MIDC units, and tech firms actively hiring across 36 districts of Maharashtra.
-          </p>
-        </div>
+            <span>Maharashtra employer directory</span>
+          </>
+        }
+        title="Verified"
+        highlight="companies"
+        subtitle="Registered businesses, MIDC units and tech firms hiring across the 36 districts of Maharashtra."
+      />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10">
 
         {!hasAccess && (
           <div className="mb-6 bg-gradient-to-r from-amber-50 to-indigo-50 border border-amber-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -106,7 +106,7 @@ export const CompaniesPage: React.FC<CompaniesPageProps> = ({
                 <Lock className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-sm font-bold text-slate-900">Employer Identities &amp; Contacts Protected</p>
+                <p className="text-sm font-semibold text-slate-900">Employer Identities &amp; Contacts Protected</p>
                 <p className="text-xs text-slate-700 mt-0.5">{PAYWALL_UNLOCK_MESSAGE}</p>
               </div>
             </div>
@@ -114,10 +114,10 @@ export const CompaniesPage: React.FC<CompaniesPageProps> = ({
               <button
                 type="button"
                 onClick={onRequestUnlock}
-                className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5 shrink-0"
+                className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs shadow-sm whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5 shrink-0"
               >
                 <ShieldCheck className="w-4 h-4" />
-                Unlock for ₹234.82 (Incl. 18% GST)
+                Sign Up Free
               </button>
             )}
           </div>
@@ -142,7 +142,7 @@ export const CompaniesPage: React.FC<CompaniesPageProps> = ({
             <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-3.5 border border-blue-100">
               <Building2 className="w-6 h-6" />
             </div>
-            <h3 className="text-base font-bold text-slate-800">
+            <h3 className="text-base font-semibold text-slate-800">
               No registered companies yet
             </h3>
             <p className="text-xs text-slate-500 mt-1.5 max-w-md mx-auto leading-relaxed">
@@ -150,16 +150,17 @@ export const CompaniesPage: React.FC<CompaniesPageProps> = ({
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {filteredCompanies.map(company => {
+          <AnimatedList className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {filteredCompanies.map((company, companyIndex) => {
               const sourceJobs = jobs.length > 0 ? jobs : db.getJobs();
               const companyJobs = hasAccess
                 ? sourceJobs.filter(j => j.companyId === company.id || j.companyName.toLowerCase() === company.name.toLowerCase())
                 : [];
               return (
-                <div
+                <AnimatedItem
                   key={company.id}
-                  className="bg-white p-5 rounded-2xl border border-slate-200 hover:border-slate-300 hover:shadow-sm transition-all flex flex-col justify-between"
+                  index={companyIndex}
+                  className="bg-white p-5 rounded-[18px] border border-slate-200 hover:border-blue-300 hover:shadow-[0_14px_34px_-18px_rgba(14,107,107,0.55)] transition-[border-color,box-shadow] flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex items-start gap-3.5 mb-3">
@@ -179,7 +180,7 @@ export const CompaniesPage: React.FC<CompaniesPageProps> = ({
 
                       <div className="flex-1 truncate">
                         <div className="flex items-center gap-1.5">
-                          <h3 className="font-bold text-slate-900 text-sm truncate">
+                          <h3 className="font-semibold text-slate-900 text-sm truncate">
                             {company.name}
                           </h3>
                           {company.verificationStatus === 'Verified' && (
@@ -202,7 +203,7 @@ export const CompaniesPage: React.FC<CompaniesPageProps> = ({
                         <span>
                           {hasAccess
                             ? `${company.city ? `${company.city}, ` : ''}${company.district}`
-                            : 'Location Protected — Register to Unlock'}
+                            : 'Location hidden — sign up free to view'}
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
@@ -230,23 +231,23 @@ export const CompaniesPage: React.FC<CompaniesPageProps> = ({
                     ) : (
                       <>
                         <span className="text-xs font-semibold text-amber-700 inline-flex items-center gap-1">
-                          <Lock className="w-3.5 h-3.5" /> Details Locked
+                          <Lock className="w-3.5 h-3.5" /> Sign up to view
                         </span>
                         <button
                           type="button"
                           onClick={() => onRequestUnlock?.()}
-                          className="inline-flex items-center gap-1 min-h-[40px] px-2 text-xs font-bold text-indigo-600 hover:text-indigo-700 whitespace-nowrap cursor-pointer"
+                          className="inline-flex items-center gap-1 min-h-[40px] px-2 text-xs font-semibold text-indigo-600 hover:text-indigo-700 whitespace-nowrap cursor-pointer"
                         >
-                          <span>Unlock Profile</span>
+                          <span>Sign Up Free</span>
                           <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                         </button>
                       </>
                     )}
                   </div>
-                </div>
+                </AnimatedItem>
               );
             })}
-          </div>
+          </AnimatedList>
         )}
       </div>
     </div>

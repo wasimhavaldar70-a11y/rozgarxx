@@ -54,18 +54,18 @@ export const RecruitmentRequestModal: React.FC<RecruitmentRequestModalProps> = (
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-neel/70 backdrop-blur-xs animate-backdrop-in"
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Request Assisted Recruitment Service"
         onClick={e => e.stopPropagation()}
-        className="relative w-full max-w-lg bg-white rounded-t-3xl sm:rounded-2xl shadow-xl border border-slate-200 overflow-hidden my-0 sm:my-8 max-h-[92dvh] sm:max-h-[90dvh] flex flex-col overscroll-contain"
+        className="animate-modal-in relative w-full max-w-lg bg-white rounded-t-3xl sm:rounded-2xl shadow-xl border border-slate-200 overflow-hidden my-0 sm:my-8 max-h-[92dvh] sm:max-h-[90dvh] flex flex-col overscroll-contain"
       >
         <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-slate-200 bg-slate-50 shrink-0">
           <div className="min-w-0">
-            <h3 className="font-bold text-slate-900 text-base">
+            <h3 className="font-semibold text-slate-900 text-base">
               Request Assisted Recruitment Service
             </h3>
             <p className="text-xs text-slate-500">
@@ -86,7 +86,7 @@ export const RecruitmentRequestModal: React.FC<RecruitmentRequestModalProps> = (
           {success ? (
             <div className="p-6 text-center space-y-3">
               <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
-              <h4 className="font-bold text-slate-900 text-base">
+              <h4 className="font-semibold text-slate-900 text-base">
                 Recruitment Request Submitted!
               </h4>
               <p className="text-xs text-slate-600 max-w-sm mx-auto">

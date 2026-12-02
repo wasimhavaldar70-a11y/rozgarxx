@@ -5,6 +5,10 @@ import { formatWhatsAppNumber } from '@/src/lib/pricing';
 import { INITIAL_COMPANIES } from '@/src/data/seed';
 import { Company } from '@/src/types';
 
+function isExpired(expiresAt?: string | null): boolean {
+  return Boolean(expiresAt && new Date(expiresAt).getTime() <= Date.now());
+}
+
 /**
  * GET /api/companies
  * Backend enforcement for company directory:
@@ -20,6 +24,7 @@ export async function GET(req: NextRequest) {
 
     const supabaseAdmin = getSupabaseAdmin();
     let isPaidStudent = false;
+    let hasFreeAccountAccess = false;
     let isSuperAdmin = false;
     let currentEmployerId: string | null = null;
 
@@ -31,14 +36,16 @@ export async function GET(req: NextRequest) {
           supabaseAdmin.from('profiles').select('role').eq('id', uid).maybeSingle(),
           supabaseAdmin
             .from('candidates')
-            .select('id, registration_fee_paid, is_suspended')
+            .select('id, registration_fee_paid, registration_expires_at, is_suspended')
             .eq('profile_id', uid)
             .maybeSingle(),
           supabaseAdmin.from('employers').select('id').eq('profile_id', uid).maybeSingle()
         ]);
 
         isSuperAdmin = prof?.role === 'super_admin';
-        isPaidStudent = Boolean(cand?.registration_fee_paid) && !Boolean(cand?.is_suspended);
+        isPaidStudent = Boolean(cand?.registration_fee_paid) && !Boolean(cand?.is_suspended) && !isExpired(cand?.registration_expires_at);
+        // Free access model: any logged-in, non-suspended user sees full company & contact details
+        hasFreeAccountAccess = !Boolean(cand?.is_suspended);
         currentEmployerId = emp?.id || null;
       }
     }
@@ -91,7 +98,7 @@ export async function GET(req: NextRequest) {
 
     const companies = combinedRaw.map((comp, index) => {
       const unlocked =
-        isPaidStudent ||
+        hasFreeAccountAccess ||
         isSuperAdmin ||
         Boolean(currentEmployerId && comp.employerId === currentEmployerId);
 
@@ -110,7 +117,7 @@ export async function GET(req: NextRequest) {
         name: `Verified ${comp.industry || 'Maharashtra'} Employer #${index + 1}`,
         tagline: 'Register to view employer identity, location & HR contact',
         logoUrl: undefined,
-        about: 'Verified hiring organization registered on RozgarX Maharashtra. Complete registration (Rs 199 + 18% GST) to unlock full profile, address, WhatsApp, and direct HR chat.',
+        about: 'Verified hiring organization registered on RozgarX Maharashtra. Sign up free to see the full profile, address and HR contact options.',
         industry: comp.industry,
         companyType: comp.companyType,
         companySize: comp.companySize,
@@ -130,7 +137,7 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      accessUnlocked: isPaidStudent || isSuperAdmin,
+      accessUnlocked: hasFreeAccountAccess || isSuperAdmin,
       companies
     });
   } catch (err: unknown) {

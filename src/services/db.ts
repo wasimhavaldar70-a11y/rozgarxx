@@ -536,12 +536,7 @@ class DatabaseService {
       return { success: false, error: 'Candidate profile not found' };
     }
 
-    if (!candidate.registrationFeePaid) {
-      return {
-        success: false,
-        error: 'Student registration fee (₹199) is required to unlock platform access and submit job applications.'
-      };
-    }
+    // Applying is free for all registered candidates (Career Toolkit is optional)
 
     // Prevent duplicate applications for the same job (Section 6 & 19)
     const existing = this.applications.find(

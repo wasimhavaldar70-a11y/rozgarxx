@@ -110,7 +110,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       const { data: row } = await supabase
         .from('candidates')
-        .select('id, profile_id, full_name, email, mobile, district, city, address, profile_photo_url, profile_photo_path, resume_url, resume_file_name, resume_uploaded_at, profile_completion_pct, is_discoverable, registration_fee_paid, registration_paid_at, created_at, updated_at')
+        .select('id, profile_id, full_name, email, mobile, district, city, address, profile_photo_url, profile_photo_path, resume_url, resume_file_name, resume_uploaded_at, profile_completion_pct, is_discoverable, registration_fee_paid, registration_paid_at, registration_expires_at, is_suspended, created_at, updated_at')
         .eq('profile_id', sessionUser.id)
         .maybeSingle();
 
@@ -162,6 +162,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           phoneVerified: existingLocal?.phoneVerified ?? !isOtpVerificationDisabled(),
           registrationFeePaid: Boolean(row.registration_fee_paid),
           registrationPaidAt: row.registration_paid_at || undefined,
+          registrationExpiresAt: row.registration_expires_at || undefined,
+          isSuspended: Boolean(row.is_suspended),
           createdAt: row.created_at || new Date().toISOString(),
           updatedAt: row.updated_at || new Date().toISOString()
         };

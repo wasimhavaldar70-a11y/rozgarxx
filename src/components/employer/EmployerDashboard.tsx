@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { CountUp, TabPanel } from '../common/Motion';
+import { DashboardHero, HeroBadge, DashboardSidebar, StatCard, HiringAnalytics } from '../common/DashboardUI';
 import {
   LayoutDashboard,
   Building,
@@ -337,84 +339,83 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
     refreshData();
   };
 
+  const countBadge = (n: number) => (n > 0 ? n : undefined);
   const sidebarLinks = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-    { id: 'jobs', label: `Manage Jobs (${jobs.length})`, icon: Briefcase },
-    { id: 'applications', label: `Applications (${totalApps})`, icon: Users },
-    { id: 'messages', label: chatUnreadCount > 0 ? `Candidate Messages (${chatUnreadCount})` : 'Candidate Messages', icon: MessageSquare },
-    { id: 'smart-talent-pool', label: 'Smart Talent Pool (AI)', icon: Sparkles },
-    { id: 'candidate-search', label: 'Candidate Search', icon: Search },
-    { id: 'plans', label: 'Subscription & Credits', icon: CreditCard },
-    { id: 'company', label: 'Company Profile & KYC', icon: Building },
-    { id: 'payments', label: 'Payments & Invoices', icon: Receipt },
-    { id: 'settings', label: 'Account Settings', icon: Settings }
+    { id: 'company', label: 'Company profile & KYC', icon: Building, group: 'Set up' },
+    { id: 'jobs', label: 'Manage jobs', icon: Briefcase, group: 'Hiring', badge: countBadge(jobs.length) },
+    { id: 'applications', label: 'Applications', icon: Users, group: 'Hiring', badge: countBadge(totalApps) },
+    {
+      id: 'messages',
+      label: 'Candidate messages',
+      icon: MessageSquare,
+      group: 'Hiring',
+      badge: countBadge(chatUnreadCount),
+      badgeAlert: chatUnreadCount > 0
+    },
+    { id: 'smart-talent-pool', label: 'Smart talent pool', icon: Sparkles, group: 'Find talent' },
+    { id: 'candidate-search', label: 'Candidate search', icon: Search, group: 'Find talent' },
+    { id: 'plans', label: 'Plans & credits', icon: CreditCard, group: 'Billing' },
+    { id: 'payments', label: 'Payments & invoices', icon: Receipt, group: 'Billing' },
+    { id: 'settings', label: 'Account settings', icon: Settings, group: 'Account' }
   ];
 
   return (
-    <div className="bg-slate-50 min-h-screen py-6 sm:py-8">
+    <div className="bg-paper min-h-screen py-6 sm:py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Top Header Card */}
-        <div className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-xs mb-5 sm:mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-start sm:items-center gap-3.5 sm:gap-4 min-w-0">
-            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0 overflow-hidden">
+        {/* Company welcome banner */}
+        <DashboardHero
+          avatar={
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white flex items-center justify-center overflow-hidden">
               {company?.logoUrl ? (
                 <img src={company.logoUrl} alt="" className="w-full h-full object-cover" />
               ) : (
-                <Building className="w-6 h-6 sm:w-7 sm:h-7 text-slate-400" />
+                <Building className="w-7 h-7 text-ink" />
               )}
             </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-lg sm:text-xl font-bold text-slate-900 break-words">{company?.name}</h1>
-                {company?.verificationStatus === 'Verified' ? (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full whitespace-nowrap">
-                    <CheckCircle className="w-3.5 h-3.5 text-emerald-600" />
-                    Verified Employer
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full whitespace-nowrap">
-                    <AlertCircle className="w-3.5 h-3.5 text-amber-600" />
-                    KYC {company?.verificationStatus || 'Pending'}
-                  </span>
-                )}
-                {!isOtpVerificationDisabled() ? (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-800 bg-blue-100 px-2 py-0.5 rounded-full whitespace-nowrap">
-                    <Phone className="w-3 h-3 text-blue-600" />
-                    Phone Verified (SMS OTP)
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-full whitespace-nowrap">
-                    <Phone className="w-3 h-3 text-slate-500" />
-                    Mobile Registered
-                  </span>
-                )}
-              </div>
-              <p className="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                <span>{company?.district}, Maharashtra</span>
-                <span>•</span>
-                <span>Plan: <strong>{subscription?.planName}</strong> ({subscription?.remainingCredits} Credits left)</span>
-              </p>
+          }
+          eyebrow="Employer workspace"
+          title={<span className="font-semibold">{company?.name || 'Your company'}</span>}
+          subtitle={
+            <>
+              <MapPin className="w-4 h-4 shrink-0" />
+              <span className="truncate">{company?.district ? `${company.district}, Maharashtra` : 'Maharashtra'}</span>
+            </>
+          }
+          badges={
+            <>
+              {company?.verificationStatus === 'Verified' ? (
+                <HeroBadge tone="good" icon={<CheckCircle className="w-3.5 h-3.5" />}>KYC verified</HeroBadge>
+              ) : (
+                <HeroBadge tone="warn" icon={<AlertCircle className="w-3.5 h-3.5" />}>
+                  KYC {(company?.verificationStatus || 'Pending').toLowerCase()}
+                </HeroBadge>
+              )}
+              <HeroBadge icon={<CreditCard className="w-3.5 h-3.5" />}>
+                {subscription?.planName || 'Free plan'} · {subscription?.remainingCredits ?? 0} credits
+              </HeroBadge>
+            </>
+          }
+          aside={
+            <div className="flex flex-col sm:flex-row gap-2">
+              <button
+                type="button"
+                onClick={() => setPostJobOpen(true)}
+                className="px-5 min-h-[46px] rounded-full bg-white text-ink hover:bg-slate-100 font-medium text-sm transition-colors flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
+              >
+                <PlusCircle className="w-4 h-4" />
+                Post a job
+              </button>
+              <button
+                type="button"
+                onClick={() => setSubModalOpen(true)}
+                className="px-5 min-h-[46px] rounded-full border border-white/25 text-white hover:bg-white/10 font-medium text-sm transition-colors whitespace-nowrap cursor-pointer"
+              >
+                Plans
+              </button>
             </div>
-          </div>
-
-          <div className="grid grid-cols-2 sm:flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => setSubModalOpen(true)}
-              className="px-3.5 min-h-[44px] sm:min-h-[40px] border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold text-xs rounded-xl transition-colors whitespace-nowrap cursor-pointer"
-            >
-              Subscription Plans
-            </button>
-            <button
-              type="button"
-              onClick={() => setPostJobOpen(true)}
-              className="px-4 min-h-[44px] sm:min-h-[40px] bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
-            >
-              <PlusCircle className="w-4 h-4 shrink-0" />
-              <span>Post Vacancy</span>
-            </button>
-          </div>
-        </div>
+          }
+        />
 
         {/* Mobile / Tablet Slide-In Workspace Drawer + Quick Tabs (< 1024px) */}
         <DashboardMobileNav
@@ -430,87 +431,38 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
 
         {/* Layout Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-          {/* Desktop Sidebar (1024px+) */}
-          <aside className="hidden lg:block lg:col-span-1 bg-white p-3 rounded-2xl border border-slate-200 h-fit space-y-1">
-            {sidebarLinks.map(link => {
-              const Icon = link.icon;
-              return (
-                <button
-                  key={link.id}
-                  onClick={() => switchTab(link.id)}
-                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-xs font-semibold rounded-xl text-left transition-colors ${
-                    activeTab === link.id
-                      ? 'bg-blue-50 text-blue-700'
-                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                  }`}
-                >
-                  <Icon className="w-4 h-4 shrink-0" />
-                  <span>{link.label}</span>
-                </button>
-              );
-            })}
-
-            <div className="pt-2 border-t border-slate-100">
-              <button
-                onClick={handleSignOut}
-                className="w-full flex items-center gap-3 px-3.5 py-2 text-xs font-medium text-red-600 hover:bg-red-50 rounded-xl text-left"
-              >
-                <LogOut className="w-4 h-4 shrink-0 text-red-500" />
-                <span>Sign Out</span>
-              </button>
-            </div>
-          </aside>
+          {/* Desktop sidebar (1024px+) */}
+          <DashboardSidebar
+            title="Hiring workspace"
+            links={sidebarLinks}
+            activeTab={String(activeTab)}
+            onSelect={switchTab}
+            onSignOut={handleSignOut}
+          />
 
           {/* Main Content Area */}
           <main className="lg:col-span-3 space-y-6 min-w-0">
+            <TabPanel tabKey={String(activeTab)} className="space-y-6">
             {/* OVERVIEW TAB */}
             {activeTab === 'overview' && (
               <div className="space-y-6">
-                {/* 6 Key Overview Cards (Section 7) */}
+                {/* Overview metrics */}
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                  <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-                    <span className="text-xs text-slate-500 font-medium">Total Jobs Posted</span>
-                    <p className="text-2xl font-black text-slate-900 mt-1">{jobs.length}</p>
-                    <span className="text-[10px] text-slate-400">All vacancies</span>
-                  </div>
-
-                  <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-                    <span className="text-xs text-slate-500 font-medium">Active Jobs Live</span>
-                    <p className="text-2xl font-black text-blue-600 mt-1">{activeJobs.length}</p>
-                    <span className="text-[10px] text-blue-600 font-medium">Visible to candidates</span>
-                  </div>
-
-                  <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-                    <span className="text-xs text-slate-500 font-medium">Total Applications</span>
-                    <p className="text-2xl font-black text-slate-900 mt-1">{totalApps}</p>
-                    <span className="text-[10px] text-slate-400">Resumes received</span>
-                  </div>
-
-                  <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-                    <span className="text-xs text-slate-500 font-medium">Shortlisted</span>
-                    <p className="text-2xl font-black text-emerald-600 mt-1">{shortlistedCount}</p>
-                    <span className="text-[10px] text-emerald-600 font-medium">Candidates approved</span>
-                  </div>
-
-                  <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-                    <span className="text-xs text-slate-500 font-medium">Interviews Scheduled</span>
-                    <p className="text-2xl font-black text-purple-600 mt-1">{interviewsCount}</p>
-                    <span className="text-[10px] text-purple-600 font-medium">Active pipeline</span>
-                  </div>
-
-                  <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-                    <span className="text-xs text-slate-500 font-medium">Remaining Credits</span>
-                    <p className="text-2xl font-black text-blue-700 mt-1">
-                      {subscription?.remainingCredits ?? 0}
-                    </p>
-                    <span className="text-[10px] text-blue-600 font-medium">{subscription?.planName}</span>
-                  </div>
+                  <StatCard index={0} label="Jobs posted" value={Number(jobs.length) || 0} hint="All vacancies" icon={Briefcase} tone="ink" />
+                  <StatCard index={1} label="Live now" value={Number(activeJobs.length) || 0} hint="Visible to candidates" icon={Play} tone="blue" />
+                  <StatCard index={2} label="Applications" value={Number(totalApps) || 0} hint="Resumes received" icon={FileText} tone="amber" />
+                  <StatCard index={3} label="Shortlisted" value={Number(shortlistedCount) || 0} hint="Candidates approved" icon={CheckCircle2} tone="emerald" />
+                  <StatCard index={4} label="Interviews" value={Number(interviewsCount) || 0} hint="Scheduled" icon={Calendar} tone="rose" />
+                  <StatCard index={5} label="Credits left" value={Number(subscription?.remainingCredits ?? 0)} hint={subscription?.planName || 'Free plan'} icon={CreditCard} tone="blue" />
                 </div>
 
+                {/* Hiring analytics */}
+                <HiringAnalytics jobs={jobs} applications={applications} />
+
                 {/* Recent Applications Quick Review */}
-                <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
-                  <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
-                    <h3 className="font-bold text-slate-900 text-sm">
+                <div className="bg-white p-5 rounded-[22px] border border-line">
+                  <div className="flex items-center justify-between pb-3 border-b border-line mb-4">
+                    <h3 className="font-semibold text-ink text-base">
                       Recent Candidate Applications
                     </h3>
                     <button
@@ -534,7 +486,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                         >
                           <div>
                             <div className="flex flex-wrap items-center gap-2">
-                              <h4 className="font-bold text-slate-900 text-sm">{app.candidateName}</h4>
+                              <h4 className="font-semibold text-slate-900 text-sm">{app.candidateName}</h4>
                               <span className="text-xs text-slate-400">• {app.candidateDistrict}</span>
                             </div>
                             <p className="text-xs text-slate-600 mt-0.5">Applied for: {app.jobTitle}</p>
@@ -545,7 +497,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
 
                           <div className="flex flex-wrap items-center gap-2">
                             <span
-                              className={`px-2.5 py-1 rounded-full text-xs font-bold ${
+                              className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
                                 app.status === 'Shortlisted'
                                   ? 'bg-emerald-100 text-emerald-800'
                                   : app.status === 'Interview Scheduled'
@@ -572,10 +524,10 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
 
             {/* MANAGE JOBS TAB */}
             {activeTab === 'jobs' && (
-              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
-                <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="bg-white p-5 rounded-[22px] border border-line space-y-4">
+                <div className="flex items-center justify-between pb-3 border-b border-line">
                   <div>
-                    <h3 className="font-bold text-slate-900 text-sm">
+                    <h3 className="font-semibold text-ink text-base">
                       Job Vacancies ({jobs.length})
                     </h3>
                     <p className="text-xs text-slate-500">
@@ -605,9 +557,9 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                           <div>
                             <div className="flex items-center gap-2 flex-wrap">
-                              <h4 className="font-bold text-slate-900 text-base">{job.title}</h4>
+                              <h4 className="font-semibold text-slate-900 text-base">{job.title}</h4>
                               <span
-                                className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                                className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase ${
                                   job.status === 'approved'
                                     ? 'bg-emerald-100 text-emerald-800'
                                     : job.status === 'pending'
@@ -621,7 +573,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                               </span>
 
                               {job.isFeatured && (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-semibold">
                                   <Sparkles className="w-3 h-3 text-amber-600" />
                                   Featured
                                 </span>
@@ -648,7 +600,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
 
                             {job.requiredSkills && job.requiredSkills.length > 0 && (
                               <div className="mt-2 flex items-center gap-1.5 flex-wrap">
-                                <span className="text-[11px] font-bold text-slate-600">Skills:</span>
+                                <span className="text-[11px] font-semibold text-slate-600">Skills:</span>
                                 {job.requiredSkills.map((skill, sIdx) => (
                                   <span
                                     key={sIdx}
@@ -724,10 +676,10 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
 
             {/* APPLICATIONS MANAGEMENT TAB */}
             {activeTab === 'applications' && (
-              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
-                <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="bg-white p-5 rounded-[22px] border border-line space-y-4">
+                <div className="flex items-center justify-between pb-3 border-b border-line">
                   <div>
-                    <h3 className="font-bold text-slate-900 text-sm">
+                    <h3 className="font-semibold text-ink text-base">
                       Candidate Applications ({applications.length})
                     </h3>
                     <p className="text-xs text-slate-500">
@@ -747,9 +699,9 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                           <div>
                             <div className="flex items-center gap-2 flex-wrap">
-                              <h4 className="font-bold text-slate-900 text-sm">{app.candidateName}</h4>
+                              <h4 className="font-semibold text-slate-900 text-sm">{app.candidateName}</h4>
                               <span
-                                className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                                className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
                                   app.status === 'Shortlisted'
                                     ? 'bg-emerald-100 text-emerald-800'
                                     : app.status === 'Interview Scheduled'
@@ -835,14 +787,14 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
 
             {/* SMART TALENT POOL (AI CANDIDATE MATCHING) */}
             {activeTab === 'smart-talent-pool' && (
-              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-5">
-                <div className="pb-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="bg-white p-5 rounded-[22px] border border-line space-y-5">
+                <div className="pb-4 border-b border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2">
                       <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center">
                         <Sparkles className="w-4 h-4" />
                       </div>
-                      <h3 className="font-bold text-slate-900 text-base">
+                      <h3 className="font-semibold text-slate-900 text-base">
                         Smart Talent Pool • AI Candidate Discovery
                       </h3>
                     </div>
@@ -915,14 +867,14 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                           className="p-4 rounded-xl border border-slate-200 bg-white flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all hover:border-blue-300 hover:shadow-xs"
                         >
                           <div className="flex items-start gap-3.5">
-                            <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-700 font-bold flex items-center justify-center shrink-0 text-base border border-blue-100">
+                            <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-700 font-semibold flex items-center justify-center shrink-0 text-base border border-blue-100">
                               {cand.fullName.charAt(0)}
                             </div>
                             <div className="space-y-1.5">
                               <div className="flex items-center gap-2 flex-wrap">
-                                <h4 className="font-bold text-slate-900 text-sm">{cand.fullName}</h4>
+                                <h4 className="font-semibold text-slate-900 text-sm">{cand.fullName}</h4>
                                 <span
-                                  className={`inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                                  className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full ${
                                     isHighMatch
                                       ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
                                       : 'bg-blue-100 text-blue-800 border border-blue-300'
@@ -988,9 +940,9 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
 
             {/* CANDIDATE DATABASE SEARCH TAB (Section 9) */}
             {activeTab === 'candidate-search' && (
-              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
-                <div className="pb-3 border-b border-slate-100">
-                  <h3 className="font-bold text-slate-900 text-sm">
+              <div className="bg-white p-5 rounded-[22px] border border-line space-y-4">
+                <div className="pb-3 border-b border-line">
+                  <h3 className="font-semibold text-ink text-base">
                     Maharashtra Candidate Database Search
                   </h3>
                   <p className="text-xs text-slate-500">
@@ -1035,7 +987,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                         <Lock className="w-4 h-4" />
                       </div>
                       <div>
-                        <span className="font-bold block">Candidate Contact & Resume Shield Active</span>
+                        <span className="font-semibold block">Candidate Contact & Resume Shield Active</span>
                         <p className="text-[11px] text-amber-800">
                           Direct phone numbers, email addresses, and full ATS Resumes are reserved for Subscribed Employers.
                         </p>
@@ -1043,7 +995,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                     </div>
                     <button
                       onClick={() => setSubModalOpen(true)}
-                      className="px-3.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-lg shrink-0 shadow-xs transition-colors self-start sm:self-center"
+                      className="px-3.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs rounded-lg shrink-0 shadow-xs transition-colors self-start sm:self-center"
                     >
                       Upgrade to Unlock
                     </button>
@@ -1058,12 +1010,12 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                       className="p-4 rounded-xl border border-slate-200 bg-white flex flex-col md:flex-row md:items-center justify-between gap-4 transition-shadow hover:shadow-xs"
                     >
                       <div className="flex items-start gap-3.5">
-                        <div className="w-11 h-11 rounded-xl bg-blue-100 text-blue-700 font-bold flex items-center justify-center shrink-0 text-base">
+                        <div className="w-11 h-11 rounded-xl bg-blue-100 text-blue-700 font-semibold flex items-center justify-center shrink-0 text-base">
                           {cand.fullName.charAt(0)}
                         </div>
                         <div className="space-y-1">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <h4 className="font-bold text-slate-900 text-sm">{cand.fullName}</h4>
+                            <h4 className="font-semibold text-slate-900 text-sm">{cand.fullName}</h4>
                             {isSubscribedEmployer ? (
                               <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
                                 <ShieldCheck className="w-3 h-3 text-emerald-600" />
@@ -1164,10 +1116,10 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
 
             {/* SUBSCRIPTION & CREDITS TAB */}
             {activeTab === 'plans' && (
-              <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-6">
-                <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="bg-white p-6 rounded-[22px] border border-line space-y-6">
+                <div className="flex items-center justify-between pb-3 border-b border-line">
                   <div>
-                    <h3 className="font-bold text-slate-900 text-base">Subscription Plans & Balance</h3>
+                    <h3 className="font-semibold text-slate-900 text-base">Subscription Plans & Balance</h3>
                     <p className="text-xs text-slate-500">
                       Manage employer job posting credits and active hiring packages.
                     </p>
@@ -1183,15 +1135,15 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                 <div className="p-5 bg-blue-50/80 rounded-2xl border border-blue-200 grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
                     <span className="text-xs text-slate-500">Active Package:</span>
-                    <p className="text-xl font-bold text-blue-900">{subscription?.planName}</p>
+                    <p className="text-xl font-semibold text-blue-900">{subscription?.planName}</p>
                   </div>
                   <div>
                     <span className="text-xs text-slate-500">Remaining Job Credits:</span>
-                    <p className="text-2xl font-black text-blue-700">{subscription?.remainingCredits ?? 0}</p>
+                    <p className="text-2xl font-semibold text-blue-700">{subscription?.remainingCredits ?? 0}</p>
                   </div>
                   <div>
                     <span className="text-xs text-slate-500">Valid Until:</span>
-                    <p className="text-sm font-bold text-slate-800">
+                    <p className="text-sm font-semibold text-slate-800">
                       {subscription?.expiryDate
                         ? new Date(subscription.expiryDate).toLocaleDateString()
                         : 'Unlimited'}
@@ -1203,16 +1155,16 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
 
             {/* COMPANY PROFILE & KYC VERIFICATION TAB (Section 7) */}
             {activeTab === 'company' && company && (
-              <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-6">
-                <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+              <div className="bg-white p-6 rounded-[22px] border border-line space-y-6">
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-line">
                   <div>
-                    <h3 className="font-bold text-slate-900 text-base">Company Profile &amp; Mandatory KYC</h3>
+                    <h3 className="font-semibold text-slate-900 text-base">Company Profile &amp; Mandatory KYC</h3>
                     <p className="text-xs text-slate-500">
                       To prevent fake vacancies, job posting is unlocked only after GSTIN, Udyam Registration, or Official Business Email KYC verification.
                     </p>
                   </div>
                   <span
-                    className={`px-3 py-1 rounded-full text-xs font-bold ${
+                    className={`px-3 py-1 rounded-full text-xs font-semibold ${
                       company.verificationStatus === 'Verified'
                         ? 'bg-emerald-100 text-emerald-800'
                         : 'bg-amber-100 text-amber-800'
@@ -1226,7 +1178,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                   <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2.5">
                     <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                     <div>
-                      <p className="font-bold">Employer KYC Required Before Publishing Jobs</p>
+                      <p className="font-semibold">Employer KYC Required Before Publishing Jobs</p>
                       <p className="mt-0.5 text-amber-800">
                         Enter a valid 15-digit GSTIN, Udyam Certificate number (UDYAM-XX-00-0000000), corporate HR email, or upload registration proof below.
                       </p>
@@ -1290,7 +1242,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                       onChange={e => setGstNumber(e.target.value.toUpperCase())}
                       placeholder="e.g. 27AABCA1234B1Z5"
                       maxLength={15}
-                      className="w-full p-2 border rounded-lg uppercase font-mono"
+                      className="w-full p-2 border rounded-lg uppercase tabular-nums"
                     />
                   </div>
                   <div>
@@ -1301,7 +1253,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                       onChange={e => setUdyamNumber(e.target.value.toUpperCase())}
                       placeholder="e.g. UDYAM-MH-15-0012345"
                       maxLength={25}
-                      className="w-full p-2 border rounded-lg uppercase font-mono"
+                      className="w-full p-2 border rounded-lg uppercase tabular-nums"
                     />
                   </div>
                   <div className="sm:col-span-2">
@@ -1317,7 +1269,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
 
                 {/* Document Upload Section */}
                 <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
-                  <h4 className="text-xs font-bold text-slate-900">
+                  <h4 className="text-xs font-semibold text-slate-900">
                     Business Verification Document (GST Certificate / Udyam / Incorporation PDF or Image)
                   </h4>
                   <p className="text-[11px] text-slate-500">
@@ -1373,9 +1325,9 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
 
             {/* PAYMENTS TAB */}
             {activeTab === 'payments' && (
-              <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
-                <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                  <h3 className="font-bold text-slate-900 text-base">Payment History & Invoices</h3>
+              <div className="bg-white p-6 rounded-[22px] border border-line space-y-4">
+                <div className="flex items-center justify-between pb-3 border-b border-line">
+                  <h3 className="font-semibold text-slate-900 text-base">Payment History & Invoices</h3>
                   <span className="text-xs text-slate-400">Secured with Razorpay Gateway</span>
                 </div>
 
@@ -1386,7 +1338,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                       className="p-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
                     >
                       <div className="min-w-0">
-                        <p className="font-bold text-slate-900">{pay.planName}</p>
+                        <p className="font-semibold text-slate-900">{pay.planName}</p>
                         <p className="text-slate-500 text-[11px] break-all">
                           Order ID: {pay.orderId} • Method: {pay.paymentMethod}
                         </p>
@@ -1396,8 +1348,8 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                       </div>
 
                       <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
-                        <span className="text-sm font-black text-slate-900">₹{pay.amount}</span>
-                        <span className="block text-[10px] font-bold text-emerald-700">
+                        <span className="text-sm font-semibold text-slate-900">₹{pay.amount}</span>
+                        <span className="block text-[10px] font-semibold text-emerald-700">
                           {pay.status}
                         </span>
                       </div>
@@ -1410,9 +1362,9 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
             {/* CANDIDATE DIRECT MESSAGES TAB (Real-Time HR Chat) */}
             {activeTab === 'messages' && (
               <div className="space-y-4">
-                <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div className="bg-white p-4 sm:p-5 rounded-[22px] border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
-                    <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                    <h2 className="text-base font-semibold text-slate-900 flex items-center gap-2">
                       <MessageSquare className="w-4 h-4 text-indigo-600" />
                       Real-Time Student &amp; Candidate Chat
                     </h2>
@@ -1431,9 +1383,9 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
 
             {/* ACCOUNT SETTINGS & DPDP PRIVACY TAB */}
             {activeTab === 'settings' && (
-              <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-6">
+              <div className="bg-white p-6 rounded-[22px] border border-line space-y-6">
                 <div>
-                  <h2 className="text-lg font-bold text-slate-900">Employer Account & Privacy Settings</h2>
+                  <h2 className="text-lg font-semibold text-slate-900">Employer Account & Privacy Settings</h2>
                   <p className="text-xs text-slate-500 mt-0.5">
                     Manage your company verification status, cookie consent preferences, and DPDP Act 2023 data rights.
                   </p>
@@ -1452,7 +1404,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
 
                 <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <p className="text-xs font-bold text-slate-900">Cookie & Tracking Preferences</p>
+                    <p className="text-xs font-semibold text-slate-900">Cookie & Tracking Preferences</p>
                     <p className="text-[11px] text-slate-600">
                       Review or withdraw optional cookie consent preferences at any time.
                     </p>
@@ -1472,7 +1424,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
 
                 <div className="p-4 bg-blue-50/60 rounded-xl border border-blue-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <p className="text-xs font-bold text-blue-950">Export Employer Data (DPDP Act s.11)</p>
+                    <p className="text-xs font-semibold text-blue-950">Export Employer Data (DPDP Act s.11)</p>
                     <p className="text-[11px] text-blue-800">
                       Download a structured JSON copy of your company profile, jobs, and legal acceptances.
                     </p>
@@ -1519,7 +1471,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
 
                 <div className="p-4 bg-rose-50/60 rounded-xl border border-rose-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <p className="text-xs font-bold text-rose-900">Delete Employer Account (DPDP Act s.12)</p>
+                    <p className="text-xs font-semibold text-rose-900">Delete Employer Account (DPDP Act s.12)</p>
                     <p className="text-[11px] text-rose-700">
                       Permanently delete your employer account, company profile, verification files, and job postings.
                     </p>
@@ -1565,6 +1517,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                 </div>
               </div>
             )}
+            </TabPanel>
           </main>
         </div>
       </div>
@@ -1582,8 +1535,8 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
             onClick={e => e.stopPropagation()}
             className="bg-white rounded-t-3xl sm:rounded-2xl shadow-xl border border-slate-200 p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 max-w-md w-full max-h-[90dvh] overflow-y-auto overscroll-contain space-y-4"
           >
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-              <h3 className="font-bold text-slate-900 text-sm pr-2">
+            <div className="flex items-center justify-between pb-2 border-b border-line">
+              <h3 className="font-semibold text-slate-900 text-sm pr-2">
                 Schedule Interview: {selectedAppForInterview.candidateName}
               </h3>
               <button

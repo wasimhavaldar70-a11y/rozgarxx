@@ -37,7 +37,7 @@ export default function GlobalError({
 
             <button
               onClick={() => reset()}
-              style={{ width: '100%', padding: '0.75rem 1rem', backgroundColor: '#2563eb', color: '#ffffff', border: 'none', borderRadius: '0.75rem', fontWeight: 600, fontSize: '0.875rem', cursor: 'pointer', marginBottom: '0.75rem' }}
+              style={{ width: '100%', padding: '0.75rem 1rem', backgroundColor: '#0e6b6b', color: '#ffffff', border: 'none', borderRadius: '0.75rem', fontWeight: 600, fontSize: '0.875rem', cursor: 'pointer', marginBottom: '0.75rem' }}
             >
               Reload Application
             </button>

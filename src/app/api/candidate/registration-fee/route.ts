@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { grantToolkitCredits } from '@/src/lib/creditsServer';
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuthenticatedUser } from '@/src/lib/adminAuth';
 import { getSupabaseAdmin } from '@/src/lib/otpServer';
@@ -153,14 +154,14 @@ export async function POST(req: NextRequest) {
 
     if (profile && profile.role !== 'candidate') {
       return NextResponse.json(
-        { success: false, error: 'Registration fee applies only to student/candidate accounts.' },
+        { success: false, error: 'The Career Toolkit is only available for student/candidate accounts.' },
         { status: 403 }
       );
     }
 
     let { data: candidate } = await supabaseAdmin
       .from('candidates')
-      .select('id, full_name, email, mobile, registration_fee_paid, registration_fee_amount, registration_paid_at')
+      .select('id, full_name, email, mobile, registration_fee_paid, registration_fee_amount, registration_paid_at, registration_expires_at')
       .eq('profile_id', user.id)
       .maybeSingle();
 
@@ -180,7 +181,7 @@ export async function POST(req: NextRequest) {
           registration_fee_paid: false,
           registration_fee_amount: 0
         })
-        .select('id, full_name, email, mobile, registration_fee_paid, registration_fee_amount, registration_paid_at')
+        .select('id, full_name, email, mobile, registration_fee_paid, registration_fee_amount, registration_paid_at, registration_expires_at')
         .single();
 
       if (insertCandErr || !insertedCand) {
@@ -205,25 +206,41 @@ export async function POST(req: NextRequest) {
     if (payload.action === 'create_order') {
       const consent = payload.consent;
 
-      // Duplicate payment guard (unless previous pass already expired after 1 year)
-      const { data: existingPaid } = await supabaseAdmin
-        .from('candidate_payments')
-        .select('id, order_id, payment_id, receipt_number, verified_at, amount')
-        .eq('user_id', user.id)
-        .eq('payment_purpose', 'candidate_registration')
-        .eq('status', 'paid')
-        .maybeSingle();
+      // Duplicate payment guard: block only while the current toolkit is still active (renewal allowed after expiry)
+      const toolkitStillActive =
+        Boolean(candidate.registration_fee_paid) &&
+        !(
+          (candidate as any).registration_expires_at &&
+          new Date((candidate as any).registration_expires_at).getTime() <= Date.now()
+        );
 
-      if (candidate.registration_fee_paid || existingPaid) {
+      if (toolkitStillActive) {
+        const { data: latestPaid } = await supabaseAdmin
+          .from('candidate_payments')
+          .select('receipt_number')
+          .eq('user_id', user.id)
+          .eq('payment_purpose', 'candidate_registration')
+          .eq('status', 'paid')
+          .order('verified_at', { ascending: false })
+          .limit(1)
+          .maybeSingle();
         return NextResponse.json(
           {
             success: false,
             alreadyPaid: true,
             feePaid: true,
-            receiptNumber: existingPaid?.receipt_number || null,
-            error: 'Your Annual Platform Access Pass is already active. Duplicate payment blocked.'
+            receiptNumber: latestPaid?.receipt_number || null,
+            error: 'Your Career Toolkit is already active. Duplicate payment blocked.'
           },
           { status: 409 }
+        );
+      }
+
+      // Never allow the no-charge sandbox gateway in production
+      if (!hasLiveRazorpay && process.env.NODE_ENV === 'production' && process.env.PAYMENTS_SANDBOX !== 'true') {
+        return NextResponse.json(
+          { success: false, error: 'Online payments are not configured yet. Please try again later.' },
+          { status: 503 }
         );
       }
 
@@ -442,7 +459,8 @@ export async function POST(req: NextRequest) {
       }
 
       const isSandboxOrder = orderId.startsWith('order_sandbox_');
-      if (isSandboxOrder && hasLiveRazorpay) {
+      const sandboxAllowed = process.env.NODE_ENV !== 'production' || process.env.PAYMENTS_SANDBOX === 'true';
+      if (isSandboxOrder && (hasLiveRazorpay || !sandboxAllowed)) {
         return NextResponse.json(
           { success: false, error: 'Sandbox orders cannot be verified when live Razorpay gateway is active.' },
           { status: 403 }
@@ -487,7 +505,7 @@ export async function POST(req: NextRequest) {
         });
         const rzpPayment = await rzpPayRes.json().catch(() => null);
 
-        const validStatus = rzpPayment && (rzpPayment.status === 'captured' || rzpPayment.status === 'authorized');
+        const validStatus = rzpPayment && rzpPayment.status === 'captured';
         const validAmount = rzpPayment && Number(rzpPayment.amount) === STUDENT_TOTAL_PAISE;
         const validOrder = rzpPayment && rzpPayment.order_id === orderId;
 
@@ -503,7 +521,7 @@ export async function POST(req: NextRequest) {
             .eq('id', orderRow.id);
 
           return NextResponse.json(
-            { success: false, error: 'Payment was not captured for the exact payable amount (Rs 234.82).' },
+            { success: false, error: 'Payment was not captured for the exact payable amount (Rs 234.82). If money was deducted, it will be auto-refunded by Razorpay.' },
             { status: 400 }
           );
         }
@@ -522,12 +540,16 @@ export async function POST(req: NextRequest) {
       }
 
       // Check if another concurrent payment already marked user paid (prevents double charge unlock conflict)
+      const renewalCutoffIso = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString();
       const { data: concurrentPaid } = await supabaseAdmin
         .from('candidate_payments')
         .select('id, receipt_number, payment_id, amount, verified_at')
         .eq('user_id', user.id)
         .eq('payment_purpose', 'candidate_registration')
         .eq('status', 'paid')
+        .gt('verified_at', renewalCutoffIso)
+        .order('verified_at', { ascending: false })
+        .limit(1)
         .maybeSingle();
 
       if (concurrentPaid) {
@@ -592,6 +614,9 @@ export async function POST(req: NextRequest) {
         });
       }
 
+      // Career Toolkit includes RozgarX Credits (idempotent per order).
+      await grantToolkitCredits(supabaseAdmin, user.id, orderId);
+
       const emailReceipt = candidate.email
         ? await sendAndLogPaymentInvoiceEmail({
             userId: user.id,
@@ -610,8 +635,8 @@ export async function POST(req: NextRequest) {
       await supabaseAdmin.from('notifications').insert({
         user_id: user.id,
         role: 'candidate',
-        title: 'Annual Platform Access Pass Activated',
-        message: `Paid Rs ${STUDENT_TOTAL_PAYABLE_INR.toFixed(2)} (incl. 18% GST) for ${ANNUAL_PASS_PLAN_NAME}. Invoice ${receiptNumber}. Verified company details, WhatsApp, ATS Resume Builder & Direct HR Chat unlocked for 1 year.`,
+        title: 'Career Toolkit Activated',
+        message: `Paid Rs ${STUDENT_TOTAL_PAYABLE_INR.toFixed(2)} (incl. 18% GST) for ${ANNUAL_PASS_PLAN_NAME}. Invoice ${receiptNumber}. Verified Profile Badge, Resume Builder save and 120 RozgarX Credits unlocked for 1 year.`,
         type: 'success',
         link: '/candidate/dashboard'
       });

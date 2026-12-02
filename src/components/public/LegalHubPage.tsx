@@ -198,18 +198,18 @@ export const LEGAL_DOCS = [
         ]
       },
       {
-        "title": "10. Fees, Annual Access Pass & Pre-Payment Consent",
+        "title": "10. Fees, Optional Career Toolkit & Pre-Payment Consent",
         "content": [
-          "RozgarX may provide free job browsing and optional paid digital career tools for job seekers and employers.",
-          "### Annual Platform Access & Profile Verification Pass (₹199.00 + 18% GST = ₹234.82)",
-          "Candidates may purchase a 1-year (365-day) Annual Platform Access & Profile Verification Pass for ₹199.00 + 18% GST (₹35.82) = ₹234.82 total payable.",
+          "Creating a job seeker account, searching jobs, viewing employer details and applying to jobs on RozgarX are free. RozgarX does not charge job seekers any registration or placement fee. Optional paid digital tools are offered separately.",
+          "### Optional Career Toolkit (₹199.00 + 18% GST = ₹234.82)",
+          "Candidates may optionally purchase a 1-year (365-day) Career Toolkit for ₹199.00 + 18% GST (₹35.82) = ₹234.82 total payable. It is never required to view jobs, see employer contacts or apply.",
           "Upon verified Razorpay checkout, RozgarX immediately delivers tangible digital tools:",
-          "1. Automated ATS Resume / CV Builder & Private Resume Vault.",
-          "2. Verified Annual Pass Profile Badge highlighted across verified employer search.",
-          "3. Full 1-year access to KYC-verified employer company names, office locations, HR phone & WhatsApp numbers, and Direct HR Chat.",
+          "1. Direct in-app HR Chat with employers you apply to.",
+          "2. Verified Profile Badge shown in employer candidate search.",
+          "3. ATS Resume / CV Builder save-to-profile and private resume vault.",
           "4. Automated Tax Invoice email receipt & timestamped job application confirmation emails.",
           "**Mandatory Pre-Payment Checkboxes & Conditions:**",
-          "- Before initiating Razorpay checkout, every student must affirmatively tick three separate 'I Agree' boxes acknowledging: (a) No Job Guarantee, (b) Third-Party Employer Independence, and (c) Non-Refundable Digital Service Policy upon pass activation.",
+          "- Before initiating Razorpay checkout, every student must affirmatively tick three separate 'I Agree' boxes acknowledging: (a) No Job Guarantee, (b) Third-Party Employer Independence, and (c) the Refund Policy for the Career Toolkit.",
           "- RozgarX records the user's client IP address, UTC timestamp, user-agent, and consent snapshot as an immutable Proof of Delivery audit trail.",
           "- Payment does not guarantee interviews, employer responses, job offers or selection.",
           "- No recurring auto-debit will be charged without separate explicit authorization.",
@@ -506,15 +506,15 @@ export const LEGAL_DOCS = [
         ]
       },
       {
-        "title": "Annual Platform Access & Profile Verification Pass (₹199 + 18% GST)",
+        "title": "Optional Career Toolkit (₹199 + 18% GST)",
         "content": [
-          "RozgarX offers an optional 1-year Annual Platform Access & Profile Verification Pass (₹199.00 + ₹35.82 GST = ₹234.82 total).",
-          "Instant digital deliverables unlocked on activation: Automated ATS Resume Builder, Verified Profile Badge, Verified Employer Contact/WhatsApp & Direct HR Chat Access, and Email Delivery Receipts.",
+          "Searching and applying for jobs is free. RozgarX offers an optional 1-year Career Toolkit (₹199.00 + ₹35.82 GST = ₹234.82 total).",
+          "Tools activated on payment: Verified Profile Badge, Resume Builder save-to-profile, and email invoice and delivery receipts.",
           "**Important Conditions:**",
-          "- The ₹234.82 Annual Pass pays for 1-year platform access and digital tools ONLY, NOT for securing employment or guaranteed interviews.",
+          "- The ₹234.82 Career Toolkit pays for digital tools ONLY. It does NOT secure employment, guarantee interviews, or improve your chances of selection.",
           "- All hiring decisions, salary packages, and interview scheduling belong exclusively to independent KYC-verified third-party employers.",
           "- Your checkbox consent IP address, timestamp, tax invoice, and application email confirmations are logged as audit proof.",
-          "- Once activated, this digital pass is non-refundable except in verified duplicate payment or technical failure cases."
+          "- Once activated, the Career Toolkit is non-refundable except in verified duplicate payment or technical failure cases."
         ]
       },
       {
@@ -577,19 +577,19 @@ export const LEGAL_DOCS = [
     "rawText": "REFUND & CANCELLATION POLICY\n\n## 1. General Policy\n\nRozgarX may provide free and paid services.\n\nAll applicable prices and service conditions will be displayed before payment.\n\n## 2. Paid Services\n\nPaid services may include:\n\n- Premium candidate services.\n- Profile-related services.\n- Employer subscriptions.\n- Featured job listings.\n- Promotional recruitment services.\n\nThe exact services included in each purchase will be communicated at checkout.\n\n## 3. Refund Eligibility\n\nRefund requests will be assessed according to:\n\n- The service purchased.\n- Whether the service was delivered.\n- Duplicate or incorrect transactions.\n- Unauthorized transactions.\n- Technical failures.\n- Applicable consumer protection laws.\n\n## 4. Non-Guarantee of Employment\n\nPayment for a RozgarX service does not guarantee:\n\n- A job.\n- An interview.\n- Employer contact.\n- Candidate selection.\n- A particular salary.\n- Employment within a specified period.\n\n## 5. Refund Requests\n\nUsers may submit refund requests through:\n\nEmail: support@rozgarx.com\n\nRequests should include:\n\n- Registered mobile number.\n- Transaction reference.\n- Payment date.\n- Reason for requesting a refund.\n\nApproved refunds will be processed through the original payment method or another lawful method, subject to applicable payment-provider timelines.\n\n## 6. Statutory Rights\n\nNothing in this policy removes any consumer rights available under applicable Indian law.\n\n---\n\n",
     "sections": [
       {
-        "title": "1. Annual Platform Access & Non-Refundable Digital Service Policy",
+        "title": "1. Career Toolkit & Non-Refundable Digital Service Policy",
         "content": [
-          "Students may optionally purchase the 1-year Annual Platform Access & Profile Verification Pass for ₹199.00 + 18% GST (₹35.82) = ₹234.82 total.",
-          "Upon verified payment, RozgarX immediately activates digital tools on your account: Automated ATS Resume Builder, Verified Profile Badge, KYC-Verified Company Directory, WhatsApp & Direct HR Chat Access, and Tax Invoice Email Proof.",
-          "**Non-Refundable Once Activated:** Because these digital platform tools and verified access rights are provisioned instantaneously, the ₹234.82 Annual Pass is strictly non-refundable once the account tools are activated, except for the verified exception grounds in Section 2."
+          "Job seeker accounts and job applications are free. Students may optionally purchase the 1-year Career Toolkit for ₹199.00 + 18% GST (₹35.82) = ₹234.82 total.",
+          "Upon verified payment, RozgarX immediately activates these tools on your account: Verified Profile Badge, Resume Builder save-to-profile, and Tax Invoice email.",
+          "**Non-Refundable Once Activated:** Because these digital tools are provisioned instantly, the ₹234.82 Career Toolkit is non-refundable once activated, except for the verified exception grounds in Section 2."
         ]
       },
       {
         "title": "2. Eligible Exception Grounds for Refund",
         "content": [
           "A full refund request will be honored only in the following verified exception situations:",
-          "- Duplicate payment deducted twice for the same student account / Annual Pass.",
-          "- Payment debited from bank/UPI while account pass remained unactivated due to gateway/server failure.",
+          "- Duplicate payment deducted twice for the same student account / Career Toolkit.",
+          "- Payment debited from bank/UPI while the Career Toolkit remained unactivated due to gateway/server failure.",
           "- Verified technical error preventing delivery of the digital platform tools within 24 hours of reporting.",
           "- Proven unauthorized/fraudulent card transaction reported through banking channels.",
           "- Other circumstances where a refund is mandated under applicable Indian Consumer Protection law."
@@ -615,7 +615,7 @@ export const LEGAL_DOCS = [
       {
         "title": "5. No Employment or Interview Guarantee",
         "content": [
-          "The ₹199.00 + 18% GST (₹234.82) fee pays strictly for 1-year access to RozgarX digital career tools and employer contact directory.",
+          "The optional ₹199.00 + 18% GST (₹234.82) Career Toolkit pays strictly for 1-year access to digital career tools. Employer contact details and applying are free for all registered users.",
           "It is never a fee or guarantee for interviews, shortlisting, employer callbacks, or job placement."
         ]
       },
@@ -646,7 +646,7 @@ export const LEGAL_DOCS = [
         "content": [
           "DISCLAIMER",
           "RozgarX is an online job-board technology intermediary platform under Section 79 of the Information Technology Act, 2000 — NOT a recruitment agency or manpower contractor.",
-          "Paying ₹199.00 + 18% GST (₹234.82) for the Annual Platform Access & Profile Verification Pass provides 1-year access to instant digital tools (Automated ATS Resume Builder, Verified Profile Badge, Verified Employer Directory, WhatsApp/HR Chat) and does NOT guarantee an interview, callback, or job offer.",
+          "Searching and applying for jobs is free. The optional ₹199.00 + 18% GST (₹234.82) Career Toolkit provides 1-year access to digital tools (Verified Profile Badge, Resume Builder save) and does NOT guarantee an interview, callback, or job offer.",
           "Hiring decisions, salary offers, interview scheduling, and employment contracts are determined solely by the respective third-party employers.",
           "Every employer is required to complete business KYC (GSTIN, Udyam Registration Certificate, or verified corporate email) prior to publishing jobs, and all active listings automatically expire after 15 to 30 days to minimize stale or inactive vacancies.",
           "Users must independently verify final employment letters before accepting an offer or making financial commitments."
@@ -720,7 +720,7 @@ export const LEGAL_DOCS = [
           "- Incorrect candidate or company information.",
           "- Privacy violations or unauthorized access to candidate profiles.",
           "- Unauthorized account activity or security breaches.",
-          "- Payment-related issues, GST invoices, or duplicate-charge refund claims regarding the ₹199 + 18% GST (₹234.82) Annual Platform Access & Profile Verification Pass.",
+          "- Payment-related issues, GST invoices, or duplicate-charge refund claims regarding the optional ₹199 + 18% GST (₹234.82) Career Toolkit.",
           "- Misuse of personal information or resume scraping.",
           "- Harassment or unprofessional communication."
         ]
@@ -863,11 +863,11 @@ export const LegalHubPage: React.FC<LegalHubPageProps> = ({ initialDoc = 'terms'
 
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-2">
             <div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight flex items-center gap-3">
-                RozgarX Legal & Compliance Hub
+              <h1 className="text-3xl sm:text-4xl font-light text-white tracking-tight leading-tight">
+                Legal &amp; <span className="font-semibold text-gradient-hero">compliance</span>
               </h1>
               <p className="text-slate-400 text-sm mt-1 max-w-2xl">
-                Official terms for the Annual Platform Access &amp; Profile Verification Pass (₹199 + 18% GST), employer GSTIN/Udyam KYC, 15–30 day job auto-expiry, IP consent audit trails, and Consumer Protection E-Commerce Rules compliance.
+                Official terms for free job seeker accounts, the optional Career Toolkit (₹199 + 18% GST), employer GSTIN/Udyam KYC, 15–30 day job auto-expiry, IP consent audit trails, and Consumer Protection E-Commerce Rules compliance.
               </p>
             </div>
 
@@ -937,7 +937,7 @@ export const LegalHubPage: React.FC<LegalHubPageProps> = ({ initialDoc = 'terms'
                 {searchQuery && (
                   <button
                     onClick={() => setSearchQuery('')}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-slate-600 font-bold"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-slate-600 font-semibold"
                   >
                     ×
                   </button>
@@ -948,7 +948,7 @@ export const LegalHubPage: React.FC<LegalHubPageProps> = ({ initialDoc = 'terms'
             {/* Document Tabs List */}
             <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
               <div className="px-4 py-3 bg-slate-50/80 border-b border-slate-200/80 flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+                <span className="text-xs font-semibold text-slate-900 uppercase tracking-wider">
                   Documents (8)
                 </span>
                 <span className="text-[11px] text-slate-500 font-medium">India Jurisdiction</span>
@@ -975,7 +975,7 @@ export const LegalHubPage: React.FC<LegalHubPageProps> = ({ initialDoc = 'terms'
 
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-1">
-                          <span className="text-xs font-bold truncate">
+                          <span className="text-xs font-semibold truncate">
                             Doc {doc.num}: {doc.shortTitle}
                           </span>
                         </div>
@@ -993,26 +993,26 @@ export const LegalHubPage: React.FC<LegalHubPageProps> = ({ initialDoc = 'terms'
               </div>
             </div>
 
-            {/* Annual Pass & Non-Guarantee Notice */}
+            {/* Career Toolkit & Non-Guarantee Notice */}
             <div className="bg-gradient-to-br from-blue-50 to-indigo-50/60 p-4 rounded-2xl border border-blue-200/80 space-y-2.5">
-              <div className="flex items-center gap-2 text-blue-900 font-bold text-xs">
+              <div className="flex items-center gap-2 text-blue-900 font-semibold text-xs">
                 <CreditCard className="w-4 h-4 text-blue-600 shrink-0" />
-                <span>Annual Platform Access Pass (₹199 + 18% GST)</span>
+                <span>Free to Apply • Optional Career Toolkit (₹199 + 18% GST)</span>
               </div>
               <p className="text-[11px] text-blue-950 leading-relaxed">
-                Provides 1-year digital tools (ATS Resume Builder, Verified Profile Badge, Verified Employer Contacts &amp; HR Chat). <strong>Not a job guarantee; hiring rests solely with third-party employers.</strong>
+                Optional 1-year tools (Verified Profile Badge, Resume Builder save). Viewing employer contacts and applying are free. <strong>Not a job guarantee; hiring rests solely with third-party employers.</strong>
               </p>
               <button
                 onClick={() => handleSelectDoc('refund')}
-                className="text-[11px] font-bold text-blue-700 hover:text-blue-900 inline-flex items-center gap-1"
+                className="text-[11px] font-semibold text-blue-700 hover:text-blue-900 inline-flex items-center gap-1"
               >
-                Read Pass Refund Policy →
+                Read Refund Policy →
               </button>
             </div>
 
             {/* Candidate Discoverability Opt-In Card */}
             <div className="bg-gradient-to-br from-emerald-50 to-teal-50/60 p-4 rounded-2xl border border-emerald-200/80 space-y-2.5">
-              <div className="flex items-center gap-2 text-emerald-900 font-bold text-xs">
+              <div className="flex items-center gap-2 text-emerald-900 font-semibold text-xs">
                 <Eye className="w-4 h-4 text-emerald-600 shrink-0" />
                 <span>Opt-In Profile Discoverability</span>
               </div>
@@ -1021,7 +1021,7 @@ export const LegalHubPage: React.FC<LegalHubPageProps> = ({ initialDoc = 'terms'
               </p>
               <button
                 onClick={() => handleSelectDoc('privacy')}
-                className="text-[11px] font-bold text-emerald-700 hover:text-emerald-900 inline-flex items-center gap-1"
+                className="text-[11px] font-semibold text-emerald-700 hover:text-emerald-900 inline-flex items-center gap-1"
               >
                 View Privacy Controls →
               </button>
@@ -1029,7 +1029,7 @@ export const LegalHubPage: React.FC<LegalHubPageProps> = ({ initialDoc = 'terms'
 
             {/* Grievance Redressal Card with 7-Day SLA */}
             <div className="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-xs space-y-3 text-xs">
-              <div className="flex items-center gap-2 text-purple-900 font-bold">
+              <div className="flex items-center gap-2 text-purple-900 font-semibold">
                 <Scale className="w-4 h-4 text-purple-600" />
                 <span>Statutory Grievance Redressal</span>
               </div>
@@ -1040,7 +1040,7 @@ export const LegalHubPage: React.FC<LegalHubPageProps> = ({ initialDoc = 'terms'
                 <div className="font-semibold text-purple-950">Wasim Havaldar</div>
                 <div className="text-purple-700">Senior Grievance Officer</div>
                 <div className="text-slate-500 text-[10px]">Peth Vadgaon, Kolhapur, Maharashtra</div>
-                <div className="flex items-center justify-between text-purple-700 font-mono text-[10px] pt-1">
+                <div className="flex items-center justify-between text-purple-700 tabular-nums text-[10px] pt-1">
                   <span>grievance@rozgarx.com</span>
                   <button
                     onClick={() => handleCopyEmail('grievance@rozgarx.com')}
@@ -1070,7 +1070,7 @@ export const LegalHubPage: React.FC<LegalHubPageProps> = ({ initialDoc = 'terms'
             <div className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/90 shadow-xs space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
                 <div className="flex items-center gap-2.5">
-                  <span className="px-2.5 py-1 rounded-md text-xs font-bold bg-blue-100 text-blue-700">
+                  <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-700">
                     DOCUMENT {currentDoc.num} OF 8
                   </span>
                   <span className="text-xs font-semibold text-slate-500">
@@ -1088,7 +1088,7 @@ export const LegalHubPage: React.FC<LegalHubPageProps> = ({ initialDoc = 'terms'
               </div>
 
               <div>
-                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight flex items-center gap-3">
+                <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900 tracking-tight flex items-center gap-3">
                   {renderIcon(currentDoc.icon, 'w-7 h-7 text-blue-600 shrink-0')}
                   <span>{currentDoc.title}</span>
                 </h2>
@@ -1100,7 +1100,7 @@ export const LegalHubPage: React.FC<LegalHubPageProps> = ({ initialDoc = 'terms'
               {/* Contextual Disclosures per Document */}
               {currentDoc.id === 'terms' && (
                 <div className="p-4 bg-amber-50/80 border border-amber-200/80 rounded-xl space-y-2 text-xs text-amber-950 leading-relaxed">
-                  <div className="flex items-center gap-2 font-bold text-amber-900">
+                  <div className="flex items-center gap-2 font-semibold text-amber-900">
                     <Info className="w-4 h-4 text-amber-700 shrink-0" />
                     <span>Consumer Protection (E-Commerce) Rules &amp; Audit Trail Disclosure</span>
                   </div>
@@ -1112,19 +1112,19 @@ export const LegalHubPage: React.FC<LegalHubPageProps> = ({ initialDoc = 'terms'
 
               {currentDoc.id === 'refund' && (
                 <div className="p-4 bg-blue-50/80 border border-blue-200/80 rounded-xl space-y-1.5 text-xs text-blue-950 leading-relaxed">
-                  <div className="flex items-center gap-2 font-bold text-blue-900">
+                  <div className="flex items-center gap-2 font-semibold text-blue-900">
                     <CreditCard className="w-4 h-4 text-blue-700 shrink-0" />
-                    <span>Annual Platform Access &amp; Profile Verification Pass (₹199 + 18% GST = ₹234.82)</span>
+                    <span>Optional Career Toolkit (₹199 + 18% GST = ₹234.82)</span>
                   </div>
                   <p>
-                    Upon checkout verification, digital tools (Automated ATS Resume Builder, Verified Profile Badge, Verified Employer Directory, WhatsApp &amp; Direct HR Chat) are immediately delivered to the user account, triggering instant email GST invoice &amp; IP consent archival. <strong>Because this constitutes a fulfilled digital service, the Annual Pass is non-refundable once activated</strong>, except in verified duplicate payment or technical failure cases. Paying for the pass does not guarantee job offers or interviews.
+                    Searching jobs, viewing employer contacts and applying are free. On checkout verification, the optional toolkit (Verified Profile Badge, Resume Builder save) is delivered to the user account, with an email GST invoice &amp; IP consent record. <strong>Because this is a fulfilled digital service, the Career Toolkit is non-refundable once activated</strong>, except in verified duplicate payment or technical failure cases. Buying it does not guarantee job offers or interviews.
                   </p>
                 </div>
               )}
 
               {currentDoc.id === 'privacy' && (
                 <div className="p-4 bg-emerald-50/80 border border-emerald-200/80 rounded-xl space-y-1.5 text-xs text-emerald-950 leading-relaxed">
-                  <div className="flex items-center gap-2 font-bold text-emerald-900">
+                  <div className="flex items-center gap-2 font-semibold text-emerald-900">
                     <Shield className="w-4 h-4 text-emerald-700 shrink-0" />
                     <span>DPDP Act, 2023 & Opt-In Discoverability Protections</span>
                   </div>
@@ -1136,7 +1136,7 @@ export const LegalHubPage: React.FC<LegalHubPageProps> = ({ initialDoc = 'terms'
 
               {currentDoc.id === 'job-seeker' && (
                 <div className="p-4 bg-rose-50/80 border border-rose-200/80 rounded-xl space-y-1.5 text-xs text-rose-950 leading-relaxed">
-                  <div className="flex items-center gap-2 font-bold text-rose-900">
+                  <div className="flex items-center gap-2 font-semibold text-rose-900">
                     <AlertTriangle className="w-4 h-4 text-rose-700 shrink-0" />
                     <span>Zero Tolerance for Fraudulent Recruitment Schemes</span>
                   </div>
@@ -1148,7 +1148,7 @@ export const LegalHubPage: React.FC<LegalHubPageProps> = ({ initialDoc = 'terms'
 
               {currentDoc.id === 'grievance' && (
                 <div className="p-4 bg-purple-50/80 border border-purple-200/80 rounded-xl space-y-1.5 text-xs text-purple-950 leading-relaxed">
-                  <div className="flex items-center gap-2 font-bold text-purple-900">
+                  <div className="flex items-center gap-2 font-semibold text-purple-900">
                     <Scale className="w-4 h-4 text-purple-700 shrink-0" />
                     <span>Amended Information Technology Intermediary Rules (7-Day Resolution SLA)</span>
                   </div>
@@ -1169,7 +1169,7 @@ export const LegalHubPage: React.FC<LegalHubPageProps> = ({ initialDoc = 'terms'
                   </p>
                   <button
                     onClick={() => setSearchQuery('')}
-                    className="text-xs font-bold text-blue-600 hover:underline"
+                    className="text-xs font-semibold text-blue-600 hover:underline"
                   >
                     Clear Search Filter
                   </button>
@@ -1178,7 +1178,7 @@ export const LegalHubPage: React.FC<LegalHubPageProps> = ({ initialDoc = 'terms'
                 displayedSections.map((sec, secIdx) => (
                   <section key={secIdx} className="space-y-3 border-b border-slate-100 last:border-b-0 pb-6 last:pb-0">
                     {sec.title && (
-                      <h3 className="text-lg font-bold text-slate-900 tracking-tight flex items-center gap-2">
+                      <h3 className="text-lg font-semibold text-slate-900 tracking-tight flex items-center gap-2">
                         <span className="w-2 h-2 rounded-full bg-blue-600 inline-block shrink-0" />
                         <span>{sec.title}</span>
                       </h3>
@@ -1192,7 +1192,7 @@ export const LegalHubPage: React.FC<LegalHubPageProps> = ({ initialDoc = 'terms'
                         // Subheading (### ...)
                         if (trimmed.startsWith('### ')) {
                           return (
-                            <h4 key={lineIdx} className="text-sm font-bold text-slate-900 mt-4 pt-2">
+                            <h4 key={lineIdx} className="text-sm font-semibold text-slate-900 mt-4 pt-2">
                               {trimmed.replace(/^###s+/, '')}
                             </h4>
                           );
@@ -1201,7 +1201,7 @@ export const LegalHubPage: React.FC<LegalHubPageProps> = ({ initialDoc = 'terms'
                         // Bold callout or heading (**Important...**)
                         if (trimmed.startsWith('**') && trimmed.endsWith('**') && trimmed.length < 90) {
                           return (
-                            <div key={lineIdx} className="font-bold text-slate-900 pt-2">
+                            <div key={lineIdx} className="font-semibold text-slate-900 pt-2">
                               {trimmed.replace(/\*\*/g, '')}
                             </div>
                           );
@@ -1222,7 +1222,7 @@ export const LegalHubPage: React.FC<LegalHubPageProps> = ({ initialDoc = 'terms'
                         if (numMatch) {
                           return (
                             <div key={lineIdx} className="flex items-start gap-3 pl-2 py-1">
-                              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-slate-100 text-slate-700 text-xs font-bold shrink-0 mt-0.5">
+                              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold shrink-0 mt-0.5">
                                 {numMatch[1]}
                               </span>
                               <span>{numMatch[2]}</span>
@@ -1250,7 +1250,7 @@ export const LegalHubPage: React.FC<LegalHubPageProps> = ({ initialDoc = 'terms'
                       <Scale className="w-6 h-6" />
                     </div>
                     <div>
-                      <h4 className="text-base font-bold text-slate-900">
+                      <h4 className="text-base font-semibold text-slate-900">
                         Designated Grievance Redressal Officer
                       </h4>
                       <p className="text-xs text-slate-500">
@@ -1262,7 +1262,7 @@ export const LegalHubPage: React.FC<LegalHubPageProps> = ({ initialDoc = 'terms'
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs pt-2">
                     <div className="p-3.5 bg-white rounded-xl border border-slate-200 space-y-1">
                       <div className="text-slate-400 text-[11px] font-semibold uppercase">Officer Name & Role</div>
-                      <div className="font-bold text-slate-900 text-sm">Wasim Havaldar</div>
+                      <div className="font-semibold text-slate-900 text-sm">Wasim Havaldar</div>
                       <div className="text-slate-600">Senior Grievance Officer, RozgarX</div>
                       <div className="text-purple-700 text-[11px] font-semibold pt-1">
                         Acknowledgement: Within 24 Hours • Resolution: Within 7 Days
@@ -1271,7 +1271,7 @@ export const LegalHubPage: React.FC<LegalHubPageProps> = ({ initialDoc = 'terms'
 
                     <div className="p-3.5 bg-white rounded-xl border border-slate-200 space-y-1">
                       <div className="text-slate-400 text-[11px] font-semibold uppercase">Grievance Support Channel</div>
-                      <div className="font-bold text-purple-600 font-mono text-sm flex items-center justify-between gap-2 min-w-0">
+                      <div className="font-semibold text-purple-600 tabular-nums text-sm flex items-center justify-between gap-2 min-w-0">
                         <span className="break-all">grievance@rozgarx.com</span>
                         <button
                           type="button"
@@ -1341,7 +1341,7 @@ export const LegalHubPage: React.FC<LegalHubPageProps> = ({ initialDoc = 'terms'
             <div className="bg-slate-900 text-white p-6 rounded-2xl space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
                 <div>
-                  <h4 className="font-bold text-sm text-white">RozgarX Platform Operator Details</h4>
+                  <h4 className="font-semibold text-sm text-white">RozgarX Platform Operator Details</h4>
                   <p className="text-slate-400 text-xs mt-0.5">
                     Operated by an individual operator • Peth Vadgaon, Kolhapur, Maharashtra, India
                   </p>
@@ -1357,7 +1357,7 @@ export const LegalHubPage: React.FC<LegalHubPageProps> = ({ initialDoc = 'terms'
                     <Mail className="w-3.5 h-3.5 text-blue-400" />
                     Customer Support
                   </div>
-                  <div className="text-slate-200 font-mono">support@rozgarx.com</div>
+                  <div className="text-slate-200 tabular-nums">support@rozgarx.com</div>
                 </div>
 
                 <div className="p-3 bg-slate-800/80 rounded-xl space-y-1">
@@ -1365,7 +1365,7 @@ export const LegalHubPage: React.FC<LegalHubPageProps> = ({ initialDoc = 'terms'
                     <Shield className="w-3.5 h-3.5 text-emerald-400" />
                     Data Privacy Contact
                   </div>
-                  <div className="text-slate-200 font-mono">privacy@rozgarx.com</div>
+                  <div className="text-slate-200 tabular-nums">privacy@rozgarx.com</div>
                 </div>
 
                 <div className="p-3 bg-slate-800/80 rounded-xl space-y-1">
@@ -1373,7 +1373,7 @@ export const LegalHubPage: React.FC<LegalHubPageProps> = ({ initialDoc = 'terms'
                     <Scale className="w-3.5 h-3.5 text-purple-400" />
                     Grievance Officer (7-Day SLA)
                   </div>
-                  <div className="text-slate-200 font-mono">grievance@rozgarx.com</div>
+                  <div className="text-slate-200 tabular-nums">grievance@rozgarx.com</div>
                 </div>
               </div>
             </div>
