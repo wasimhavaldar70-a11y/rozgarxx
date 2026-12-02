@@ -1,5 +1,6 @@
 'use client';
 
+import { tx } from '../../i18n/tx';
 import React from 'react';
 import { Mail, Phone, MapPin, Shield, Scale, Clock } from 'lucide-react';
 import { LegalHubPage, LegalDocId } from './LegalHubPage';
@@ -42,9 +43,9 @@ export const GrievanceRedressalPage: React.FC<{ onNavigate?: (view: string) => v
 export const ContactUsPage: React.FC<{ onNavigate?: (view: string) => void }> = ({ onNavigate }) => (
   <div className="bg-paper min-h-screen pb-12">
     <PageHero
-      title="We're here to"
-      highlight="help"
-      subtitle="Support for job seekers, verified employers and hiring partners across Maharashtra."
+      title={tx("We're here to")}
+      highlight={tx("help")}
+      subtitle={tx("Support for job seekers, verified employers and hiring partners across Maharashtra.")}
       overlap
     />
     <div className="px-4 sm:px-6 -mt-10 relative">
@@ -53,25 +54,23 @@ export const ContactUsPage: React.FC<{ onNavigate?: (view: string) => void }> = 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="p-5 bg-paper rounded-2xl border border-line space-y-2 text-xs">
           <span className="w-11 h-11 rounded-xl bg-gradient-hero text-white flex items-center justify-center"><Phone className="w-5 h-5" /></span>
-          <h3 className="font-semibold text-slate-900 text-sm">Toll-Free Helpline</h3>
+          <h3 className="font-semibold text-slate-900 text-sm">{tx("Toll-Free Helpline")}</h3>
           <p className="text-slate-700 font-semibold text-sm">1800 220 555</p>
-          <p className="text-slate-500 text-[11px]">Mon–Sat, 9:00 AM – 6:00 PM IST</p>
+          <p className="text-slate-500 text-[11px]">{tx("Mon–Sat, 9:00 AM – 6:00 PM IST")}</p>
         </div>
 
         <div className="p-5 bg-paper rounded-2xl border border-line space-y-2 text-xs">
           <span className="w-11 h-11 rounded-xl bg-gradient-hero text-white flex items-center justify-center"><Mail className="w-5 h-5" /></span>
-          <h3 className="font-semibold text-slate-900 text-sm">Email Support</h3>
-          <p className="text-blue-600 tabular-nums text-xs">support@rozgarx.com</p>
-          <p className="text-slate-500 text-[11px]">Priority resolution in 24–48 hours</p>
+          <h3 className="font-semibold text-slate-900 text-sm">{tx("Email Support")}</h3>
+          <p className="text-blue-600 tabular-nums text-xs">{tx("support@rozgarx.com")}</p>
+          <p className="text-slate-500 text-[11px]">{tx("Priority resolution in 24–48 hours")}</p>
         </div>
 
         <div className="p-5 bg-paper rounded-2xl border border-line space-y-2 text-xs">
           <span className="w-11 h-11 rounded-xl bg-gradient-hero text-white flex items-center justify-center"><MapPin className="w-5 h-5" /></span>
-          <h3 className="font-semibold text-slate-900 text-sm">Business Operations</h3>
-          <p className="text-slate-700 font-medium">RozgarX Platform Office</p>
-          <p className="text-slate-500 text-[11px]">
-            Main Road, Peth Vadgaon, Kolhapur District, Maharashtra 416112, India
-          </p>
+          <h3 className="font-semibold text-slate-900 text-sm">{tx("Business Operations")}</h3>
+          <p className="text-slate-700 font-medium">{tx("RozgarX Platform Office")}</p>
+          <p className="text-slate-500 text-[11px]">{tx("Main Road, Peth Vadgaon, Kolhapur District, Maharashtra 416112, India")}</p>
         </div>
       </div>
 
@@ -80,19 +79,15 @@ export const ContactUsPage: React.FC<{ onNavigate?: (view: string) => void }> = 
         <div className="flex items-center gap-3">
           <Scale className="w-6 h-6 text-purple-700 shrink-0" />
           <div>
-            <h4 className="text-sm font-semibold text-purple-950">Statutory Grievance Redressal (7-Day SLA)</h4>
-            <p className="text-xs text-purple-800">
-              Appointed Officer: Wasim Havaldar • Email: grievance@rozgarx.com • Peth Vadgaon, Kolhapur
-            </p>
+            <h4 className="text-sm font-semibold text-purple-950">{tx("Statutory Grievance Redressal (7-Day SLA)")}</h4>
+            <p className="text-xs text-purple-800">{tx("Appointed Officer: Wasim Havaldar • Email: grievance@rozgarx.com • Peth Vadgaon, Kolhapur")}</p>
           </div>
         </div>
         <button
           type="button"
           onClick={() => onNavigate ? onNavigate('grievance-redressal') : (window.location.href = '/grievance-redressal')}
           className="w-full sm:w-auto shrink-0 px-4 min-h-[44px] bg-purple-700 hover:bg-purple-800 text-white text-xs font-semibold rounded-xl transition-colors flex items-center justify-center whitespace-nowrap cursor-pointer"
-        >
-          View Grievance Policy →
-        </button>
+        >{tx("View Grievance Policy →")}</button>
       </div>
     </div>
     </div>

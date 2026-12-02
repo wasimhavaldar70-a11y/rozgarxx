@@ -1,5 +1,6 @@
 'use client';
 
+import { tx, txf } from '../../i18n/tx';
 import React from 'react';
 import { motion } from 'motion/react';
 import { MapPin, Clock, Lock, Heart, BadgeCheck, MessageSquare, Send } from 'lucide-react';
@@ -16,15 +17,15 @@ interface JobCardProps {
 }
 
 const timeAgo = (dateStr?: string) => {
-  if (!dateStr) return 'Recently';
+  if (!dateStr) return tx('Recently');
   const ms = Date.now() - new Date(dateStr).getTime();
-  if (!Number.isFinite(ms)) return 'Recently';
+  if (!Number.isFinite(ms)) return tx('Recently');
   const days = Math.floor(ms / 86400000);
-  if (days <= 0) return 'Today';
-  if (days === 1) return '1 day ago';
-  if (days < 30) return `${days} days ago`;
+  if (days <= 0) return tx('Today');
+  if (days === 1) return tx('1 day ago');
+  if (days < 30) return txf('{n} days ago', { n: days });
   const months = Math.floor(days / 30);
-  return months === 1 ? '1 month ago' : `${months} months ago`;
+  return months === 1 ? tx('1 month ago') : txf('{n} months ago', { n: months });
 };
 
 export const JobCard: React.FC<JobCardProps> = ({ job, onSelectJob, onApplyJob, onRequestUnlock, onStartHRChat }) => {
@@ -45,11 +46,11 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onSelectJob, onApplyJob, 
   const experienceDisplay =
     job.experienceMinYears === 0
       ? 'Fresher'
-      : `${job.experienceMinYears}–${job.experienceMaxYears} Years`;
+      : txf('{a}–{b} Years', { a: job.experienceMinYears, b: job.experienceMaxYears });
   const englishDisplay = job.englishRequirement || (job.category.toLowerCase().includes('labour') || job.title.toLowerCase().includes('helper') ? 'No English Required' : 'Basic English Required');
   const educationDisplay = job.educationRequirement || 'Tenth Pass';
   const salaryValue = job.salaryMax || job.salaryMin;
-  const salaryText = salaryValue ? `₹${salaryValue.toLocaleString('en-IN')}` : 'As per role';
+  const salaryText = salaryValue ? `₹${salaryValue.toLocaleString('en-IN')}` : tx('As per role');
   const salaryUnit = job.salaryType === 'Per Annum' ? '/year' : job.salaryType === 'Negotiable' ? '' : '/month';
   const initials = (hasAccess ? job.companyName : job.category || 'Job')
     .split(/\s+/)
@@ -77,12 +78,12 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onSelectJob, onApplyJob, 
           )}
         </div>
         <div className="flex-1 min-w-0">
-          <h3 className="text-[15px] font-semibold text-ink leading-snug line-clamp-2">{job.title}</h3>
+          <h3 className="text-[15px] font-semibold text-ink leading-snug line-clamp-2">{tx(job.title)}</h3>
           <p className="mt-0.5 text-xs text-slate-500 flex items-center gap-1 min-w-0">
             <span className="truncate">{companyDisplay}</span>
-            {hasAccess && job.companyVerified && <BadgeCheck className="w-3.5 h-3.5 text-blue-600 shrink-0" aria-label="KYC-verified employer" />}
+            {hasAccess && job.companyVerified && <BadgeCheck className="w-3.5 h-3.5 text-blue-600 shrink-0" aria-label={tx("KYC-verified employer")} />}
             {!hasAccess && <Lock className="w-3 h-3 text-slate-400 shrink-0" />}
-            {job.applicationCount > 0 && <span className="shrink-0">• {job.applicationCount} applicants</span>}
+            {job.applicationCount > 0 && <span className="shrink-0">• {txf('{n} applicants', { n: job.applicationCount })}</span>}
           </p>
         </div>
         <motion.button
@@ -105,13 +106,13 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onSelectJob, onApplyJob, 
       </div>
 
       <div className="mt-4 flex flex-wrap gap-1.5">
-        <span className="px-2.5 py-1 rounded-full bg-fuchsia-50 text-fuchsia-700 text-[11px] font-medium">{experienceDisplay}</span>
-        <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-medium">{job.jobType || 'Full Time'}</span>
-        <span className="px-2.5 py-1 rounded-full bg-orange-50 text-orange-700 text-[11px] font-medium">{job.workMode || 'Office'}</span>
+        <span className="px-2.5 py-1 rounded-full bg-fuchsia-50 text-fuchsia-700 text-[11px] font-medium">{tx(experienceDisplay)}</span>
+        <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-medium">{tx(job.jobType || "Full Time")}</span>
+        <span className="px-2.5 py-1 rounded-full bg-orange-50 text-orange-700 text-[11px] font-medium">{tx(job.workMode || "Office")}</span>
       </div>
 
       <p className="mt-3 text-[13px] text-slate-500 leading-relaxed line-clamp-2">
-        {job.description || `${roleDisplay} role. ${educationDisplay}. ${englishDisplay}.`}
+        {tx(job.description) || `${roleDisplay} role. ${educationDisplay}. ${englishDisplay}.`}
       </p>
 
       <p className="mt-2 flex items-center gap-1.5 text-xs text-slate-500 min-w-0">
@@ -146,9 +147,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onSelectJob, onApplyJob, 
               }}
               className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[42px] px-3 rounded-full bg-gradient-hero text-white font-medium text-xs shadow-[0_8px_20px_-10px_rgba(124,58,237,0.7)] cursor-pointer whitespace-nowrap"
             >
-              <Send className="w-4 h-4 shrink-0" />
-              Apply Now
-            </motion.button>
+              <Send className="w-4 h-4 shrink-0" />{tx("Apply Now")}</motion.button>
             <motion.button
               type="button"
               whileTap={{ scale: 0.97 }}
@@ -164,9 +163,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onSelectJob, onApplyJob, 
               }}
               className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[42px] px-3 rounded-full border border-line text-ink font-medium text-xs hover:border-ink transition-colors cursor-pointer whitespace-nowrap"
             >
-              <MessageSquare className="w-4 h-4 shrink-0" />
-              Chat with HR
-            </motion.button>
+              <MessageSquare className="w-4 h-4 shrink-0" />{tx("Chat with HR")}</motion.button>
           </div>
         )}
       </div>

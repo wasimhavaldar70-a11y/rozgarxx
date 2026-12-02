@@ -1,5 +1,6 @@
 'use client';
 
+import { tx } from '../../i18n/tx';
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Plus, Mail, Phone, UserRound, Building2, ShieldCheck } from 'lucide-react';
@@ -102,16 +103,12 @@ export const HomeFAQ: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-10 lg:gap-14">
         {/* Left: heading, group switch, help card */}
         <div className="lg:col-span-5 lg:sticky lg:top-28 self-start">
-          <h2 className="text-3xl sm:text-[44px] font-light text-ink leading-tight tracking-tight">
-            Got questions?
-            <br />
-            <span className="font-semibold">We have answers.</span>
+          <h2 className="text-3xl sm:text-[44px] font-light text-ink leading-tight tracking-tight">{tx("Got questions?")}<br />
+            <span className="font-semibold">{tx("We have answers.")}</span>
           </h2>
-          <p className="mt-3 text-sm text-slate-500 max-w-sm">
-            Straight answers about jobs, fees and safety. Pick who you are to see the questions that matter to you.
-          </p>
+          <p className="mt-3 text-sm text-slate-500 max-w-sm">{tx("Straight answers about jobs, fees and safety. Pick who you are to see the questions that matter to you.")}</p>
 
-          <div className="mt-7 inline-flex flex-wrap gap-1.5 p-1.5 rounded-[24px] sm:rounded-full bg-white border border-line" role="tablist" aria-label="FAQ topics">
+          <div className="mt-7 inline-flex flex-wrap gap-1.5 p-1.5 rounded-[24px] sm:rounded-full bg-white border border-line" role="tablist" aria-label={tx("FAQ topics")}>
             {GROUPS.map(g => {
               const Icon = g.icon;
               const active = g.id === group;
@@ -137,7 +134,7 @@ export const HomeFAQ: React.FC = () => {
                     />
                   )}
                   <Icon className="relative w-4 h-4" />
-                  <span className="relative">{g.label}</span>
+                  <span className="relative">{tx(g.label)}</span>
                 </button>
               );
             })}
@@ -146,8 +143,8 @@ export const HomeFAQ: React.FC = () => {
           <div className="hidden lg:block mt-10 relative overflow-hidden isolate rounded-[26px] bg-ink text-white p-7">
             <div aria-hidden="true" className="hero-mesh animate-blob-a w-[260px] h-[260px] -top-24 -right-20 bg-[#a855f7] opacity-60 -z-10" />
             <div aria-hidden="true" className="hero-mesh animate-blob-b w-[220px] h-[220px] -bottom-24 -left-16 bg-[#1f5eff] opacity-60 -z-10" />
-            <p className="text-lg font-semibold">Still stuck?</p>
-            <p className="mt-1 text-sm text-white/65">Talk to the RozgarX support team directly.</p>
+            <p className="text-lg font-semibold">{tx("Still stuck?")}</p>
+            <p className="mt-1 text-sm text-white/65">{tx("Talk to the RozgarX support team directly.")}</p>
             <div className="mt-5 space-y-2.5 text-sm">
               <a href={`mailto:${SUPPORT_EMAIL}`} className="flex items-center gap-2.5 hover:text-white/80">
                 <Mail className="w-4 h-4 text-white/60" />
@@ -193,7 +190,7 @@ export const HomeFAQ: React.FC = () => {
                         className="w-full flex items-center gap-4 text-left px-5 sm:px-6 py-4 sm:py-5 cursor-pointer"
                       >
                         <span className={`flex-1 text-[15px] sm:text-base font-medium leading-snug ${open ? 'text-ink' : 'text-slate-700'}`}>
-                          {item.q}
+                          {tx(item.q)}
                         </span>
                         <motion.span
                           animate={{ rotate: open ? 45 : 0 }}
@@ -215,7 +212,7 @@ export const HomeFAQ: React.FC = () => {
                             transition={{ duration: 0.28, ease: [0.4, 0, 0.2, 1] }}
                             className="overflow-hidden"
                           >
-                            <p className="px-5 sm:px-6 pb-5 -mt-1 text-sm text-slate-600 leading-relaxed max-w-[62ch]">{item.a}</p>
+                            <p className="px-5 sm:px-6 pb-5 -mt-1 text-sm text-slate-600 leading-relaxed max-w-[62ch]">{tx(item.a)}</p>
                           </motion.div>
                         )}
                       </AnimatePresence>
@@ -227,13 +224,11 @@ export const HomeFAQ: React.FC = () => {
           </AnimatePresence>
 
           <div className="lg:hidden mt-6 rounded-[22px] bg-ink text-white p-5 text-sm">
-            <p className="font-semibold">Still stuck?</p>
-            <p className="mt-1 text-white/65">
-              Email{' '}
+            <p className="font-semibold">{tx("Still stuck?")}</p>
+            <p className="mt-1 text-white/65">{tx("Email")}{' '}
               <a href={`mailto:${SUPPORT_EMAIL}`} className="underline underline-offset-2">
                 {SUPPORT_EMAIL}
-              </a>{' '}
-              or call{' '}
+              </a>{' '}{tx("or call")}{' '}
               <a href={`tel:${SUPPORT_PHONE_DISPLAY.replace(/\s/g, '')}`} className="underline underline-offset-2">
                 {SUPPORT_PHONE_DISPLAY}
               </a>

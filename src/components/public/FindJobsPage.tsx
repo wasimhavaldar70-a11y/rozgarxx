@@ -1,5 +1,6 @@
 'use client';
 
+import { tx, txf } from '../../i18n/tx';
 import React, { useState, useMemo } from 'react';
 import { PageHero } from '../common/PageHero';
 import { AnimatedList, AnimatedItem } from '../common/Motion';
@@ -213,7 +214,7 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
     ...(jobType !== 'All' ? [{ label: jobType, clear: () => setJobType('All') }] : []),
     ...(workMode !== 'All' ? [{ label: workMode, clear: () => setWorkMode('All') }] : []),
     ...(minSalary > 0 ? [{ label: `₹${(minSalary / 1000).toLocaleString('en-IN')}k+ / month`, clear: () => setMinSalary(0) }] : []),
-    ...(experience > 0 ? [{ label: `${experience}+ yrs exp`, clear: () => setExperience(0) }] : []),
+    ...(experience > 0 ? [{ label: txf('{n}+ yrs exp', { n: experience }), clear: () => setExperience(0) }] : []),
     ...(datePosted !== 'any'
       ? [{ label: datePosted === '1' ? 'Last 24 hours' : `Last ${datePosted} days`, clear: () => setDatePosted('any') }]
       : [])
@@ -232,7 +233,7 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
       <div className="divide-y divide-line">
         {variant === 'drawer' && (
           <section className="pb-5">
-            <h4 className="text-sm font-semibold text-ink">District</h4>
+            <h4 className="text-sm font-semibold text-ink">{tx("District")}</h4>
             <div className="mt-3 relative">
               <MapPin className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <select
@@ -243,7 +244,7 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
                 }}
                 className="w-full pl-10 pr-9 min-h-[46px] text-base sm:text-sm border border-line rounded-2xl bg-white appearance-none cursor-pointer"
               >
-                <option value="All">All Maharashtra districts</option>
+                <option value="All">{tx("All Maharashtra districts")}</option>
                 {MAHARASHTRA_DISTRICTS.map(d => (
                   <option key={d.id} value={d.name}>
                     {d.name}
@@ -257,7 +258,7 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
 
         {/* Category */}
         <section className={variant === 'drawer' ? 'py-5' : 'pb-5'}>
-          <h4 className="text-sm font-semibold text-ink">Category</h4>
+          <h4 className="text-sm font-semibold text-ink">{tx("Category")}</h4>
           <ul className="mt-3 space-y-1" role="list">
             {[{ id: 'all', name: 'All', iconName: '' }, ...catList].map(c => {
               const Icon = c.id === 'all' ? LayoutGrid : FILTER_ICON_MAP[c.iconName] || Briefcase;
@@ -283,7 +284,7 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
                     >
                       <Icon className="w-3.5 h-3.5" />
                     </span>
-                    <span className="flex-1 min-w-0 truncate font-medium">{c.id === 'all' ? 'All categories' : c.name}</span>
+                    <span className="flex-1 min-w-0 truncate font-medium">{c.id === 'all' ? tx("All categories") : tx(c.name)}</span>
                     {count !== undefined && count > 0 && (
                       <span className={`text-[11px] tabular-nums ${active ? 'text-white/70' : 'text-slate-400'}`}>{count}</span>
                     )}
@@ -297,7 +298,7 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
             onClick={() => setShowAllCategories(v => !v)}
             className="mt-2 ml-2.5 inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-ink cursor-pointer"
           >
-            {showAllCategories ? 'Show fewer' : `Show all ${JOB_CATEGORIES.length}`}
+            {showAllCategories ? tx("Show fewer") : txf('Show all {n}', { n: JOB_CATEGORIES.length })}
             <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showAllCategories ? 'rotate-180' : ''}`} />
           </button>
         </section>
@@ -305,17 +306,17 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
         {/* Salary */}
         <section className="py-5">
           <div className="flex items-baseline justify-between">
-            <h4 className="text-sm font-semibold text-ink">Minimum salary</h4>
-            <span className="text-xs text-slate-400">per month</span>
+            <h4 className="text-sm font-semibold text-ink">{tx("Minimum salary")}</h4>
+            <span className="text-xs text-slate-400">{tx("per month")}</span>
           </div>
           <p className="mt-2 text-2xl font-semibold text-ink tabular-nums">
             {minSalary > 0 ? (
               <>
                 ₹{minSalary.toLocaleString('en-IN')}
-                <span className="text-sm font-normal text-slate-400">{minSalary >= 80000 ? '+' : ' or more'}</span>
+                <span className="text-sm font-normal text-slate-400">{minSalary >= 80000 ? '+' : tx(" or more")}</span>
               </>
             ) : (
-              <span className="text-slate-400 font-normal text-lg">Any salary</span>
+              <span className="text-slate-400 font-normal text-lg">{tx("Any salary")}</span>
             )}
           </p>
           <input
@@ -324,7 +325,7 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
             max="80000"
             step="5000"
             value={minSalary}
-            aria-label="Minimum monthly salary"
+            aria-label={tx("Minimum monthly salary")}
             onChange={e => {
               setMinSalary(Number(e.target.value));
               resetPage();
@@ -351,7 +352,7 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
 
         {/* Job type */}
         <section className="py-5">
-          <h4 className="text-sm font-semibold text-ink">Job type</h4>
+          <h4 className="text-sm font-semibold text-ink">{tx("Job type")}</h4>
           <div className="mt-3 flex flex-wrap gap-1.5">
             {['All', 'Full Time', 'Part Time', 'Internship', 'Contract'].map(type => (
               <button
@@ -364,7 +365,7 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
                 }}
                 className={chipClass(jobType === type)}
               >
-                {type === 'All' ? 'Any' : type}
+                {type === 'All' ? tx("Any") : tx(type)}
               </button>
             ))}
           </div>
@@ -372,7 +373,7 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
 
         {/* Work mode */}
         <section className="py-5">
-          <h4 className="text-sm font-semibold text-ink">Work mode</h4>
+          <h4 className="text-sm font-semibold text-ink">{tx("Work mode")}</h4>
           <div className="mt-3 grid grid-cols-3 gap-2">
             {([
               ['Office', Building2],
@@ -396,7 +397,7 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
                   }`}
                 >
                   <Icon className="w-5 h-5" />
-                  {mode}
+                  {tx(mode)}
                 </button>
               );
             })}
@@ -405,7 +406,7 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
 
         {/* Experience */}
         <section className="py-5">
-          <h4 className="text-sm font-semibold text-ink">Experience</h4>
+          <h4 className="text-sm font-semibold text-ink">{tx("Experience")}</h4>
           <div className="mt-3 grid grid-cols-4 p-1 rounded-full bg-paper border border-line">
             {([
               [0, 'Any'],
@@ -425,7 +426,7 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
                   experience === val ? 'bg-white text-ink shadow-sm' : 'text-slate-500 hover:text-ink'
                 }`}
               >
-                {label}
+                {tx(label)}
               </button>
             ))}
           </div>
@@ -433,7 +434,7 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
 
         {/* Date posted */}
         <section className="pt-5">
-          <h4 className="text-sm font-semibold text-ink">Date posted</h4>
+          <h4 className="text-sm font-semibold text-ink">{tx("Date posted")}</h4>
           <div className="mt-3 flex flex-wrap gap-1.5">
             {([
               ['any', 'Any time'],
@@ -451,7 +452,7 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
                 }}
                 className={chipClass(datePosted === val)}
               >
-                {label}
+                {tx(label)}
               </button>
             ))}
           </div>
@@ -463,7 +464,7 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
   return (
     <div className="bg-paper min-h-screen pb-10">
       {/* Dark header band with title and pill search (overlaps into content) */}
-      <PageHero title="Find your next" highlight="job" subtitle="Verified openings across all 36 districts of Maharashtra." overlap />
+      <PageHero title={tx("Find your next")} highlight={tx("job")} subtitle={tx("Verified openings across all 36 districts of Maharashtra.")} overlap />
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10 sm:-mt-12">
         <div className="mb-8 p-[1.5px] rounded-[24px] sm:rounded-full bg-gradient-to-r from-[#1f5eff]/60 via-[#a855f7]/60 to-[#ec4899]/60 shadow-[0_28px_60px_-26px_rgba(124,58,237,0.55)] focus-within:from-[#1f5eff] focus-within:via-[#a855f7] focus-within:to-[#ec4899] transition-all">
         <div className="p-2 rounded-[22.5px] sm:rounded-full bg-gradient-to-r from-[#f4f7ff] via-white to-[#fbf5ff]">
@@ -479,15 +480,15 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
                   setSearchTerm(e.target.value);
                   setCurrentPage(1);
                 }}
-                placeholder="Search job title, skills, or company..."
-                aria-label="Search job title, skills, or company"
+                placeholder={tx("Search job title, skills, or company...")}
+                aria-label={tx("Search job title, skills, or company")}
                 className="w-full pl-14 pr-10 min-h-[50px] py-2.5 bg-transparent text-base sm:text-sm text-ink placeholder:text-slate-400 rounded-full outline-none"
               />
               {searchTerm && (
                 <button
                   type="button"
                   onClick={() => setSearchTerm('')}
-                  aria-label="Clear search query"
+                  aria-label={tx("Clear search query")}
                   className="absolute right-2 min-w-[36px] min-h-[36px] flex items-center justify-center text-slate-400 hover:text-slate-600 rounded-lg"
                 >
                   <X className="w-4 h-4" />
@@ -503,10 +504,10 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
                   setDistrict(e.target.value);
                   setCurrentPage(1);
                 }}
-                aria-label="Filter by district"
+                aria-label={tx("Filter by district")}
                 className="w-full pl-11 pr-8 min-h-[50px] py-2.5 bg-transparent text-base sm:text-sm text-ink rounded-full outline-none appearance-none cursor-pointer"
               >
-                <option value="All">All Maharashtra Districts</option>
+                <option value="All">{tx("All Maharashtra Districts")}</option>
                 {MAHARASHTRA_DISTRICTS.map(d => (
                   <option key={d.id} value={d.name}>
                     {d.name} ({d.marathiName})
@@ -521,7 +522,7 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
               className="lg:hidden flex items-center justify-center gap-2 min-h-[48px] py-2.5 px-5 bg-ink hover:bg-slate-800 rounded-full text-sm font-medium text-white whitespace-nowrap cursor-pointer"
             >
               <SlidersHorizontal className="w-4 h-4 shrink-0" />
-              <span>Filters {activeFilterCount > 0 ? `(${activeFilterCount})` : ''}</span>
+              <span>{tx("Filters")}{' '}{activeFilterCount > 0 ? `(${activeFilterCount})` : ''}</span>
             </button>
           </div>
         </div>
@@ -537,24 +538,20 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
                 <div aria-hidden="true" className="hero-mesh w-[160px] h-[160px] -bottom-24 left-0 bg-[#1f5eff] opacity-60 -z-10" />
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-2 text-sm font-semibold">
-                    <SlidersHorizontal className="w-4 h-4" />
-                    Refine search
-                  </span>
+                    <SlidersHorizontal className="w-4 h-4" />{tx("Refine search")}</span>
                   {activeFilterCount > 0 && (
                     <button
                       type="button"
                       onClick={handleClearFilters}
                       className="inline-flex items-center gap-1 text-xs text-white/70 hover:text-white cursor-pointer"
                     >
-                      <RotateCcw className="w-3 h-3" />
-                      Reset
-                    </button>
+                      <RotateCcw className="w-3 h-3" />{tx("Reset")}</button>
                   )}
                 </div>
                 <p className="mt-2 text-xs text-white/60">
                   <span className="text-2xl font-semibold text-white tabular-nums mr-1">{filteredJobs.length}</span>
-                  {filteredJobs.length === 1 ? 'job matches' : 'jobs match'}
-                  {activeFilterCount > 0 ? ` · ${activeFilterCount} filter${activeFilterCount === 1 ? '' : 's'} on` : ''}
+                  {filteredJobs.length === 1 ? tx("job matches") : tx("jobs match")}
+                  {activeFilterCount > 0 ? ` · ${txf(activeFilterCount === 1 ? '{n} filter on' : '{n} filters on', { n: activeFilterCount })}` : ''}
                 </p>
               </div>
               <div className="p-5">{renderFilters('sidebar')}</div>
@@ -565,27 +562,24 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
           <main className="lg:col-span-3 min-w-0">
             {/* Header / Sort bar */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-              <div className="text-xs sm:text-sm text-slate-600">
-                Showing{' '}
+              <div className="text-xs sm:text-sm text-slate-600">{tx("Showing")}{' '}
                 <span className="font-semibold text-slate-900">
                   {filteredJobs.length}
-                </span>{' '}
-                vacancies across Maharashtra
-                {district !== 'All' && ` in ${district}`}
+                </span>{' '}{tx("vacancies across Maharashtra")}{district !== 'All' && ` in ${district}`}
                 {category !== 'All' && ` for ${category}`}
               </div>
 
               <div className="flex items-center gap-2">
-                <span className="text-xs text-slate-500 whitespace-nowrap">Sort by:</span>
+                <span className="text-xs text-slate-500 whitespace-nowrap">{tx("Sort by:")}</span>
                 <select
                   value={sortBy}
                   onChange={e => setSortBy(e.target.value as any)}
-                  aria-label="Sort job results"
+                  aria-label={tx("Sort job results")}
                   className="px-3 min-h-[40px] py-1.5 text-sm sm:text-xs bg-white border border-slate-200 rounded-xl font-medium text-slate-700 cursor-pointer"
                 >
-                  <option value="latest">Latest Vacancies</option>
-                  <option value="salary_high">Highest Salary</option>
-                  <option value="featured">Featured First</option>
+                  <option value="latest">{tx("Latest Vacancies")}</option>
+                  <option value="salary_high">{tx("Highest Salary")}</option>
+                  <option value="featured">{tx("Featured First")}</option>
                 </select>
               </div>
             </div>
@@ -603,7 +597,7 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
                     className="group inline-flex items-center gap-1.5 min-h-[34px] pl-3.5 pr-2 rounded-full bg-white border border-line text-[13px] font-medium text-ink hover:border-ink cursor-pointer"
                     aria-label={`Remove filter ${chip.label}`}
                   >
-                    {chip.label}
+                    {tx(chip.label)}
                     <span className="w-5 h-5 rounded-full bg-paper group-hover:bg-ink group-hover:text-white flex items-center justify-center transition-colors">
                       <X className="w-3 h-3" />
                     </span>
@@ -613,9 +607,7 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
                   type="button"
                   onClick={handleClearFilters}
                   className="min-h-[34px] px-2 text-[13px] font-medium text-blue-600 hover:text-ink cursor-pointer"
-                >
-                  Clear all
-                </button>
+                >{tx("Clear all")}</button>
               </div>
             )}
 
@@ -632,9 +624,7 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
                     onClick={onRequestUnlock}
                     className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs shadow-xs whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5 shrink-0"
                   >
-                    <ShieldCheck className="w-3.5 h-3.5" />
-                    Sign Up Free
-                  </button>
+                    <ShieldCheck className="w-3.5 h-3.5" />{tx("Sign Up Free")}</button>
                 )}
               </div>
             )}
@@ -649,16 +639,12 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
             ) : paginatedJobs.length === 0 ? (
               <div className="bg-white px-6 py-14 text-center rounded-[24px] border border-line">
                 <EmptyIllustration className="w-44 h-36 mx-auto" />
-                <h3 className="mt-2 text-lg font-semibold text-ink">No jobs match these filters</h3>
-                <p className="text-sm text-slate-500 mt-1 max-w-sm mx-auto">
-                  Try another district, a wider date range or fewer keywords. New openings are added every day.
-                </p>
+                <h3 className="mt-2 text-lg font-semibold text-ink">{tx("No jobs match these filters")}</h3>
+                <p className="text-sm text-slate-500 mt-1 max-w-sm mx-auto">{tx("Try another district, a wider date range or fewer keywords. New openings are added every day.")}</p>
                 <button
                   onClick={handleClearFilters}
                   className="mt-5 px-6 min-h-[44px] bg-ink hover:bg-slate-800 text-white font-medium text-sm rounded-full transition-colors cursor-pointer"
-                >
-                  Clear all filters
-                </button>
+                >{tx("Clear all filters")}</button>
               </div>
             ) : (
               <AnimatedList className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -683,19 +669,18 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
       type="button"
       disabled={currentPage === 1}
       onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
-      aria-label="Previous page"
+      aria-label={tx("Previous page")}
       className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl border border-slate-200 bg-white disabled:opacity-40 hover:bg-slate-50 cursor-pointer"
     >
       <ChevronLeft className="w-4 h-4" />
     </button>
-    <span className="px-3 py-2 text-slate-600 font-semibold text-xs sm:text-sm">
-      Page {currentPage} of {totalPages}
+    <span className="px-3 py-2 text-slate-600 font-semibold text-xs sm:text-sm">{tx("Page")}{' '}{currentPage}{' '}{tx("of")}{' '}{totalPages}
     </span>
     <button
       type="button"
       disabled={currentPage === totalPages}
       onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
-      aria-label="Next page"
+      aria-label={tx("Next page")}
       className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl border border-slate-200 bg-white disabled:opacity-40 hover:bg-slate-50 cursor-pointer"
     >
       <ChevronRight className="w-4 h-4" />
@@ -710,8 +695,8 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
       <MobileDrawer
         isOpen={mobileFiltersOpen}
         onClose={() => setMobileFiltersOpen(false)}
-        title="Filter Jobs"
-        subtitle={`${filteredJobs.length} matching ${filteredJobs.length === 1 ? 'vacancy' : 'vacancies'}`}
+        title={tx("Filter Jobs")}
+        subtitle={txf(filteredJobs.length === 1 ? '{n} matching vacancy' : '{n} matching vacancies', { n: filteredJobs.length })}
         side="right"
         hideAboveClass="lg:hidden"
         footer={
@@ -720,15 +705,12 @@ export const FindJobsPage: React.FC<FindJobsPageProps> = ({
               type="button"
               onClick={handleClearFilters}
               className="flex-1 min-h-[46px] px-3 text-sm font-medium border border-line bg-white rounded-full text-slate-700 hover:border-ink cursor-pointer"
-            >
-              Reset
-            </button>
+            >{tx("Reset")}</button>
             <button
               type="button"
               onClick={() => setMobileFiltersOpen(false)}
               className="flex-[2] min-h-[46px] px-3 text-sm font-semibold bg-gradient-hero text-white rounded-full cursor-pointer"
-            >
-              Show {filteredJobs.length} {filteredJobs.length === 1 ? 'job' : 'jobs'}
+            >{txf(filteredJobs.length === 1 ? 'Show {n} job' : 'Show {n} jobs', { n: filteredJobs.length })}
             </button>
           </div>
         }

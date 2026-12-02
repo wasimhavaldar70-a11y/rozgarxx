@@ -1,5 +1,6 @@
 'use client';
 
+import { tx } from '../../i18n/tx';
 import React, { useState } from 'react';
 import {
   X,
@@ -296,22 +297,20 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Post a Job Vacancy"
+        aria-label={tx("Post a Job Vacancy")}
         onClick={e => e.stopPropagation()}
         className="animate-modal-in relative w-full max-w-3xl bg-white rounded-t-3xl sm:rounded-2xl shadow-xl border border-slate-200 overflow-hidden my-0 sm:my-8 max-h-[92dvh] sm:max-h-[90dvh] flex flex-col overscroll-contain"
       >
         {/* Header */}
         <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-slate-200 bg-slate-50 shrink-0">
           <div className="min-w-0">
-            <h3 className="font-semibold text-slate-900 text-base sm:text-lg">Post a Job Vacancy</h3>
-            <p className="text-xs text-slate-500">
-              Publish a verified opportunity across Maharashtra districts.
-            </p>
+            <h3 className="font-semibold text-slate-900 text-base sm:text-lg">{tx("Post a Job Vacancy")}</h3>
+            <p className="text-xs text-slate-500">{tx("Publish a verified opportunity across Maharashtra districts.")}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close Post Job dialog"
+            aria-label={tx("Close Post Job dialog")}
             className="min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-500 hover:text-slate-700 rounded-xl hover:bg-slate-200 shrink-0 cursor-pointer"
           >
             <X className="w-5 h-5" />
@@ -322,8 +321,7 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
         <div className="px-4 sm:px-6 py-2.5 bg-blue-50/70 border-b border-blue-100 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
           <div className="flex items-center gap-2 min-w-0">
             <Coins className="w-4 h-4 text-blue-600 shrink-0" />
-            <span className="text-slate-700">
-              Active Plan: <strong>{subscription?.planName}</strong> • Remaining Credits:{' '}
+            <span className="text-slate-700">{tx("Active Plan:")}{' '}<strong>{subscription?.planName}</strong>{' '}{tx("• Remaining Credits:")}{' '}
               <strong className={subscription?.remainingCredits === 0 ? 'text-red-600' : 'text-blue-700'}>
                 {subscription?.remainingCredits ?? 0}
               </strong>
@@ -334,9 +332,7 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
               type="button"
               onClick={onOpenSubscriptionPlans}
               className="text-xs text-blue-600 font-semibold hover:underline min-h-[36px]"
-            >
-              Get More Credits
-            </button>
+            >{tx("Get More Credits")}</button>
           )}
         </div>
 
@@ -346,9 +342,8 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
             <div className="p-3 bg-amber-50 border border-amber-200 text-amber-900 text-xs rounded-xl flex items-start gap-2">
               <AlertCircle className="w-4 h-4 shrink-0 text-amber-600 mt-0.5" />
               <span>
-                <strong>Company KYC Required:</strong> Employers must verify GSTIN, Udyam certificate, or corporate email under{' '}
-                <em>Company Profile &amp; KYC</em> before publishing new jobs.
-              </span>
+                <strong>{tx("Company KYC Required:")}</strong>{' '}{tx("Employers must verify GSTIN, Udyam certificate, or corporate email under")}{' '}
+                <em>{tx("Company Profile & KYC")}</em>{' '}{tx("before publishing new jobs.")}</span>
             </div>
           )}
 
@@ -370,9 +365,7 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
             {/* Company & Job Title */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Company / Organization Name *
-                </label>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">{tx("Company / Organization Name *")}</label>
                 <div className="relative">
                   <Building2 className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
@@ -380,16 +373,14 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
                     required
                     value={companyName}
                     onChange={e => setCompanyName(e.target.value)}
-                    placeholder="e.g. Tata Motors Ltd. / Acme Engineering"
+                    placeholder={tx("e.g. Tata Motors Ltd. / Acme Engineering")}
                     className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-600"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Job Title *
-                </label>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">{tx("Job Title *")}</label>
                 <div className="relative">
                   <Briefcase className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
@@ -397,7 +388,7 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
                     required
                     value={title}
                     onChange={e => setTitle(e.target.value)}
-                    placeholder="e.g. Senior CNC Machinist / Accounts Executive"
+                    placeholder={tx("e.g. Senior CNC Machinist / Accounts Executive")}
                     className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-600"
                   />
                 </div>
@@ -406,9 +397,7 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
 
             {/* Industry / Category */}
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Industry / Category *
-              </label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">{tx("Industry / Category *")}</label>
               <select
                 value={category}
                 onChange={e => setCategory(e.target.value)}
@@ -424,24 +413,20 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
 
             {/* Description */}
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Job Description *
-              </label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">{tx("Job Description *")}</label>
               <textarea
                 rows={3}
                 required
                 value={description}
                 onChange={e => setDescription(e.target.value)}
-                placeholder="Describe the job vacancy, expectations, team structure, and career growth..."
+                placeholder={tx("Describe the job vacancy, expectations, team structure, and career growth...")}
                 className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-600"
               />
             </div>
 
             {/* Key Responsibilities */}
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Key Responsibilities
-              </label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">{tx("Key Responsibilities")}</label>
               <div className="space-y-1.5 mb-2">
                 {responsibilities.map((r, idx) => (
                   <div key={idx} className="flex items-center gap-2 text-xs bg-slate-50 p-2 rounded-lg border border-slate-200">
@@ -461,7 +446,7 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
                   type="text"
                   value={newResp}
                   onChange={e => setNewResp(e.target.value)}
-                  placeholder="Add another responsibility..."
+                  placeholder={tx("Add another responsibility...")}
                   className="flex-1 px-3 py-1.5 text-xs border border-slate-300 rounded-lg"
                   onKeyDown={e => {
                     if (e.key === 'Enter') {
@@ -475,9 +460,7 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
                   onClick={handleAddResponsibility}
                   className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg flex items-center gap-1"
                 >
-                  <Plus className="w-3.5 h-3.5" />
-                  Add
-                </button>
+                  <Plus className="w-3.5 h-3.5" />{tx("Add")}</button>
               </div>
             </div>
 
@@ -487,15 +470,12 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
                 <div>
                   <label className="block text-xs font-semibold text-slate-800 flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-                    <span>Required Skills & Candidate Capabilities *</span>
+                    <span>{tx("Required Skills & Candidate Capabilities *")}</span>
                   </label>
-                  <p className="text-[11px] text-slate-500">
-                    Add the core skills required so candidates know if they are capable and qualified for this vacancy.
-                  </p>
+                  <p className="text-[11px] text-slate-500">{tx("Add the core skills required so candidates know if they are capable and qualified for this vacancy.")}</p>
                 </div>
                 <span className="text-[10px] font-semibold text-blue-700 bg-blue-100/70 px-2 py-0.5 rounded-md">
-                  {skills.length} Selected
-                </span>
+                  {skills.length}{' '}{tx("Selected")}</span>
               </div>
 
               {/* Tag Pills Container */}
@@ -511,7 +491,7 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
                         type="button"
                         onClick={() => handleRemoveSkill(skill)}
                         className="text-blue-500 hover:text-blue-800 hover:bg-blue-100/80 rounded-full p-0.5 cursor-pointer"
-                        title="Remove skill"
+                        title={tx("Remove skill")}
                       >
                         <X className="w-3 h-3" />
                       </button>
@@ -526,7 +506,7 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
                   type="text"
                   value={skillInput}
                   onChange={e => setSkillInput(e.target.value)}
-                  placeholder="Type a skill and press Enter (e.g. Tally, CNC)..."
+                  placeholder={tx("Type a skill and press Enter (e.g. Tally, CNC)...")}
                   className="flex-1 min-w-0 px-3 min-h-[44px] sm:min-h-[38px] text-base sm:text-xs border border-slate-300 rounded-xl sm:rounded-lg bg-white focus:ring-2 focus:ring-blue-600"
                   onKeyDown={e => {
                     if (e.key === 'Enter' || e.key === ',') {
@@ -540,15 +520,12 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
                   onClick={handleAddSkillFromInput}
                   className="px-4 min-h-[44px] sm:min-h-[38px] bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl sm:rounded-lg flex items-center justify-center gap-1 cursor-pointer transition-colors whitespace-nowrap shrink-0"
                 >
-                  <Plus className="w-3.5 h-3.5" />
-                  Add Skill
-                </button>
+                  <Plus className="w-3.5 h-3.5" />{tx("Add Skill")}</button>
               </div>
 
               {/* Suggested Skills for this category */}
               <div>
-                <p className="text-[11px] font-semibold text-slate-600 mb-1.5">
-                  1-Click Skill Suggestions for <span className="text-blue-600">{category}</span>:
+                <p className="text-[11px] font-semibold text-slate-600 mb-1.5">{tx("1-Click Skill Suggestions for")}{' '}<span className="text-blue-600">{category}</span>:
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {(CATEGORY_SKILL_SUGGESTIONS[category] || DEFAULT_SUGGESTIONS).map((s, idx) => {
@@ -576,7 +553,7 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
             {/* Salary & Vacancies */}
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Min Salary (₹)</label>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">{tx("Min Salary (₹)")}</label>
                 <input
                   type="number"
                   min="0"
@@ -587,7 +564,7 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Max Salary (₹)</label>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">{tx("Max Salary (₹)")}</label>
                 <input
                   type="number"
                   min="0"
@@ -598,18 +575,18 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Salary Frequency</label>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">{tx("Salary Frequency")}</label>
                 <select
                   value={salaryType}
                   onChange={e => setSalaryType(e.target.value as any)}
                   className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white"
                 >
-                  <option value="Per Month">Per Month</option>
-                  <option value="Per Annum">Per Annum</option>
+                  <option value="Per Month">{tx("Per Month")}</option>
+                  <option value="Per Annum">{tx("Per Annum")}</option>
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Total Vacancies</label>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">{tx("Total Vacancies")}</label>
                 <input
                   type="number"
                   min="1"
@@ -624,7 +601,7 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
             {/* Experience & Education */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Min Experience (Yrs)</label>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">{tx("Min Experience (Yrs)")}</label>
                 <input
                   type="number"
                   min="0"
@@ -633,10 +610,10 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
                   onChange={e => setExperienceMin(Number(e.target.value))}
                   className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
                 />
-                <span className="text-[10px] text-slate-400 mt-0.5 block">0 = Fresher eligible</span>
+                <span className="text-[10px] text-slate-400 mt-0.5 block">{tx("0 = Fresher eligible")}</span>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Max Experience (Yrs)</label>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">{tx("Max Experience (Yrs)")}</label>
                 <input
                   type="number"
                   min="0"
@@ -649,7 +626,7 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center gap-1">
                   <GraduationCap className="w-3.5 h-3.5 text-purple-600" />
-                  <span>Education Qualification *</span>
+                  <span>{tx("Education Qualification *")}</span>
                 </label>
                 <select
                   value={education}
@@ -667,7 +644,7 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
                     type="text"
                     value={customEducation}
                     onChange={e => setCustomEducation(e.target.value)}
-                    placeholder="Enter custom degree (e.g. B.Pharm, D.Ed)"
+                    placeholder={tx("Enter custom degree (e.g. B.Pharm, D.Ed)")}
                     className="w-full mt-1.5 px-3 py-1.5 text-xs border border-slate-300 rounded-lg"
                   />
                 )}
@@ -677,35 +654,35 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
             {/* Job Type & Work Mode */}
             <div className="grid grid-cols-1 min-[380px]:grid-cols-2 sm:grid-cols-4 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Job Type</label>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">{tx("Job Type")}</label>
                 <select
                   value={jobType}
                   onChange={e => setJobType(e.target.value as any)}
                   className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white"
                 >
-                  <option value="Full Time">Full Time</option>
-                  <option value="Part Time">Part Time</option>
-                  <option value="Internship">Internship</option>
-                  <option value="Contract">Contract</option>
-                  <option value="Temporary">Temporary</option>
+                  <option value="Full Time">{tx("Full Time")}</option>
+                  <option value="Part Time">{tx("Part Time")}</option>
+                  <option value="Internship">{tx("Internship")}</option>
+                  <option value="Contract">{tx("Contract")}</option>
+                  <option value="Temporary">{tx("Temporary")}</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Work Mode</label>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">{tx("Work Mode")}</label>
                 <select
                   value={workMode}
                   onChange={e => setWorkMode(e.target.value as any)}
                   className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white"
                 >
-                  <option value="Office">Office / On-site</option>
-                  <option value="Hybrid">Hybrid</option>
-                  <option value="Remote">Remote</option>
+                  <option value="Office">{tx("Office / On-site")}</option>
+                  <option value="Hybrid">{tx("Hybrid")}</option>
+                  <option value="Remote">{tx("Remote")}</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">District *</label>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">{tx("District *")}</label>
                 <select
                   value={district}
                   onChange={e => setDistrict(e.target.value)}
@@ -720,12 +697,12 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">City / MIDC Area</label>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">{tx("City / MIDC Area")}</label>
                 <input
                   type="text"
                   value={city}
                   onChange={e => setCity(e.target.value)}
-                  placeholder="e.g. Chakan / Shiroli"
+                  placeholder={tx("e.g. Chakan / Shiroli")}
                   className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
                 />
               </div>
@@ -734,31 +711,27 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
             {/* Auto-Expiry Duration (15-30 Days) */}
             <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Listing Auto-Expiry Window (15–30 Days) *
-                </label>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">{tx("Listing Auto-Expiry Window (15–30 Days) *")}</label>
                 <select
                   value={validityDays}
                   onChange={e => handleValidityChange(Number(e.target.value))}
                   className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white"
                 >
-                  <option value={15}>15 Days (Auto-expires after 15 days)</option>
-                  <option value={21}>21 Days (Auto-expires after 21 days)</option>
-                  <option value={30}>30 Days (Maximum allowed window)</option>
+                  <option value={15}>{tx("15 Days (Auto-expires after 15 days)")}</option>
+                  <option value={21}>{tx("21 Days (Auto-expires after 21 days)")}</option>
+                  <option value={30}>{tx("30 Days (Maximum allowed window)")}</option>
                 </select>
               </div>
               <div className="text-[11px] text-slate-600">
-                <p className="font-semibold text-slate-800">Auto-Close Date: {applicationDeadline}</p>
-                <p>Vacancies automatically close after 15–30 days so candidates only view active openings.</p>
+                <p className="font-semibold text-slate-800">{tx("Auto-Close Date:")}{' '}{applicationDeadline}</p>
+                <p>{tx("Vacancies automatically close after 15–30 days so candidates only view active openings.")}</p>
               </div>
             </div>
 
             {/* Street Address & Direct Contact Info */}
             <div className="space-y-3 pt-3 border-t border-slate-100">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Work Location / Office Address (Shown on Job Card) *
-                </label>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">{tx("Work Location / Office Address (Shown on Job Card) *")}</label>
                 <div className="relative">
                   <MapPin className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
@@ -772,20 +745,16 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
                         if (firstPart) setCity(firstPart);
                       }
                     }}
-                    placeholder="e.g. Vathar Taraf vadgaon / Plot 42, Shiroli MIDC"
+                    placeholder={tx("e.g. Vathar Taraf vadgaon / Plot 42, Shiroli MIDC")}
                     className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-600"
                   />
                 </div>
-                <p className="text-[11px] text-slate-500 mt-0.5">
-                  This work address will be shown directly on the job vacancy card.
-                </p>
+                <p className="text-[11px] text-slate-500 mt-0.5">{tx("This work address will be shown directly on the job vacancy card.")}</p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Recruiter Contact Phone Number *
-                  </label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">{tx("Recruiter Contact Phone Number *")}</label>
                   <div className="relative">
                     <Phone className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
@@ -800,9 +769,7 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Recruiter Contact Email ID *
-                  </label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">{tx("Recruiter Contact Email ID *")}</label>
                   <div className="relative">
                     <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
@@ -810,7 +777,7 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
                       required
                       value={contactEmail}
                       onChange={e => setContactEmail(e.target.value)}
-                      placeholder="e.g. hr@company.com"
+                      placeholder={tx("e.g. hr@company.com")}
                       className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-600"
                     />
                   </div>
@@ -820,16 +787,14 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
               {/* Contact preference: Chat with HR is always on; phone/WhatsApp optional */}
               <div className="rounded-2xl border border-line p-3.5 flex items-start justify-between gap-4">
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-ink">Show my phone &amp; WhatsApp to candidates</p>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Candidates can always message you through Chat with HR. Turn this off to receive messages only in your dashboard.
-                  </p>
+                  <p className="text-sm font-medium text-ink">{tx("Show my phone & WhatsApp to candidates")}</p>
+                  <p className="text-xs text-slate-500 mt-0.5">{tx("Candidates can always message you through Chat with HR. Turn this off to receive messages only in your dashboard.")}</p>
                 </div>
                 <button
                   type="button"
                   role="switch"
                   aria-checked={showContactNumber}
-                  aria-label="Show phone and WhatsApp to candidates"
+                  aria-label={tx("Show phone and WhatsApp to candidates")}
                   onClick={() => setShowContactNumber(v => !v)}
                   className={`relative shrink-0 w-12 h-7 rounded-full transition-colors cursor-pointer ${showContactNumber ? 'bg-blue-600' : 'bg-slate-300'}`}
                 >
@@ -844,8 +809,7 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
               <div className="p-2.5 bg-blue-50/70 border border-blue-100 rounded-lg flex items-center gap-2 text-[11px] text-blue-800">
                 <Lock className="w-3.5 h-3.5 shrink-0 text-blue-600" />
                 <span>
-                  <strong>Privacy Shield:</strong> Your direct phone, email, and exact street address are hidden from public scrapers and only revealed to registered job seekers who sign in.
-                </span>
+                  <strong>{tx("Privacy Shield:")}</strong>{' '}{tx("Your direct phone, email, and exact street address are hidden from public scrapers and only revealed to registered job seekers who sign in.")}</span>
               </div>
             </div>
           </form>
@@ -853,17 +817,13 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
 
         {/* Footer */}
         <div className="px-4 sm:px-6 pt-3.5 pb-[calc(0.875rem+env(safe-area-inset-bottom))] sm:py-4 border-t border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 shrink-0">
-          <div className="text-xs text-slate-500 text-center sm:text-left">
-            Deducts <strong>1 Credit</strong> upon submission.
-          </div>
+          <div className="text-xs text-slate-500 text-center sm:text-left">{tx("Deducts")}{' '}<strong>{tx("1 Credit")}</strong>{' '}{tx("upon submission.")}</div>
           <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-2">
             <button
               type="button"
               onClick={onClose}
               className="px-4 min-h-[44px] sm:min-h-[38px] border border-slate-200 text-xs font-semibold rounded-xl text-slate-600 hover:bg-slate-100 whitespace-nowrap"
-            >
-              Cancel
-            </button>
+            >{tx("Cancel")}</button>
             <button
               type="submit"
               form="post-job-form"
@@ -871,7 +831,7 @@ export const PostJobModal: React.FC<PostJobModalProps> = ({
               className="px-6 min-h-[44px] sm:min-h-[38px] bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
             >
               <Briefcase className="w-3.5 h-3.5 shrink-0" />
-              <span>{isSubmitting ? 'Posting...' : 'Post Job (1 Credit)'}</span>
+              <span>{isSubmitting ? tx("Posting...") : tx("Post Job (1 Credit)")}</span>
             </button>
           </div>
         </div>

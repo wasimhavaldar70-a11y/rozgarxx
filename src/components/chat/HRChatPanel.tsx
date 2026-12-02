@@ -1,5 +1,6 @@
 'use client';
 
+import { tx } from '../../i18n/tx';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   MessageSquare,
@@ -247,10 +248,8 @@ export const HRChatPanel: React.FC<HRChatPanelProps> = ({
         <div className="w-16 h-16 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mx-auto">
           <Lock className="w-8 h-8" />
         </div>
-        <h3 className="text-xl font-semibold text-slate-900">HR chat is not available for this account</h3>
-        <p className="text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
-          Please complete your job seeker profile, or contact support if your account has been suspended.
-        </p>
+        <h3 className="text-xl font-semibold text-slate-900">{tx("HR chat is not available for this account")}</h3>
+        <p className="text-sm text-slate-600 max-w-md mx-auto leading-relaxed">{tx("Please complete your job seeker profile, or contact support if your account has been suspended.")}</p>
       </div>
     );
   }
@@ -353,7 +352,7 @@ export const HRChatPanel: React.FC<HRChatPanelProps> = ({
             <div className="flex items-center justify-between gap-2">
               <h3 className="font-semibold text-slate-900 flex items-center gap-2 text-sm">
                 <MessageSquare className="w-4 h-4 text-indigo-600" />
-                {viewerRole === 'candidate' ? 'Company HR Inbox' : 'Candidate Messages'}
+                {viewerRole === 'candidate' ? tx("Company HR Inbox") : tx("Candidate Messages")}
               </h3>
               {viewerRole === 'candidate' && uuidJobs.length > 0 && (
                 <button
@@ -361,8 +360,7 @@ export const HRChatPanel: React.FC<HRChatPanelProps> = ({
                   onClick={() => setShowNewChatPicker(!showNewChatPicker)}
                   className="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-xs flex items-center gap-1 cursor-pointer"
                 >
-                  <Plus className="w-3.5 h-3.5" /> New HR Chat
-                </button>
+                  <Plus className="w-3.5 h-3.5" />{' '}{tx("New HR Chat")}</button>
               )}
             </div>
             <div className="relative">
@@ -371,14 +369,14 @@ export const HRChatPanel: React.FC<HRChatPanelProps> = ({
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder={viewerRole === 'candidate' ? 'Search company or job...' : 'Search student or job...'}
+                placeholder={viewerRole === 'candidate' ? tx("Search company or job...") : tx("Search student or job...")}
                 className="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500 outline-none"
               />
             </div>
 
             {showNewChatPicker && viewerRole === 'candidate' && (
               <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-2.5 space-y-1.5 max-h-48 overflow-y-auto">
-                <p className="text-[11px] font-semibold text-indigo-900 px-1">Select a verified hiring job:</p>
+                <p className="text-[11px] font-semibold text-indigo-900 px-1">{tx("Select a verified hiring job:")}</p>
                 {uuidJobs.map((job) => (
                   <button
                     key={job.id}
@@ -389,7 +387,7 @@ export const HRChatPanel: React.FC<HRChatPanelProps> = ({
                   >
                     <div className="min-w-0">
                       <p className="font-semibold text-slate-900 truncate">{job.companyName}</p>
-                      <p className="text-[11px] text-slate-500 truncate">{job.title}</p>
+                      <p className="text-[11px] text-slate-500 truncate">{tx(job.title)}</p>
                     </div>
                     {startingConvId === job.id ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin text-indigo-600 shrink-0" />
@@ -405,16 +403,15 @@ export const HRChatPanel: React.FC<HRChatPanelProps> = ({
           <div className="flex-1 overflow-y-auto divide-y divide-slate-100">
             {loadingConvs ? (
               <div className="p-8 text-center text-xs text-slate-500 flex flex-col items-center gap-2">
-                <Loader2 className="w-5 h-5 animate-spin text-indigo-600" /> Loading chats...
-              </div>
+                <Loader2 className="w-5 h-5 animate-spin text-indigo-600" />{' '}{tx("Loading chats...")}</div>
             ) : filteredConvs.length === 0 ? (
               <div className="p-8 text-center space-y-2">
                 <MessageSquare className="w-8 h-8 text-slate-300 mx-auto" />
-                <p className="text-xs font-semibold text-slate-700">No conversations yet</p>
+                <p className="text-xs font-semibold text-slate-700">{tx("No conversations yet")}</p>
                 <p className="text-[11px] text-slate-500">
                   {viewerRole === 'candidate'
-                    ? 'Open any job posting and click "Chat with HR" or click "New HR Chat" above.'
-                    : 'Paid candidates messaging your HR team will appear here in real time.'}
+                    ? tx("Open any job posting and click \"Chat with HR\" or click \"New HR Chat\" above.")
+                    : tx("Paid candidates messaging your HR team will appear here in real time.")}
                 </p>
               </div>
             ) : (
@@ -459,7 +456,7 @@ export const HRChatPanel: React.FC<HRChatPanelProps> = ({
                         </p>
                       )}
                       <p className="text-[11px] text-slate-500 truncate mt-0.5">
-                        {conv.lastMessagePreview || 'Conversation started'}
+                        {conv.lastMessagePreview || tx("Conversation started")}
                       </p>
                     </div>
                   </button>
@@ -484,7 +481,7 @@ export const HRChatPanel: React.FC<HRChatPanelProps> = ({
                     type="button"
                     onClick={() => setMobileShowThread(false)}
                     className="lg:hidden p-1.5 rounded-lg hover:bg-slate-200 text-slate-600 cursor-pointer"
-                    aria-label="Back to conversations"
+                    aria-label={tx("Back to conversations")}
                   >
                     <ArrowLeft className="w-4 h-4" />
                   </button>
@@ -513,8 +510,7 @@ export const HRChatPanel: React.FC<HRChatPanelProps> = ({
                     rel="noopener noreferrer"
                     className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 shrink-0 transition-colors"
                   >
-                    <Phone className="w-3.5 h-3.5" /> WhatsApp HR
-                  </a>
+                    <Phone className="w-3.5 h-3.5" />{' '}{tx("WhatsApp HR")}</a>
                 )}
               </div>
 
@@ -522,14 +518,11 @@ export const HRChatPanel: React.FC<HRChatPanelProps> = ({
               <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/40 min-h-[340px]">
                 {loadingMsgs && messages.length === 0 ? (
                   <div className="h-full flex items-center justify-center text-xs text-slate-500 gap-2">
-                    <Loader2 className="w-4 h-4 animate-spin text-indigo-600" /> Loading messages...
-                  </div>
+                    <Loader2 className="w-4 h-4 animate-spin text-indigo-600" />{' '}{tx("Loading messages...")}</div>
                 ) : messages.length === 0 ? (
                   <div className="h-full flex flex-col items-center justify-center text-center p-6 text-slate-500">
-                    <p className="text-sm font-semibold text-slate-700">Say hello to start the conversation!</p>
-                    <p className="text-xs text-slate-500 mt-1">
-                      Messages are delivered in real time and private to authorized participants.
-                    </p>
+                    <p className="text-sm font-semibold text-slate-700">{tx("Say hello to start the conversation!")}</p>
+                    <p className="text-xs text-slate-500 mt-1">{tx("Messages are delivered in real time and private to authorized participants.")}</p>
                   </div>
                 ) : (
                   messages.map((msg) => {
@@ -550,7 +543,7 @@ export const HRChatPanel: React.FC<HRChatPanelProps> = ({
                           {!isMine && msg.senderName && (
                             <p className="text-[10px] font-semibold text-indigo-600 mb-0.5">{msg.senderName}</p>
                           )}
-                          <p className="whitespace-pre-wrap break-words leading-relaxed text-[13px]">{msg.body}</p>
+                          <p className="whitespace-pre-wrap break-words leading-relaxed text-[13px]">{tx(msg.body)}</p>
                           <div
                             className={`mt-1 flex items-center justify-end gap-1 text-[10px] ${
                               isMine ? 'text-indigo-200' : 'text-slate-400'
@@ -559,9 +552,9 @@ export const HRChatPanel: React.FC<HRChatPanelProps> = ({
                             <span>{timeStr}</span>
                             {isMine &&
                               (msg.isRead ? (
-                                <CheckCheck className="w-3.5 h-3.5 text-emerald-300" aria-label="Read" />
+                                <CheckCheck className="w-3.5 h-3.5 text-emerald-300" aria-label={tx("Read")} />
                               ) : (
-                                <Check className="w-3.5 h-3.5" aria-label="Sent" />
+                                <Check className="w-3.5 h-3.5" aria-label={tx("Sent")} />
                               ))}
                           </div>
                         </div>
@@ -584,7 +577,7 @@ export const HRChatPanel: React.FC<HRChatPanelProps> = ({
                   type="text"
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
-                  placeholder="Type your message to HR..."
+                  placeholder={tx("Type your message to HR...")}
                   maxLength={2000}
                   className="flex-1 px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none"
                 />
@@ -594,17 +587,15 @@ export const HRChatPanel: React.FC<HRChatPanelProps> = ({
                   className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-semibold text-sm flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-                  <span className="hidden sm:inline">Send</span>
+                  <span className="hidden sm:inline">{tx("Send")}</span>
                 </button>
               </form>
             </>
           ) : (
             <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-slate-500">
               <MessageSquare className="w-10 h-10 text-slate-300 mb-3" />
-              <p className="text-sm font-semibold text-slate-700">Select a conversation to start messaging</p>
-              <p className="text-xs text-slate-500 mt-1 max-w-sm">
-                Discuss job openings, interview timings, and role expectations directly with verified HR teams.
-              </p>
+              <p className="text-sm font-semibold text-slate-700">{tx("Select a conversation to start messaging")}</p>
+              <p className="text-xs text-slate-500 mt-1 max-w-sm">{tx("Discuss job openings, interview timings, and role expectations directly with verified HR teams.")}</p>
             </div>
           )}
         </div>

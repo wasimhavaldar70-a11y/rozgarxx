@@ -1,5 +1,6 @@
 'use client';
 
+import { tx } from '../../i18n/tx';
 import React, { useEffect, useRef } from 'react';
 import { X, Menu, LogOut, ChevronDown } from 'lucide-react';
 
@@ -185,10 +186,10 @@ export const DashboardMobileNav: React.FC<DashboardMobileNavProps> = ({
                 <Menu className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <span className="block text-[11px] text-slate-400">Menu</span>
+                <span className="block text-[11px] text-slate-400">{tx("Menu")}</span>
                 <span className="flex items-center gap-1.5 text-sm font-semibold text-ink truncate">
                   {ActiveIcon && <ActiveIcon className="w-3.5 h-3.5 text-slate-500 shrink-0" />}
-                  <span className="truncate">{activeItem?.label}</span>
+                  <span className="truncate">{tx(activeItem?.label)}</span>
                 </span>
               </div>
             </div>
@@ -211,7 +212,7 @@ export const DashboardMobileNav: React.FC<DashboardMobileNavProps> = ({
                 }`}
               >
                 <Icon className="w-3.5 h-3.5 shrink-0" />
-                <span>{link.label}</span>
+                <span>{tx(link.label)}</span>
                 {link.badge !== undefined && link.badge !== '' && (
                   <span
                     className={`min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-semibold tabular-nums flex items-center justify-center ${
@@ -246,7 +247,7 @@ export const DashboardMobileNav: React.FC<DashboardMobileNavProps> = ({
               className="w-full min-h-[44px] px-3.5 text-sm font-semibold text-red-600 hover:bg-red-50 rounded-xl flex items-center gap-2.5 cursor-pointer"
             >
               <LogOut className="w-4 h-4 text-red-500 shrink-0" />
-              <span>Sign Out</span>
+              <span>{tx("Sign Out")}</span>
             </button>
           ) : undefined
         }
@@ -271,7 +272,7 @@ export const DashboardMobileNav: React.FC<DashboardMobileNavProps> = ({
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
-                <span className="flex-1 truncate">{link.label}</span>
+                <span className="flex-1 truncate">{tx(link.label)}</span>
                 {link.badge !== undefined && link.badge !== '' && (
                   <span
                     className={`min-w-[22px] h-[22px] px-1.5 rounded-full text-[11px] font-semibold tabular-nums flex items-center justify-center ${

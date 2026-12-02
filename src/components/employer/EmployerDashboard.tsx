@@ -1,5 +1,6 @@
 'use client';
 
+import { tx, txf } from '../../i18n/tx';
 import React, { useState, useEffect } from 'react';
 import { CountUp, TabPanel } from '../common/Motion';
 import { DashboardHero, HeroBadge, DashboardSidebar, StatCard, HiringAnalytics } from '../common/DashboardUI';
@@ -341,23 +342,23 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
 
   const countBadge = (n: number) => (n > 0 ? n : undefined);
   const sidebarLinks = [
-    { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-    { id: 'company', label: 'Company profile & KYC', icon: Building, group: 'Set up' },
-    { id: 'jobs', label: 'Manage jobs', icon: Briefcase, group: 'Hiring', badge: countBadge(jobs.length) },
-    { id: 'applications', label: 'Applications', icon: Users, group: 'Hiring', badge: countBadge(totalApps) },
+    { id: 'overview', label: tx("Overview"), icon: LayoutDashboard },
+    { id: 'company', label: tx("Company profile & KYC"), icon: Building, group: 'Set up' },
+    { id: 'jobs', label: tx("Manage jobs"), icon: Briefcase, group: 'Hiring', badge: countBadge(jobs.length) },
+    { id: 'applications', label: tx("Applications"), icon: Users, group: 'Hiring', badge: countBadge(totalApps) },
     {
       id: 'messages',
-      label: 'Candidate messages',
+      label: tx("Candidate messages"),
       icon: MessageSquare,
       group: 'Hiring',
       badge: countBadge(chatUnreadCount),
       badgeAlert: chatUnreadCount > 0
     },
-    { id: 'smart-talent-pool', label: 'Smart talent pool', icon: Sparkles, group: 'Find talent' },
-    { id: 'candidate-search', label: 'Candidate search', icon: Search, group: 'Find talent' },
-    { id: 'plans', label: 'Plans & credits', icon: CreditCard, group: 'Billing' },
-    { id: 'payments', label: 'Payments & invoices', icon: Receipt, group: 'Billing' },
-    { id: 'settings', label: 'Account settings', icon: Settings, group: 'Account' }
+    { id: 'smart-talent-pool', label: tx("Smart talent pool"), icon: Sparkles, group: 'Find talent' },
+    { id: 'candidate-search', label: tx("Candidate search"), icon: Search, group: 'Find talent' },
+    { id: 'plans', label: tx("Plans & credits"), icon: CreditCard, group: 'Billing' },
+    { id: 'payments', label: tx("Payments & invoices"), icon: Receipt, group: 'Billing' },
+    { id: 'settings', label: tx("Account settings"), icon: Settings, group: 'Account' }
   ];
 
   return (
@@ -374,26 +375,25 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
               )}
             </div>
           }
-          eyebrow="Employer workspace"
-          title={<span className="font-semibold">{company?.name || 'Your company'}</span>}
+          eyebrow={tx("Employer workspace")}
+          title={<span className="font-semibold">{company?.name || tx("Your company")}</span>}
           subtitle={
             <>
               <MapPin className="w-4 h-4 shrink-0" />
-              <span className="truncate">{company?.district ? `${company.district}, Maharashtra` : 'Maharashtra'}</span>
+              <span className="truncate">{company?.district ? `${company.district}, Maharashtra` : tx("Maharashtra")}</span>
             </>
           }
           badges={
             <>
               {company?.verificationStatus === 'Verified' ? (
-                <HeroBadge tone="good" icon={<CheckCircle className="w-3.5 h-3.5" />}>KYC verified</HeroBadge>
+                <HeroBadge tone="good" icon={<CheckCircle className="w-3.5 h-3.5" />}>{tx("KYC verified")}</HeroBadge>
               ) : (
                 <HeroBadge tone="warn" icon={<AlertCircle className="w-3.5 h-3.5" />}>
                   KYC {(company?.verificationStatus || 'Pending').toLowerCase()}
                 </HeroBadge>
               )}
               <HeroBadge icon={<CreditCard className="w-3.5 h-3.5" />}>
-                {subscription?.planName || 'Free plan'} · {subscription?.remainingCredits ?? 0} credits
-              </HeroBadge>
+                {subscription?.planName || tx("Free plan")} · {subscription?.remainingCredits ?? 0}{' '}{tx("credits")}</HeroBadge>
             </>
           }
           aside={
@@ -403,16 +403,12 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                 onClick={() => setPostJobOpen(true)}
                 className="px-5 min-h-[46px] rounded-full bg-white text-ink hover:bg-slate-100 font-medium text-sm transition-colors flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
               >
-                <PlusCircle className="w-4 h-4" />
-                Post a job
-              </button>
+                <PlusCircle className="w-4 h-4" />{tx("Post a job")}</button>
               <button
                 type="button"
                 onClick={() => setSubModalOpen(true)}
                 className="px-5 min-h-[46px] rounded-full border border-white/25 text-white hover:bg-white/10 font-medium text-sm transition-colors whitespace-nowrap cursor-pointer"
-              >
-                Plans
-              </button>
+              >{tx("Plans")}</button>
             </div>
           }
         />
@@ -421,7 +417,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
         <DashboardMobileNav
           drawerOpen={mobileDrawerOpen}
           onDrawerOpenChange={setMobileDrawerOpen}
-          drawerTitle="Employer Menu"
+          drawerTitle={tx("Employer Menu")}
           drawerSubtitle={company?.name || user?.email}
           links={sidebarLinks}
           activeTab={activeTab}
@@ -433,7 +429,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           {/* Desktop sidebar (1024px+) */}
           <DashboardSidebar
-            title="Hiring workspace"
+            title={tx("Hiring workspace")}
             links={sidebarLinks}
             activeTab={String(activeTab)}
             onSelect={switchTab}
@@ -448,12 +444,12 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
               <div className="space-y-6">
                 {/* Overview metrics */}
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                  <StatCard index={0} label="Jobs posted" value={Number(jobs.length) || 0} hint="All vacancies" icon={Briefcase} tone="ink" />
-                  <StatCard index={1} label="Live now" value={Number(activeJobs.length) || 0} hint="Visible to candidates" icon={Play} tone="blue" />
-                  <StatCard index={2} label="Applications" value={Number(totalApps) || 0} hint="Resumes received" icon={FileText} tone="amber" />
-                  <StatCard index={3} label="Shortlisted" value={Number(shortlistedCount) || 0} hint="Candidates approved" icon={CheckCircle2} tone="emerald" />
-                  <StatCard index={4} label="Interviews" value={Number(interviewsCount) || 0} hint="Scheduled" icon={Calendar} tone="rose" />
-                  <StatCard index={5} label="Credits left" value={Number(subscription?.remainingCredits ?? 0)} hint={subscription?.planName || 'Free plan'} icon={CreditCard} tone="blue" />
+                  <StatCard index={0} label={tx("Jobs posted")} value={Number(jobs.length) || 0} hint={tx("All vacancies")} icon={Briefcase} tone="ink" />
+                  <StatCard index={1} label={tx("Live now")} value={Number(activeJobs.length) || 0} hint={tx("Visible to candidates")} icon={Play} tone="blue" />
+                  <StatCard index={2} label={tx("Applications")} value={Number(totalApps) || 0} hint={tx("Resumes received")} icon={FileText} tone="amber" />
+                  <StatCard index={3} label={tx("Shortlisted")} value={Number(shortlistedCount) || 0} hint={tx("Candidates approved")} icon={CheckCircle2} tone="emerald" />
+                  <StatCard index={4} label={tx("Interviews")} value={Number(interviewsCount) || 0} hint={tx("Scheduled")} icon={Calendar} tone="rose" />
+                  <StatCard index={5} label={tx("Credits left")} value={Number(subscription?.remainingCredits ?? 0)} hint={subscription?.planName || 'Free plan'} icon={CreditCard} tone="blue" />
                 </div>
 
                 {/* Hiring analytics */}
@@ -462,21 +458,16 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                 {/* Recent Applications Quick Review */}
                 <div className="bg-white p-5 rounded-[22px] border border-line">
                   <div className="flex items-center justify-between pb-3 border-b border-line mb-4">
-                    <h3 className="font-semibold text-ink text-base">
-                      Recent Candidate Applications
-                    </h3>
+                    <h3 className="font-semibold text-ink text-base">{tx("Recent Candidate Applications")}</h3>
                     <button
                       onClick={() => setActiveTab('applications')}
                       className="text-xs text-blue-600 font-semibold hover:underline"
-                    >
-                      Manage All ({totalApps})
+                    >{tx("Manage All (")}{totalApps})
                     </button>
                   </div>
 
                   {applications.length === 0 ? (
-                    <div className="p-8 text-center text-slate-400 text-xs">
-                      No applications received yet. Vacancies are promoted across Maharashtra.
-                    </div>
+                    <div className="p-8 text-center text-slate-400 text-xs">{tx("No applications received yet. Vacancies are promoted across Maharashtra.")}</div>
                   ) : (
                     <div className="space-y-3">
                       {applications.slice(0, 3).map(app => (
@@ -489,9 +480,8 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                               <h4 className="font-semibold text-slate-900 text-sm">{app.candidateName}</h4>
                               <span className="text-xs text-slate-400">• {app.candidateDistrict}</span>
                             </div>
-                            <p className="text-xs text-slate-600 mt-0.5">Applied for: {app.jobTitle}</p>
-                            <span className="text-[11px] text-slate-400">
-                              Exp: {app.candidateExperienceYears} yrs • Skills: {app.candidateSkills.slice(0, 3).join(', ')}
+                            <p className="text-xs text-slate-600 mt-0.5">{tx("Applied for:")}{' '}{app.jobTitle}</p>
+                            <span className="text-[11px] text-slate-400">{tx("Exp:")}{' '}{app.candidateExperienceYears}{' '}{tx("yrs • Skills:")}{' '}{app.candidateSkills.slice(0, 3).join(', ')}
                             </span>
                           </div>
 
@@ -510,9 +500,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                             <button
                               onClick={() => setActiveTab('applications')}
                               className="px-3 py-1.5 bg-white border border-slate-200 text-xs font-semibold rounded-lg hover:bg-slate-100 text-slate-700"
-                            >
-                              Review Candidate
-                            </button>
+                            >{tx("Review Candidate")}</button>
                           </div>
                         </div>
                       ))}
@@ -527,26 +515,21 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
               <div className="bg-white p-5 rounded-[22px] border border-line space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b border-line">
                   <div>
-                    <h3 className="font-semibold text-ink text-base">
-                      Job Vacancies ({jobs.length})
+                    <h3 className="font-semibold text-ink text-base">{tx("Job Vacancies (")}{jobs.length})
                     </h3>
-                    <p className="text-xs text-slate-500">
-                      Manage, pause, renew, or promote your active openings.
-                    </p>
+                    <p className="text-xs text-slate-500">{tx("Manage, pause, renew, or promote your active openings.")}</p>
                   </div>
                   <button
                     onClick={() => setPostJobOpen(true)}
                     className="px-3.5 py-2 bg-blue-600 text-white font-semibold text-xs rounded-xl shadow-xs hover:bg-blue-700 flex items-center gap-1.5"
                   >
                     <PlusCircle className="w-4 h-4" />
-                    <span>Post Job</span>
+                    <span>{tx("Post Job")}</span>
                   </button>
                 </div>
 
                 {jobs.length === 0 ? (
-                  <div className="p-12 text-center text-slate-400 text-xs">
-                    No jobs posted yet. Click "Post Job" above to create your first vacancy.
-                  </div>
+                  <div className="p-12 text-center text-slate-400 text-xs">{tx("No jobs posted yet. Click \"Post Job\" above to create your first vacancy.")}</div>
                 ) : (
                   <div className="space-y-4">
                     {jobs.map(job => (
@@ -557,7 +540,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                           <div>
                             <div className="flex items-center gap-2 flex-wrap">
-                              <h4 className="font-semibold text-slate-900 text-base">{job.title}</h4>
+                              <h4 className="font-semibold text-slate-900 text-base">{tx(job.title)}</h4>
                               <span
                                 className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase ${
                                   job.status === 'approved'
@@ -569,14 +552,12 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                                     : 'bg-red-100 text-red-800'
                                 }`}
                               >
-                                {job.status === 'pending' ? 'Pending Admin Review' : job.status}
+                                {job.status === 'pending' ? tx("Pending Admin Review") : job.status}
                               </span>
 
                               {job.isFeatured && (
                                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-semibold">
-                                  <Sparkles className="w-3 h-3 text-amber-600" />
-                                  Featured
-                                </span>
+                                  <Sparkles className="w-3 h-3 text-amber-600" />{tx("Featured")}</span>
                               )}
                             </div>
 
@@ -588,8 +569,8 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                             <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
                               <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium text-[11px]">
                                 {job.experienceMinYears === 0
-                                  ? 'Fresher Eligible'
-                                  : `${job.experienceMinYears}–${job.experienceMaxYears} yrs exp`}
+                                  ? tx("Fresher Eligible")
+                                  : txf('{a}–{b} yrs exp', { a: job.experienceMinYears, b: job.experienceMaxYears })}
                               </span>
                               {job.educationRequirement && (
                                 <span className="px-2 py-0.5 rounded bg-purple-50 text-purple-700 font-semibold border border-purple-200/60 text-[11px]">
@@ -600,7 +581,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
 
                             {job.requiredSkills && job.requiredSkills.length > 0 && (
                               <div className="mt-2 flex items-center gap-1.5 flex-wrap">
-                                <span className="text-[11px] font-semibold text-slate-600">Skills:</span>
+                                <span className="text-[11px] font-semibold text-slate-600">{tx("Skills:")}</span>
                                 {job.requiredSkills.map((skill, sIdx) => (
                                   <span
                                     key={sIdx}
@@ -620,7 +601,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                                 className="px-3 py-1.5 border border-slate-200 text-slate-700 font-semibold text-xs rounded-lg hover:bg-slate-100 flex items-center gap-1"
                               >
                                 <Pause className="w-3.5 h-3.5" />
-                                <span>Pause</span>
+                                <span>{tx("Pause")}</span>
                               </button>
                             )}
 
@@ -630,7 +611,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                                 className="px-3 py-1.5 border border-emerald-300 bg-emerald-50 text-emerald-800 font-semibold text-xs rounded-lg hover:bg-emerald-100 flex items-center gap-1"
                               >
                                 <Play className="w-3.5 h-3.5" />
-                                <span>Resume</span>
+                                <span>{tx("Resume")}</span>
                               </button>
                             )}
 
@@ -638,10 +619,10 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                               <button
                                 onClick={() => handleFeatureJob(job.id, 7, 199)}
                                 className="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white font-semibold text-xs rounded-lg shadow-xs flex items-center gap-1"
-                                title="Promote to top of search for 7 days"
+                                title={tx("Promote to top of search for 7 days")}
                               >
                                 <Sparkles className="w-3.5 h-3.5" />
-                                <span>Promote (₹199)</span>
+                                <span>{tx("Promote (₹199)")}</span>
                               </button>
                             )}
 
@@ -652,10 +633,10 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                                   setActiveTab('smart-talent-pool');
                                 }}
                                 className="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold text-xs rounded-lg border border-blue-200 flex items-center gap-1.5 transition-colors cursor-pointer"
-                                title="Discover AI-matched candidates for this vacancy"
+                                title={tx("Discover AI-matched candidates for this vacancy")}
                               >
                                 <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-                                <span>Smart Talent Pool</span>
+                                <span>{tx("Smart Talent Pool")}</span>
                               </button>
                             )}
                           </div>
@@ -663,9 +644,8 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
 
                         <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
                           <span>
-                            {job.viewCount || 0} Views • {job.applicationCount || 0} Applications Received
-                          </span>
-                          <span>Deadline: {job.applicationDeadline}</span>
+                            {job.viewCount || 0}{' '}{tx("Views •")}{' '}{job.applicationCount || 0}{' '}{tx("Applications Received")}</span>
+                          <span>{tx("Deadline:")}{' '}{job.applicationDeadline}</span>
                         </div>
                       </div>
                     ))}
@@ -679,19 +659,14 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
               <div className="bg-white p-5 rounded-[22px] border border-line space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b border-line">
                   <div>
-                    <h3 className="font-semibold text-ink text-base">
-                      Candidate Applications ({applications.length})
+                    <h3 className="font-semibold text-ink text-base">{tx("Candidate Applications (")}{applications.length})
                     </h3>
-                    <p className="text-xs text-slate-500">
-                      Screen applicants, inspect resumes, schedule interviews, and make job offers.
-                    </p>
+                    <p className="text-xs text-slate-500">{tx("Screen applicants, inspect resumes, schedule interviews, and make job offers.")}</p>
                   </div>
                 </div>
 
                 {applications.length === 0 ? (
-                  <div className="p-12 text-center text-slate-400 text-xs">
-                    No applications received yet.
-                  </div>
+                  <div className="p-12 text-center text-slate-400 text-xs">{tx("No applications received yet.")}</div>
                 ) : (
                   <div className="divide-y divide-slate-100">
                     {applications.map(app => (
@@ -717,8 +692,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                               </span>
                             </div>
 
-                            <p className="text-xs text-slate-600 mt-0.5">
-                              Applied for: <strong>{app.jobTitle}</strong> • {app.candidateDistrict}
+                            <p className="text-xs text-slate-600 mt-0.5">{tx("Applied for:")}{' '}<strong>{app.jobTitle}</strong> • {app.candidateDistrict}
                             </p>
 
                             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 mt-1">
@@ -730,7 +704,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                                 <Mail className="w-3 h-3 text-slate-400 shrink-0" />
                                 {app.candidateEmail}
                               </span>
-                              <span>Exp: {app.candidateExperienceYears} yrs</span>
+                              <span>{tx("Exp:")}{' '}{app.candidateExperienceYears}{' '}{tx("yrs")}</span>
                             </div>
                           </div>
 
@@ -739,44 +713,36 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                             <button
                               onClick={() => handleUpdateAppStatus(app.id, 'Shortlisted', 'Shortlisted by recruiter')}
                               className="px-2.5 py-1.5 text-xs font-semibold bg-emerald-50 text-emerald-800 hover:bg-emerald-100 rounded-lg border border-emerald-200"
-                            >
-                              Shortlist
-                            </button>
+                            >{tx("Shortlist")}</button>
                             <button
                               onClick={() => {
                                 setSelectedAppForInterview(app);
                               }}
                               className="px-2.5 py-1.5 text-xs font-semibold bg-purple-50 text-purple-800 hover:bg-purple-100 rounded-lg border border-purple-200"
-                            >
-                              Schedule Interview
-                            </button>
+                            >{tx("Schedule Interview")}</button>
                             <button
                               onClick={() => handleUpdateAppStatus(app.id, 'Selected', 'Candidate hired')}
                               className="px-2.5 py-1.5 text-xs font-semibold bg-blue-50 text-blue-800 hover:bg-blue-100 rounded-lg border border-blue-200"
-                            >
-                              Hire / Select
-                            </button>
+                            >{tx("Hire / Select")}</button>
                             <button
                               onClick={() => handleUpdateAppStatus(app.id, 'Rejected', 'Does not meet current requirements')}
                               className="px-2.5 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 rounded-lg"
-                            >
-                              Reject
-                            </button>
+                            >{tx("Reject")}</button>
                           </div>
                         </div>
 
                         {app.coverMessage && (
                           <div className="p-3 bg-slate-50 rounded-lg text-xs text-slate-600 border border-slate-100">
-                            <strong>Candidate Note:</strong> "{app.coverMessage}"
+                            <strong>{tx("Candidate Note:")}</strong> "{app.coverMessage}"
                           </div>
                         )}
 
                         <div className="flex items-center justify-between text-xs text-slate-400">
                           <span className="flex items-center gap-1.5">
                             <FileText className="w-3.5 h-3.5 text-blue-600" />
-                            <span>Resume: {app.resumeFileName || 'Resume.pdf'}</span>
+                            <span>{tx("Resume:")}{' '}{app.resumeFileName || tx("Resume.pdf")}</span>
                           </span>
-                          <span>Applied {new Date(app.createdAt).toLocaleDateString()}</span>
+                          <span>{tx("Applied")}{' '}{new Date(app.createdAt).toLocaleDateString()}</span>
                         </div>
                       </div>
                     ))}
@@ -794,19 +760,15 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                       <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center">
                         <Sparkles className="w-4 h-4" />
                       </div>
-                      <h3 className="font-semibold text-slate-900 text-base">
-                        Smart Talent Pool • AI Candidate Discovery
-                      </h3>
+                      <h3 className="font-semibold text-slate-900 text-base">{tx("Smart Talent Pool • AI Candidate Discovery")}</h3>
                     </div>
-                    <p className="text-xs text-slate-500 mt-1">
-                      Instantly matched candidates based on qualifications, skills, experience, and district without exposing private contact info.
-                    </p>
+                    <p className="text-xs text-slate-500 mt-1">{tx("Instantly matched candidates based on qualifications, skills, experience, and district without exposing private contact info.")}</p>
                   </div>
 
                   {/* Vacancy Selector */}
                   {jobs.length > 0 && (
                     <div className="flex flex-col sm:flex-row sm:items-center gap-2 shrink-0 min-w-0">
-                      <span className="text-xs font-semibold text-slate-600 shrink-0">Matching For:</span>
+                      <span className="text-xs font-semibold text-slate-600 shrink-0">{tx("Matching For:")}</span>
                       <select
                         value={selectedMatchingJobId}
                         onChange={e => setSelectedMatchingJobId(e.target.value)}
@@ -814,7 +776,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                       >
                         {jobs.map(j => (
                           <option key={j.id} value={j.id}>
-                            {j.title} ({j.district})
+                            {tx(j.title)} ({j.district})
                           </option>
                         ))}
                       </select>
@@ -833,8 +795,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                 <div className="p-3 bg-blue-50/70 border border-blue-200 rounded-xl flex items-center gap-2 text-xs text-blue-900">
                   <ShieldCheck className="w-4 h-4 text-blue-600 shrink-0" />
                   <span>
-                    <strong>Privacy-Safe Matching:</strong> Candidate personal contact info is masked. Send a direct job invitation — interested candidates will review and apply directly.
-                  </span>
+                    <strong>{tx("Privacy-Safe Matching:")}</strong>{' '}{tx("Candidate personal contact info is masked. Send a direct job invitation — interested candidates will review and apply directly.")}</span>
                 </div>
 
                 {/* Matched Candidates List */}
@@ -842,9 +803,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                   const currentJob = jobs.find(j => j.id === selectedMatchingJobId) || jobs[0];
                   if (!currentJob) {
                     return (
-                      <div className="text-center py-12 text-slate-500 text-xs">
-                        Please post a job vacancy first to view matched candidates in your Smart Talent Pool.
-                      </div>
+                      <div className="text-center py-12 text-slate-500 text-xs">{tx("Please post a job vacancy first to view matched candidates in your Smart Talent Pool.")}</div>
                     );
                   }
 
@@ -853,9 +812,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
 
                   if (matchedCandidates.length === 0) {
                     return (
-                      <div className="text-center py-12 text-slate-500 text-xs">
-                        No candidates currently match this vacancy's specific requirements.
-                      </div>
+                      <div className="text-center py-12 text-slate-500 text-xs">{tx("No candidates currently match this vacancy's specific requirements.")}</div>
                     );
                   }
 
@@ -881,19 +838,17 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                                   }`}
                                 >
                                   <Sparkles className="w-3 h-3" />
-                                  <span>{matchScore}% Match</span>
+                                  <span>{matchScore}{tx("% Match")}</span>
                                 </span>
                                 {hasBeenInvited && (
                                   <span className="inline-flex items-center gap-1 text-[10px] font-semibold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full">
-                                    <CheckCircle className="w-3 h-3 text-emerald-600" />
-                                    Invited
-                                  </span>
+                                    <CheckCircle className="w-3 h-3 text-emerald-600" />{tx("Invited")}</span>
                                 )}
                               </div>
 
                               <p className="text-xs text-slate-600">
-                                {cand.education?.highestQualification || 'Graduate'} • {cand.district}, Maharashtra •{' '}
-                                {cand.experience?.isFresher ? 'Fresher' : `${cand.experience?.totalExperienceYears} yrs exp`}
+                                {cand.education?.highestQualification || tx("Graduate")} • {cand.district}{tx(", Maharashtra •")}{' '}
+                                {cand.experience?.isFresher ? tx("Fresher") : txf('{n} yrs exp', { n: cand.experience?.totalExperienceYears ?? 0 })}
                               </p>
 
                               {/* Why it matched */}
@@ -918,7 +873,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                                 className="px-4 py-2 bg-slate-100 text-slate-500 font-semibold text-xs rounded-xl border border-slate-200 cursor-not-allowed flex items-center gap-1.5"
                               >
                                 <CheckCircle className="w-3.5 h-3.5 text-emerald-600" />
-                                <span>Invitation Sent</span>
+                                <span>{tx("Invitation Sent")}</span>
                               </button>
                             ) : (
                               <button
@@ -926,7 +881,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                                 className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-xl shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
                               >
                                 <Sparkles className="w-3.5 h-3.5" />
-                                <span>Send Job Invitation</span>
+                                <span>{tx("Send Job Invitation")}</span>
                               </button>
                             )}
                           </div>
@@ -942,34 +897,30 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
             {activeTab === 'candidate-search' && (
               <div className="bg-white p-5 rounded-[22px] border border-line space-y-4">
                 <div className="pb-3 border-b border-line">
-                  <h3 className="font-semibold text-ink text-base">
-                    Maharashtra Candidate Database Search
-                  </h3>
-                  <p className="text-xs text-slate-500">
-                    Discover local job seekers who have enabled employer discoverability across all 36 districts.
-                  </p>
+                  <h3 className="font-semibold text-ink text-base">{tx("Maharashtra Candidate Database Search")}</h3>
+                  <p className="text-xs text-slate-500">{tx("Discover local job seekers who have enabled employer discoverability across all 36 districts.")}</p>
                 </div>
 
                 {/* Filters */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">Skill Keyword</label>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">{tx("Skill Keyword")}</label>
                     <input
                       type="text"
                       value={candSkillFilter}
                       onChange={e => setCandSkillFilter(e.target.value)}
-                      placeholder="e.g. React, CNC, Tally, Java..."
+                      placeholder={tx("e.g. React, CNC, Tally, Java...")}
                       className="w-full px-3 py-2 text-xs border rounded-lg"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">District</label>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">{tx("District")}</label>
                     <select
                       value={candDistrictFilter}
                       onChange={e => setCandDistrictFilter(e.target.value)}
                       className="w-full px-3 py-2 text-xs border rounded-lg bg-white"
                     >
-                      <option value="All">All Maharashtra Districts</option>
+                      <option value="All">{tx("All Maharashtra Districts")}</option>
                       {MAHARASHTRA_DISTRICTS.map(d => (
                         <option key={d.id} value={d.name}>
                           {d.name}
@@ -987,18 +938,14 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                         <Lock className="w-4 h-4" />
                       </div>
                       <div>
-                        <span className="font-semibold block">Candidate Contact & Resume Shield Active</span>
-                        <p className="text-[11px] text-amber-800">
-                          Direct phone numbers, email addresses, and full ATS Resumes are reserved for Subscribed Employers.
-                        </p>
+                        <span className="font-semibold block">{tx("Candidate Contact & Resume Shield Active")}</span>
+                        <p className="text-[11px] text-amber-800">{tx("Direct phone numbers, email addresses, and full ATS Resumes are reserved for Subscribed Employers.")}</p>
                       </div>
                     </div>
                     <button
                       onClick={() => setSubModalOpen(true)}
                       className="px-3.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs rounded-lg shrink-0 shadow-xs transition-colors self-start sm:self-center"
-                    >
-                      Upgrade to Unlock
-                    </button>
+                    >{tx("Upgrade to Unlock")}</button>
                   </div>
                 )}
 
@@ -1018,19 +965,14 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                             <h4 className="font-semibold text-slate-900 text-sm">{cand.fullName}</h4>
                             {isSubscribedEmployer ? (
                               <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                                <ShieldCheck className="w-3 h-3 text-emerald-600" />
-                                Unlocked
-                              </span>
+                                <ShieldCheck className="w-3 h-3 text-emerald-600" />{tx("Unlocked")}</span>
                             ) : (
                               <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
-                                <Lock className="w-3 h-3 text-amber-600" />
-                                Contact Locked
-                              </span>
+                                <Lock className="w-3 h-3 text-amber-600" />{tx("Contact Locked")}</span>
                             )}
                           </div>
                           <p className="text-xs text-slate-600">
-                            {cand.education?.highestQualification || 'Graduate'} • {cand.district}, Maharashtra
-                          </p>
+                            {cand.education?.highestQualification || tx("Graduate")} • {cand.district}{tx(", Maharashtra")}</p>
 
                           {/* Contact Details (Subscribed vs Locked) */}
                           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-xs min-w-0">
@@ -1055,12 +997,12 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                               <div className="flex flex-wrap items-center gap-2 text-slate-400 text-xs">
                                 <span className="inline-flex items-center gap-1">
                                   <Phone className="w-3.5 h-3.5 text-slate-400" />
-                                  <span>+91 98XXX XXXXX</span>
+                                  <span>{tx("+91 98XXX XXXXX")}</span>
                                 </span>
                                 <span>•</span>
                                 <span className="inline-flex items-center gap-1">
                                   <Mail className="w-3.5 h-3.5 text-slate-400" />
-                                  <span>c***@email.com</span>
+                                  <span>{tx("c***@email.com")}</span>
                                 </span>
                               </div>
                             )}
@@ -1085,9 +1027,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                                 alert(`Candidate Direct Contact:\nName: ${cand.fullName}\nPhone: ${cand.mobile}\nEmail: ${cand.email}\nDistrict: ${cand.district}`)
                               }
                               className="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold text-xs rounded-lg border border-blue-200 transition-colors"
-                            >
-                              Contact Info
-                            </button>
+                            >{tx("Contact Info")}</button>
                             <button
                               onClick={() =>
                                 alert(`Downloading ATS Resume for ${cand.fullName} (${cand.resumeFileName || 'Resume.pdf'})`)
@@ -1095,7 +1035,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                               className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-lg shadow-2xs flex items-center gap-1 transition-colors"
                             >
                               <FileText className="w-3.5 h-3.5" />
-                              <span>Download Resume</span>
+                              <span>{tx("Download Resume")}</span>
                             </button>
                           </>
                         ) : (
@@ -1104,7 +1044,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                             className="px-3.5 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold text-xs rounded-xl shadow-xs flex items-center gap-1.5 transition-all"
                           >
                             <Lock className="w-3.5 h-3.5" />
-                            <span>Unlock Phone & Resume</span>
+                            <span>{tx("Unlock Phone & Resume")}</span>
                           </button>
                         )}
                       </div>
@@ -1119,34 +1059,30 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
               <div className="bg-white p-6 rounded-[22px] border border-line space-y-6">
                 <div className="flex items-center justify-between pb-3 border-b border-line">
                   <div>
-                    <h3 className="font-semibold text-slate-900 text-base">Subscription Plans & Balance</h3>
-                    <p className="text-xs text-slate-500">
-                      Manage employer job posting credits and active hiring packages.
-                    </p>
+                    <h3 className="font-semibold text-slate-900 text-base">{tx("Subscription Plans & Balance")}</h3>
+                    <p className="text-xs text-slate-500">{tx("Manage employer job posting credits and active hiring packages.")}</p>
                   </div>
                   <button
                     onClick={() => setSubModalOpen(true)}
                     className="px-4 py-2 bg-blue-600 text-white font-semibold text-xs rounded-xl shadow-xs hover:bg-blue-700"
-                  >
-                    Upgrade / Renew Plan
-                  </button>
+                  >{tx("Upgrade / Renew Plan")}</button>
                 </div>
 
                 <div className="p-5 bg-blue-50/80 rounded-2xl border border-blue-200 grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
-                    <span className="text-xs text-slate-500">Active Package:</span>
+                    <span className="text-xs text-slate-500">{tx("Active Package:")}</span>
                     <p className="text-xl font-semibold text-blue-900">{subscription?.planName}</p>
                   </div>
                   <div>
-                    <span className="text-xs text-slate-500">Remaining Job Credits:</span>
+                    <span className="text-xs text-slate-500">{tx("Remaining Job Credits:")}</span>
                     <p className="text-2xl font-semibold text-blue-700">{subscription?.remainingCredits ?? 0}</p>
                   </div>
                   <div>
-                    <span className="text-xs text-slate-500">Valid Until:</span>
+                    <span className="text-xs text-slate-500">{tx("Valid Until:")}</span>
                     <p className="text-sm font-semibold text-slate-800">
                       {subscription?.expiryDate
                         ? new Date(subscription.expiryDate).toLocaleDateString()
-                        : 'Unlimited'}
+                        : tx("Unlimited")}
                     </p>
                   </div>
                 </div>
@@ -1158,10 +1094,8 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
               <div className="bg-white p-6 rounded-[22px] border border-line space-y-6">
                 <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-line">
                   <div>
-                    <h3 className="font-semibold text-slate-900 text-base">Company Profile &amp; Mandatory KYC</h3>
-                    <p className="text-xs text-slate-500">
-                      To prevent fake vacancies, job posting is unlocked only after GSTIN, Udyam Registration, or Official Business Email KYC verification.
-                    </p>
+                    <h3 className="font-semibold text-slate-900 text-base">{tx("Company Profile & Mandatory KYC")}</h3>
+                    <p className="text-xs text-slate-500">{tx("To prevent fake vacancies, job posting is unlocked only after GSTIN, Udyam Registration, or Official Business Email KYC verification.")}</p>
                   </div>
                   <span
                     className={`px-3 py-1 rounded-full text-xs font-semibold ${
@@ -1169,8 +1103,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                         ? 'bg-emerald-100 text-emerald-800'
                         : 'bg-amber-100 text-amber-800'
                     }`}
-                  >
-                    KYC Status: {company.verificationStatus}
+                  >{tx("KYC Status:")}{' '}{company.verificationStatus}
                   </span>
                 </div>
 
@@ -1178,10 +1111,8 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                   <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2.5">
                     <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                     <div>
-                      <p className="font-semibold">Employer KYC Required Before Publishing Jobs</p>
-                      <p className="mt-0.5 text-amber-800">
-                        Enter a valid 15-digit GSTIN, Udyam Certificate number (UDYAM-XX-00-0000000), corporate HR email, or upload registration proof below.
-                      </p>
+                      <p className="font-semibold">{tx("Employer KYC Required Before Publishing Jobs")}</p>
+                      <p className="mt-0.5 text-amber-800">{tx("Enter a valid 15-digit GSTIN, Udyam Certificate number (UDYAM-XX-00-0000000), corporate HR email, or upload registration proof below.")}</p>
                     </div>
                   </div>
                 )}
@@ -1199,7 +1130,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                   <div>
-                    <label className="block text-slate-700 font-semibold mb-1">Company Name</label>
+                    <label className="block text-slate-700 font-semibold mb-1">{tx("Company Name")}</label>
                     <input
                       type="text"
                       value={company.name}
@@ -1208,7 +1139,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="block text-slate-700 font-semibold mb-1">Industry Sector</label>
+                    <label className="block text-slate-700 font-semibold mb-1">{tx("Industry Sector")}</label>
                     <input
                       type="text"
                       value={company.industry}
@@ -1217,7 +1148,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="block text-slate-700 font-semibold mb-1">Official HR / Business Email</label>
+                    <label className="block text-slate-700 font-semibold mb-1">{tx("Official HR / Business Email")}</label>
                     <input
                       type="email"
                       value={company.contactEmail}
@@ -1226,7 +1157,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="block text-slate-700 font-semibold mb-1">Contact Mobile</label>
+                    <label className="block text-slate-700 font-semibold mb-1">{tx("Contact Mobile")}</label>
                     <input
                       type="tel"
                       value={company.contactPhone}
@@ -1235,29 +1166,29 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="block text-slate-700 font-semibold mb-1">GSTIN (15-Digit Indian GST Number)</label>
+                    <label className="block text-slate-700 font-semibold mb-1">{tx("GSTIN (15-Digit Indian GST Number)")}</label>
                     <input
                       type="text"
                       value={gstNumber}
                       onChange={e => setGstNumber(e.target.value.toUpperCase())}
-                      placeholder="e.g. 27AABCA1234B1Z5"
+                      placeholder={tx("e.g. 27AABCA1234B1Z5")}
                       maxLength={15}
                       className="w-full p-2 border rounded-lg uppercase tabular-nums"
                     />
                   </div>
                   <div>
-                    <label className="block text-slate-700 font-semibold mb-1">Udyam / MSME Registration Number</label>
+                    <label className="block text-slate-700 font-semibold mb-1">{tx("Udyam / MSME Registration Number")}</label>
                     <input
                       type="text"
                       value={udyamNumber}
                       onChange={e => setUdyamNumber(e.target.value.toUpperCase())}
-                      placeholder="e.g. UDYAM-MH-15-0012345"
+                      placeholder={tx("e.g. UDYAM-MH-15-0012345")}
                       maxLength={25}
                       className="w-full p-2 border rounded-lg uppercase tabular-nums"
                     />
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="block text-slate-700 font-semibold mb-1">About Company</label>
+                    <label className="block text-slate-700 font-semibold mb-1">{tx("About Company")}</label>
                     <textarea
                       rows={3}
                       value={company.about}
@@ -1269,17 +1200,14 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
 
                 {/* Document Upload Section */}
                 <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
-                  <h4 className="text-xs font-semibold text-slate-900">
-                    Business Verification Document (GST Certificate / Udyam / Incorporation PDF or Image)
-                  </h4>
-                  <p className="text-[11px] text-slate-500">
-                    Stored File:{' '}
-                    <strong>{kycFile?.name || company.kycDocumentPath || company.verificationDocumentType || 'No file uploaded yet'}</strong>
+                  <h4 className="text-xs font-semibold text-slate-900">{tx("Business Verification Document (GST Certificate / Udyam / Incorporation PDF or Image)")}</h4>
+                  <p className="text-[11px] text-slate-500">{tx("Stored File:")}{' '}
+                    <strong>{kycFile?.name || company.kycDocumentPath || company.verificationDocumentType || tx("No file uploaded yet")}</strong>
                   </p>
                   <div className="flex flex-wrap items-center gap-2.5 pt-1">
                     <label className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold cursor-pointer hover:bg-slate-50">
                       <Upload className="w-3.5 h-3.5" />
-                      <span>Select Certificate (PDF / JPG / PNG)</span>
+                      <span>{tx("Select Certificate (PDF / JPG / PNG)")}</span>
                       <input
                         type="file"
                         accept=".pdf,.jpg,.jpeg,.png"
@@ -1303,7 +1231,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                     onClick={() => handleSubmitCompanyKyc()}
                     className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-semibold text-xs rounded-xl cursor-pointer"
                   >
-                    {kycSubmitting ? 'Submitting KYC...' : 'Submit / Update Company KYC'}
+                    {kycSubmitting ? tx("Submitting KYC...") : tx("Submit / Update Company KYC")}
                   </button>
                   <button
                     type="button"
@@ -1316,9 +1244,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                       handleSubmitCompanyKyc();
                     }}
                     className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-xl cursor-pointer"
-                  >
-                    Save Profile Changes
-                  </button>
+                  >{tx("Save Profile Changes")}</button>
                 </div>
               </div>
             )}
@@ -1327,8 +1253,8 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
             {activeTab === 'payments' && (
               <div className="bg-white p-6 rounded-[22px] border border-line space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b border-line">
-                  <h3 className="font-semibold text-slate-900 text-base">Payment History & Invoices</h3>
-                  <span className="text-xs text-slate-400">Secured with Razorpay Gateway</span>
+                  <h3 className="font-semibold text-slate-900 text-base">{tx("Payment History & Invoices")}</h3>
+                  <span className="text-xs text-slate-400">{tx("Secured with Razorpay Gateway")}</span>
                 </div>
 
                 <div className="space-y-3">
@@ -1339,8 +1265,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                     >
                       <div className="min-w-0">
                         <p className="font-semibold text-slate-900">{pay.planName}</p>
-                        <p className="text-slate-500 text-[11px] break-all">
-                          Order ID: {pay.orderId} • Method: {pay.paymentMethod}
+                        <p className="text-slate-500 text-[11px] break-all">{tx("Order ID:")}{' '}{pay.orderId}{' '}{tx("• Method:")}{' '}{pay.paymentMethod}
                         </p>
                         <p className="text-slate-400 text-[10px]">
                           {new Date(pay.createdAt).toLocaleDateString()}
@@ -1365,12 +1290,8 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                 <div className="bg-white p-4 sm:p-5 rounded-[22px] border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
                     <h2 className="text-base font-semibold text-slate-900 flex items-center gap-2">
-                      <MessageSquare className="w-4 h-4 text-indigo-600" />
-                      Real-Time Student &amp; Candidate Chat
-                    </h2>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                      Respond directly to verified, active candidates messaging about your open vacancies.
-                    </p>
+                      <MessageSquare className="w-4 h-4 text-indigo-600" />{tx("Real-Time Student & Candidate Chat")}</h2>
+                    <p className="text-xs text-slate-500 mt-0.5">{tx("Respond directly to verified, active candidates messaging about your open vacancies.")}</p>
                   </div>
                 </div>
                 <HRChatPanel
@@ -1385,29 +1306,25 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
             {activeTab === 'settings' && (
               <div className="bg-white p-6 rounded-[22px] border border-line space-y-6">
                 <div>
-                  <h2 className="text-lg font-semibold text-slate-900">Employer Account & Privacy Settings</h2>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Manage your company verification status, cookie consent preferences, and DPDP Act 2023 data rights.
-                  </p>
+                  <h2 className="text-lg font-semibold text-slate-900">{tx("Employer Account & Privacy Settings")}</h2>
+                  <p className="text-xs text-slate-500 mt-0.5">{tx("Manage your company verification status, cookie consent preferences, and DPDP Act 2023 data rights.")}</p>
                 </div>
 
                 <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                   <div>
-                    <span className="text-slate-500 block">Registered Account Email</span>
-                    <span className="font-semibold text-slate-900">{user?.email || company?.contactEmail || 'Not set'}</span>
+                    <span className="text-slate-500 block">{tx("Registered Account Email")}</span>
+                    <span className="font-semibold text-slate-900">{user?.email || company?.contactEmail || tx("Not set")}</span>
                   </div>
                   <div>
-                    <span className="text-slate-500 block">Employer Verification Status</span>
-                    <span className="font-semibold text-slate-900">{company?.verificationStatus || 'Pending'}</span>
+                    <span className="text-slate-500 block">{tx("Employer Verification Status")}</span>
+                    <span className="font-semibold text-slate-900">{company?.verificationStatus || tx("Pending")}</span>
                   </div>
                 </div>
 
                 <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <p className="text-xs font-semibold text-slate-900">Cookie & Tracking Preferences</p>
-                    <p className="text-[11px] text-slate-600">
-                      Review or withdraw optional cookie consent preferences at any time.
-                    </p>
+                    <p className="text-xs font-semibold text-slate-900">{tx("Cookie & Tracking Preferences")}</p>
+                    <p className="text-[11px] text-slate-600">{tx("Review or withdraw optional cookie consent preferences at any time.")}</p>
                   </div>
                   <button
                     type="button"
@@ -1417,17 +1334,13 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                       }
                     }}
                     className="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 transition-colors shrink-0 cursor-pointer"
-                  >
-                    Manage Cookie Preferences
-                  </button>
+                  >{tx("Manage Cookie Preferences")}</button>
                 </div>
 
                 <div className="p-4 bg-blue-50/60 rounded-xl border border-blue-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <p className="text-xs font-semibold text-blue-950">Export Employer Data (DPDP Act s.11)</p>
-                    <p className="text-[11px] text-blue-800">
-                      Download a structured JSON copy of your company profile, jobs, and legal acceptances.
-                    </p>
+                    <p className="text-xs font-semibold text-blue-950">{tx("Export Employer Data (DPDP Act s.11)")}</p>
+                    <p className="text-[11px] text-blue-800">{tx("Download a structured JSON copy of your company profile, jobs, and legal acceptances.")}</p>
                   </div>
                   <button
                     type="button"
@@ -1464,17 +1377,13 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                       URL.revokeObjectURL(url);
                     }}
                     className="px-3.5 py-2 rounded-xl text-xs font-semibold text-blue-700 bg-white border border-blue-300 hover:bg-blue-50 transition-colors shrink-0 cursor-pointer"
-                  >
-                    Download JSON Export
-                  </button>
+                  >{tx("Download JSON Export")}</button>
                 </div>
 
                 <div className="p-4 bg-rose-50/60 rounded-xl border border-rose-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <p className="text-xs font-semibold text-rose-900">Delete Employer Account (DPDP Act s.12)</p>
-                    <p className="text-[11px] text-rose-700">
-                      Permanently delete your employer account, company profile, verification files, and job postings.
-                    </p>
+                    <p className="text-xs font-semibold text-rose-900">{tx("Delete Employer Account (DPDP Act s.12)")}</p>
+                    <p className="text-[11px] text-rose-700">{tx("Permanently delete your employer account, company profile, verification files, and job postings.")}</p>
                   </div>
                   <button
                     type="button"
@@ -1511,9 +1420,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                       logout();
                     }}
                     className="px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 transition-colors shrink-0 cursor-pointer"
-                  >
-                    Delete Employer Account
-                  </button>
+                  >{tx("Delete Employer Account")}</button>
                 </div>
               </div>
             )}
@@ -1536,12 +1443,11 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
             className="bg-white rounded-t-3xl sm:rounded-2xl shadow-xl border border-slate-200 p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 max-w-md w-full max-h-[90dvh] overflow-y-auto overscroll-contain space-y-4"
           >
             <div className="flex items-center justify-between pb-2 border-b border-line">
-              <h3 className="font-semibold text-slate-900 text-sm pr-2">
-                Schedule Interview: {selectedAppForInterview.candidateName}
+              <h3 className="font-semibold text-slate-900 text-sm pr-2">{tx("Schedule Interview:")}{' '}{selectedAppForInterview.candidateName}
               </h3>
               <button
                 type="button"
-                aria-label="Close interview dialog"
+                aria-label={tx("Close interview dialog")}
                 onClick={() => setSelectedAppForInterview(null)}
                 className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl hover:bg-slate-100 shrink-0 cursor-pointer"
               >
@@ -1551,7 +1457,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
 
             <form onSubmit={handleConfirmInterview} className="space-y-3 text-xs">
               <div>
-                <label className="block text-slate-700 font-semibold mb-1">Interview Date</label>
+                <label className="block text-slate-700 font-semibold mb-1">{tx("Interview Date")}</label>
                 <input
                   type="date"
                   required
@@ -1562,7 +1468,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
               </div>
 
               <div>
-                <label className="block text-slate-700 font-semibold mb-1">Time & Timezone</label>
+                <label className="block text-slate-700 font-semibold mb-1">{tx("Time & Timezone")}</label>
                 <input
                   type="text"
                   required
@@ -1573,7 +1479,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
               </div>
 
               <div>
-                <label className="block text-slate-700 font-semibold mb-1">Meeting Link or Office Address</label>
+                <label className="block text-slate-700 font-semibold mb-1">{tx("Meeting Link or Office Address")}</label>
                 <input
                   type="text"
                   required
@@ -1584,7 +1490,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
               </div>
 
               <div>
-                <label className="block text-slate-700 font-semibold mb-1">Notes / Instructions</label>
+                <label className="block text-slate-700 font-semibold mb-1">{tx("Notes / Instructions")}</label>
                 <textarea
                   rows={2}
                   value={interviewNote}
@@ -1598,15 +1504,11 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({
                   type="button"
                   onClick={() => setSelectedAppForInterview(null)}
                   className="px-4 py-2 border rounded-lg text-slate-600"
-                >
-                  Cancel
-                </button>
+                >{tx("Cancel")}</button>
                 <button
                   type="submit"
                   className="px-4 py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700"
-                >
-                  Confirm & Notify Candidate
-                </button>
+                >{tx("Confirm & Notify Candidate")}</button>
               </div>
             </form>
           </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { tx } from '../../i18n/tx';
 import React from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
@@ -30,26 +31,26 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ onOpenAuth, onOpenPostJo
     {
       num: '01',
       icon: UserCheck,
-      title: '1. Create Account',
-      desc: 'Sign up free with mobile & district. No registration or placement fees.'
+      title: tx("1. Create Account"),
+      desc: tx("Sign up free with mobile & district. No registration or placement fees.")
     },
     {
       num: '02',
       icon: FileCheck2,
-      title: '2. Complete Profile',
-      desc: 'Add education, skills, work experience, and upload your resume.'
+      title: tx("2. Complete Profile"),
+      desc: tx("Add education, skills, work experience, and upload your resume.")
     },
     {
       num: '03',
       icon: Search,
-      title: '3. Find Jobs',
-      desc: 'Filter by Maharashtra district, category, job type, and salary.'
+      title: tx("3. Find Jobs"),
+      desc: tx("Filter by Maharashtra district, category, job type, and salary.")
     },
     {
       num: '04',
       icon: Send,
-      title: '4. Apply Directly',
-      desc: 'Apply directly to verified employers with zero extra placement or per-job fees.'
+      title: tx("4. Apply Directly"),
+      desc: tx("Apply directly to verified employers with zero extra placement or per-job fees.")
     }
   ];
 
@@ -57,26 +58,26 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ onOpenAuth, onOpenPostJo
     {
       num: '01',
       icon: Building,
-      title: '1. Register Company',
-      desc: 'Create business profile and submit verification documents.'
+      title: tx("1. Register Company"),
+      desc: tx("Create business profile and submit verification documents.")
     },
     {
       num: '02',
       icon: FilePlus,
-      title: '2. Post Vacancy',
-      desc: 'Select subscription plan or claim 1 Free job vacancy post.'
+      title: tx("2. Post Vacancy"),
+      desc: tx("Select subscription plan or claim 1 Free job vacancy post.")
     },
     {
       num: '03',
       icon: Users,
-      title: '3. Receive Applications',
-      desc: 'Access candidates, view resumes, and filter matching skills.'
+      title: tx("3. Receive Applications"),
+      desc: tx("Access candidates, view resumes, and filter matching skills.")
     },
     {
       num: '04',
       icon: Award,
-      title: '4. Hire Employees',
-      desc: 'Shortlist, schedule interviews, and hire Maharashtra talent.'
+      title: tx("4. Hire Employees"),
+      desc: tx("Shortlist, schedule interviews, and hire Maharashtra talent.")
     }
   ];
 
@@ -104,7 +105,7 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ onOpenAuth, onOpenPostJo
     audience === 'seeker'
       ? { label: isCandidateSignedIn ? 'Browse jobs' : 'Create free account', onClick: () => onOpenAuth('register_candidate') }
       : {
-          label: 'Post a job',
+          label: tx("Post a job"),
           onClick: () => (isLoggedIn && onOpenPostJob ? onOpenPostJob() : onOpenAuth('register_employer'))
         };
   const progress = ((active + 1) / steps.length) * 100;
@@ -132,15 +133,14 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ onOpenAuth, onOpenPostJo
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
           <div>
-            <h2 className="text-3xl sm:text-[44px] font-light text-ink leading-tight tracking-tight">
-              How it <span className="font-semibold">works</span>
+            <h2 className="text-3xl sm:text-[44px] font-light text-ink leading-tight tracking-tight">{tx("How it")}{' '}<span className="font-semibold">{tx("works")}</span>
             </h2>
             <p className="mt-2 text-sm text-slate-500">
-              {audience === 'seeker' ? 'From sign-up to applying, in about five minutes.' : 'From KYC to your first hire, all in one dashboard.'}
+              {audience === 'seeker' ? tx("From sign-up to applying, in about five minutes.") : tx("From KYC to your first hire, all in one dashboard.")}
             </p>
           </div>
 
-          <div role="tablist" aria-label="Who is this for" className="self-start md:self-auto inline-flex p-1 rounded-full bg-paper border border-line">
+          <div role="tablist" aria-label={tx("Who is this for")} className="self-start md:self-auto inline-flex p-1 rounded-full bg-paper border border-line">
             {(['seeker', 'employer'] as const).map(a => (
               <button
                 key={a}
@@ -158,7 +158,7 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ onOpenAuth, onOpenPostJo
                 {audience === a && (
                   <motion.span layoutId="hiw-pill" className="absolute inset-0 rounded-full bg-gradient-hero" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />
                 )}
-                <span className="relative">{a === 'seeker' ? 'I want a job' : 'I want to hire'}</span>
+                <span className="relative">{a === 'seeker' ? tx("I want a job") : tx("I want to hire")}</span>
               </button>
             ))}
           </div>
@@ -209,7 +209,7 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ onOpenAuth, onOpenPostJo
                       <Icon className="w-4 h-4" />
                     </span>
                     <span className="flex-1 min-w-0 pt-0.5">
-                      <span className={`block text-xs font-medium ${on ? 'text-[#a855f7]' : 'text-slate-400'}`}>Step {step.num}</span>
+                      <span className={`block text-xs font-medium ${on ? 'text-[#a855f7]' : 'text-slate-400'}`}>{tx("Step")}{' '}{step.num}</span>
                       <span className={`block text-lg sm:text-xl font-semibold leading-snug ${on ? 'text-ink' : 'text-slate-600'}`}>
                         {step.title.replace(/^\d+\.\s*/, '')}
                       </span>
@@ -222,7 +222,7 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ onOpenAuth, onOpenPostJo
                             transition={{ duration: 0.3 }}
                             className="block overflow-hidden"
                           >
-                            <span className="block pt-1.5 text-sm text-slate-500 leading-relaxed">{step.desc}</span>
+                            <span className="block pt-1.5 text-sm text-slate-500 leading-relaxed">{tx(step.desc)}</span>
                           </motion.span>
                         )}
                       </AnimatePresence>
@@ -237,7 +237,7 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ onOpenAuth, onOpenPostJo
                 onClick={cta.onClick}
                 className="inline-flex items-center gap-2 px-6 min-h-[48px] rounded-full bg-ink hover:bg-slate-800 text-white text-sm font-medium cursor-pointer transition-colors"
               >
-                {cta.label}
+                {tx(cta.label)}
                 <ArrowRight className="w-4 h-4" />
               </button>
             </li>
@@ -320,15 +320,15 @@ const PhoneScreen: React.FC<{ audience: 'seeker' | 'employer'; step: number }> =
     if (step === 0)
       return (
         <div>
-          <p className="text-lg font-semibold text-ink">Create your free account</p>
-          <p className="text-[11px] text-slate-500 mt-1">No fees. Takes a minute.</p>
+          <p className="text-lg font-semibold text-ink">{tx("Create your free account")}</p>
+          <p className="text-[11px] text-slate-500 mt-1">{tx("No fees. Takes a minute.")}</p>
           <Pop delay={0.15} className="mt-5 rounded-2xl bg-white border border-line p-3">
-            <span className="text-[10px] text-slate-400">Mobile number</span>
+            <span className="text-[10px] text-slate-400">{tx("Mobile number")}</span>
             <span className="mt-1 block text-sm font-medium text-ink tabular-nums">+91 98•••• 4210</span>
           </Pop>
           <Pop delay={0.3} className="mt-3 rounded-2xl bg-white border border-line p-3">
-            <span className="text-[10px] text-slate-400">Your district</span>
-            <span className="mt-1 block text-sm font-medium text-ink">Kolhapur</span>
+            <span className="text-[10px] text-slate-400">{tx("Your district")}</span>
+            <span className="mt-1 block text-sm font-medium text-ink">{tx("Kolhapur")}</span>
           </Pop>
           <Pop delay={0.45} className="mt-3 flex gap-2 justify-center">
             {['4', '7', '1', '9'].map((d, i) => (
@@ -343,18 +343,16 @@ const PhoneScreen: React.FC<{ audience: 'seeker' | 'employer'; step: number }> =
               </motion.span>
             ))}
           </Pop>
-          <Pop delay={1.1} className="mt-5 h-11 rounded-full bg-gradient-hero text-white text-sm font-medium flex items-center justify-center">
-            Verify &amp; continue
-          </Pop>
+          <Pop delay={1.1} className="mt-5 h-11 rounded-full bg-gradient-hero text-white text-sm font-medium flex items-center justify-center">{tx("Verify & continue")}</Pop>
         </div>
       );
     if (step === 1)
       return (
         <div>
-          <p className="text-lg font-semibold text-ink">Build your profile</p>
+          <p className="text-lg font-semibold text-ink">{tx("Build your profile")}</p>
           <Pop delay={0.1} className="mt-4 rounded-2xl bg-white border border-line p-4">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] text-slate-500">Profile strength</span>
+              <span className="text-[11px] text-slate-500">{tx("Profile strength")}</span>
               <span className="text-sm font-semibold text-ink">85%</span>
             </div>
             <span className="mt-2 block h-2 rounded-full bg-slate-100 overflow-hidden">
@@ -388,10 +386,10 @@ const PhoneScreen: React.FC<{ audience: 'seeker' | 'employer'; step: number }> =
         <div>
           <Pop className="rounded-full bg-white border border-line pl-3.5 pr-1.5 h-10 flex items-center gap-2 text-xs text-slate-500">
             <Search className="w-3.5 h-3.5 shrink-0" />
-            <span className="truncate">CNC operator</span>
-            <span className="ml-auto shrink-0 px-2 py-1 rounded-full bg-ink text-white text-[10px]">Kolhapur</span>
+            <span className="truncate">{tx("CNC operator")}</span>
+            <span className="ml-auto shrink-0 px-2 py-1 rounded-full bg-ink text-white text-[10px]">{tx("Kolhapur")}</span>
           </Pop>
-          <p className="mt-4 text-[11px] text-slate-500">12 jobs near you</p>
+          <p className="mt-4 text-[11px] text-slate-500">{tx("12 jobs near you")}</p>
           {[
             ['CNC Machine Operator', '₹22,000', 'bg-orange-50 text-orange-700', 'SA'],
             ['Quality Inspector', '₹19,500', 'bg-emerald-50 text-emerald-700', 'KF'],
@@ -401,7 +399,7 @@ const PhoneScreen: React.FC<{ audience: 'seeker' | 'employer'; step: number }> =
               <span className={`w-9 h-9 rounded-xl flex items-center justify-center text-[11px] font-semibold ${tone}`}>{ini}</span>
               <span className="flex-1 min-w-0">
                 <span className="block text-xs font-semibold text-ink truncate">{t}</span>
-                <span className="block text-[10px] text-slate-400">Shiroli MIDC · Full time</span>
+                <span className="block text-[10px] text-slate-400">{tx("Shiroli MIDC · Full time")}</span>
               </span>
               <span className="text-xs font-semibold text-ink">{sal}</span>
             </Pop>
@@ -419,16 +417,14 @@ const PhoneScreen: React.FC<{ audience: 'seeker' | 'employer'; step: number }> =
           <Send className="w-8 h-8" />
         </motion.span>
         <Pop delay={0.35}>
-          <p className="mt-5 text-lg font-semibold text-ink">Application sent!</p>
-          <p className="mt-1 text-[11px] text-slate-500">CNC Machine Operator · Shiroli MIDC</p>
+          <p className="mt-5 text-lg font-semibold text-ink">{tx("Application sent!")}</p>
+          <p className="mt-1 text-[11px] text-slate-500">{tx("CNC Machine Operator · Shiroli MIDC")}</p>
         </Pop>
         <Pop delay={0.55} className="mt-6 rounded-2xl bg-white border border-line p-3 text-left">
-          <span className="text-[10px] text-slate-400">Paid to apply</span>
+          <span className="text-[10px] text-slate-400">{tx("Paid to apply")}</span>
           <span className="block text-2xl font-semibold text-ink">₹0</span>
         </Pop>
-        <Pop delay={0.75} className="mt-3 h-11 rounded-full border border-line bg-white text-sm font-medium text-ink flex items-center justify-center">
-          Chat with HR
-        </Pop>
+        <Pop delay={0.75} className="mt-3 h-11 rounded-full border border-line bg-white text-sm font-medium text-ink flex items-center justify-center">{tx("Chat with HR")}</Pop>
       </div>
     );
   }
@@ -437,8 +433,8 @@ const PhoneScreen: React.FC<{ audience: 'seeker' | 'employer'; step: number }> =
   if (step === 0)
     return (
       <div>
-        <p className="text-lg font-semibold text-ink">Verify your company</p>
-        <p className="text-[11px] text-slate-500 mt-1">Any one document is enough.</p>
+        <p className="text-lg font-semibold text-ink">{tx("Verify your company")}</p>
+        <p className="text-[11px] text-slate-500 mt-1">{tx("Any one document is enough.")}</p>
         {[
           ['GSTIN', '27ABCDE1234F1Z5', true],
           ['Udyam certificate', 'Optional', false],
@@ -463,15 +459,13 @@ const PhoneScreen: React.FC<{ audience: 'seeker' | 'employer'; step: number }> =
             )}
           </Pop>
         ))}
-        <Pop delay={1.1} className="mt-5 rounded-2xl bg-emerald-50 text-emerald-700 text-xs font-medium p-3 text-center">
-          KYC submitted for review
-        </Pop>
+        <Pop delay={1.1} className="mt-5 rounded-2xl bg-emerald-50 text-emerald-700 text-xs font-medium p-3 text-center">{tx("KYC submitted for review")}</Pop>
       </div>
     );
   if (step === 1)
     return (
       <div>
-        <p className="text-lg font-semibold text-ink">Post a job</p>
+        <p className="text-lg font-semibold text-ink">{tx("Post a job")}</p>
         {[
           ['Job title', 'CNC Machine Operator'],
           ['District', 'Kolhapur · Shiroli MIDC'],
@@ -483,29 +477,25 @@ const PhoneScreen: React.FC<{ audience: 'seeker' | 'employer'; step: number }> =
           </Pop>
         ))}
         <Pop delay={0.6} className="mt-3 flex items-center justify-between rounded-2xl bg-white border border-line p-3">
-          <span className="text-xs text-ink">Show my phone</span>
+          <span className="text-xs text-ink">{tx("Show my phone")}</span>
           <span className="w-9 h-5 rounded-full bg-gradient-hero relative">
             <span className="absolute right-0.5 top-0.5 w-4 h-4 rounded-full bg-white" />
           </span>
         </Pop>
-        <Pop delay={0.8} className="mt-5 h-11 rounded-full bg-gradient-hero text-white text-sm font-medium flex items-center justify-center">
-          Publish job
-        </Pop>
+        <Pop delay={0.8} className="mt-5 h-11 rounded-full bg-gradient-hero text-white text-sm font-medium flex items-center justify-center">{tx("Publish job")}</Pop>
       </div>
     );
   if (step === 2)
     return (
       <div>
         <div className="flex items-center justify-between">
-          <p className="text-lg font-semibold text-ink">Applicants</p>
+          <p className="text-lg font-semibold text-ink">{tx("Applicants")}</p>
           <motion.span
             initial={{ scale: 0.5 }}
             animate={{ scale: 1 }}
             transition={{ type: 'spring', stiffness: 400, damping: 14 }}
             className="px-2.5 py-1 rounded-full bg-gradient-hero text-white text-[10px] font-semibold"
-          >
-            +8 new
-          </motion.span>
+          >{tx("+8 new")}</motion.span>
         </div>
         {[
           ['Ravi Patil', '2 yrs · CNC', 92, 'bg-orange-100 text-orange-700'],
@@ -527,8 +517,8 @@ const PhoneScreen: React.FC<{ audience: 'seeker' | 'employer'; step: number }> =
           </Pop>
         ))}
         <Pop delay={0.7} className="mt-4 grid grid-cols-2 gap-2">
-          <span className="h-10 rounded-full border border-line bg-white text-xs font-medium text-ink flex items-center justify-center">Message</span>
-          <span className="h-10 rounded-full bg-ink text-white text-xs font-medium flex items-center justify-center">Shortlist</span>
+          <span className="h-10 rounded-full border border-line bg-white text-xs font-medium text-ink flex items-center justify-center">{tx("Message")}</span>
+          <span className="h-10 rounded-full bg-ink text-white text-xs font-medium flex items-center justify-center">{tx("Shortlist")}</span>
         </Pop>
       </div>
     );
@@ -543,8 +533,8 @@ const PhoneScreen: React.FC<{ audience: 'seeker' | 'employer'; step: number }> =
         <Award className="w-9 h-9" />
       </motion.span>
       <Pop delay={0.35}>
-        <p className="mt-5 text-lg font-semibold text-ink">Position filled!</p>
-        <p className="mt-1 text-[11px] text-slate-500">Ravi Patil joins on 1 Jan</p>
+        <p className="mt-5 text-lg font-semibold text-ink">{tx("Position filled!")}</p>
+        <p className="mt-1 text-[11px] text-slate-500">{tx("Ravi Patil joins on 1 Jan")}</p>
       </Pop>
       <Pop delay={0.55} className="mt-6 rounded-2xl bg-white border border-line p-3 text-left space-y-2">
         <Line w="70%" />

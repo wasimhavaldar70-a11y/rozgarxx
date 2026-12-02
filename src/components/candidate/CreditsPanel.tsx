@@ -1,5 +1,6 @@
 'use client';
 
+import { tx, txf } from '../../i18n/tx';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
@@ -164,15 +165,14 @@ export const CreditsPanel: React.FC<CreditsPanelProps> = ({ profile, jobs, hasTo
             <div className="hero-mesh animate-blob-b w-[220px] h-[220px] -bottom-28 -left-10 bg-[#1f5eff] opacity-60" />
           </div>
           <p className="text-xs text-white/60 inline-flex items-center gap-1.5">
-            <Coins className="w-3.5 h-3.5" /> RozgarX Credits
-          </p>
+            <Coins className="w-3.5 h-3.5" />{' '}{tx("RozgarX Credits")}</p>
           <p className="mt-3 text-5xl font-semibold tabular-nums leading-none">
             {state ? <CountUp value={balance} /> : <span className="text-white/40">–</span>}
           </p>
-          <p className="mt-1 text-sm text-white/60">credits available</p>
+          <p className="mt-1 text-sm text-white/60">{tx("credits available")}</p>
           {state?.nextExpiry && (
             <p className="mt-3 text-xs text-white/55">
-              {state.nextExpiry.amount} expire on {new Date(state.nextExpiry.expiresAt).toLocaleDateString('en-IN')}
+              {txf('{n} expire on {date}', { n: state.nextExpiry.amount, date: new Date(state.nextExpiry.expiresAt).toLocaleDateString('en-IN') })}
             </p>
           )}
           <div className="mt-auto pt-5">
@@ -182,20 +182,16 @@ export const CreditsPanel: React.FC<CreditsPanelProps> = ({ profile, jobs, hasTo
                 onClick={onBuyToolkit}
                 className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full bg-white text-ink text-sm font-semibold hover:bg-white/90 cursor-pointer"
               >
-                <ShieldCheck className="w-4 h-4" />
-                Get {TOOLKIT_CREDITS} credits with the toolkit
-              </button>
+                <ShieldCheck className="w-4 h-4" />{txf('Get {n} credits with the toolkit', { n: TOOLKIT_CREDITS })}</button>
             ) : (
-              <p className="text-xs text-white/60">Career Toolkit active. Your toolkit credits are included above.</p>
+              <p className="text-xs text-white/60">{tx("Career Toolkit active. Your toolkit credits are included above.")}</p>
             )}
           </div>
         </div>
 
         <div className="xl:col-span-3 rounded-[26px] bg-white border border-line p-6">
           <h3 className="text-base font-semibold text-ink inline-flex items-center gap-2">
-            <Info className="w-4 h-4 text-[#a855f7]" />
-            How credits work
-          </h3>
+            <Info className="w-4 h-4 text-[#a855f7]" />{tx("How credits work")}</h3>
           <ul className="mt-4 space-y-2.5" role="list">
             {CREDIT_RULES.map(rule => (
               <li key={rule} className="flex items-start gap-2.5 text-sm text-slate-600 leading-relaxed">
@@ -213,15 +209,13 @@ export const CreditsPanel: React.FC<CreditsPanelProps> = ({ profile, jobs, hasTo
         </p>
       )}
       {state && !state.configured && (
-        <p className="rounded-2xl bg-amber-50 text-amber-800 text-sm p-4">
-          Credits are being set up and will be available soon. Applying for jobs and HR chat work as usual.
-        </p>
+        <p className="rounded-2xl bg-amber-50 text-amber-800 text-sm p-4">{tx("Credits are being set up and will be available soon. Applying for jobs and HR chat work as usual.")}</p>
       )}
 
       {/* Tools */}
       <div className="rounded-[26px] bg-white border border-line p-6">
-        <h3 className="text-base font-semibold text-ink">Career tools</h3>
-        <p className="mt-1 text-sm text-slate-500">Use credits on these tools. Applying and HR chat never cost credits.</p>
+        <h3 className="text-base font-semibold text-ink">{tx("Career tools")}</h3>
+        <p className="mt-1 text-sm text-slate-500">{tx("Use credits on these tools. Applying and HR chat never cost credits.")}</p>
         <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-3">
           {CREDIT_TOOLS.map(t => {
             const Icon = TOOL_ICONS[t.id];
@@ -247,7 +241,7 @@ export const CreditsPanel: React.FC<CreditsPanelProps> = ({ profile, jobs, hasTo
                       {t.cost}
                     </span>
                   </span>
-                  <span className="mt-1 block text-xs text-slate-500 leading-relaxed">{t.description}</span>
+                  <span className="mt-1 block text-xs text-slate-500 leading-relaxed">{tx(t.description)}</span>
                 </span>
               </button>
             );
@@ -267,13 +261,13 @@ export const CreditsPanel: React.FC<CreditsPanelProps> = ({ profile, jobs, hasTo
               <div className="mt-5 rounded-2xl bg-paper p-5 space-y-4">
                 <div className="flex items-center justify-between gap-3">
                   <p className="text-sm font-semibold text-ink">{tool.name}</p>
-                  <button type="button" onClick={() => setOpenTool(null)} aria-label="Close tool" className="w-8 h-8 rounded-full hover:bg-white flex items-center justify-center cursor-pointer">
+                  <button type="button" onClick={() => setOpenTool(null)} aria-label={tx("Close tool")} className="w-8 h-8 rounded-full hover:bg-white flex items-center justify-center cursor-pointer">
                     <X className="w-4 h-4" />
                   </button>
                 </div>
 
                 <label className="block">
-                  <span className="text-xs font-medium text-slate-600">Your resume text (from your profile, edit freely)</span>
+                  <span className="text-xs font-medium text-slate-600">{tx("Your resume text (from your profile, edit freely)")}</span>
                   <textarea
                     value={resumeText}
                     onChange={e => setResumeText(e.target.value)}
@@ -287,29 +281,29 @@ export const CreditsPanel: React.FC<CreditsPanelProps> = ({ profile, jobs, hasTo
                   <div className="grid sm:grid-cols-2 gap-3">
                     <label className="block">
                       <span className="text-xs font-medium text-slate-600">
-                        {tool.id === 'ats_check' ? 'Compare with a job' : 'Job (optional)'}
+                        {tool.id === 'ats_check' ? tx("Compare with a job") : tx("Job (optional)")}
                       </span>
                       <select
                         value={jobId}
                         onChange={e => pickJob(e.target.value)}
                         className="mt-1.5 w-full min-h-[44px] rounded-xl border border-line bg-white px-3 text-sm text-ink cursor-pointer"
                       >
-                        <option value="">Choose a job or paste below</option>
+                        <option value="">{tx("Choose a job or paste below")}</option>
                         {jobOptions.map(j => (
                           <option key={j.id} value={j.id}>
-                            {j.title}
+                            {tx(j.title)}
                           </option>
                         ))}
                       </select>
                     </label>
                     {tool.id === 'mock_interview' && (
                       <label className="block">
-                        <span className="text-xs font-medium text-slate-600">Role you are preparing for</span>
+                        <span className="text-xs font-medium text-slate-600">{tx("Role you are preparing for")}</span>
                         <input
                           value={role}
                           onChange={e => setRole(e.target.value)}
                           maxLength={120}
-                          placeholder="e.g. CNC operator"
+                          placeholder={tx("e.g. CNC operator")}
                           className="mt-1.5 w-full min-h-[44px] rounded-xl border border-line bg-white px-3 text-sm text-ink"
                         />
                       </label>
@@ -319,7 +313,7 @@ export const CreditsPanel: React.FC<CreditsPanelProps> = ({ profile, jobs, hasTo
 
                 {tool.id === 'ats_check' && (
                   <label className="block">
-                    <span className="text-xs font-medium text-slate-600">Job description</span>
+                    <span className="text-xs font-medium text-slate-600">{tx("Job description")}</span>
                     <textarea
                       value={jobText}
                       onChange={e => {
@@ -328,7 +322,7 @@ export const CreditsPanel: React.FC<CreditsPanelProps> = ({ profile, jobs, hasTo
                       }}
                       rows={4}
                       maxLength={6000}
-                      placeholder="Paste the job description here"
+                      placeholder={tx("Paste the job description here")}
                       className="mt-1.5 w-full rounded-xl border border-line bg-white p-3 text-sm text-ink focus:outline-none focus:border-ink"
                     />
                   </label>
@@ -336,12 +330,12 @@ export const CreditsPanel: React.FC<CreditsPanelProps> = ({ profile, jobs, hasTo
 
                 {tool.id === 'resume_review' && (
                   <label className="block sm:max-w-sm">
-                    <span className="text-xs font-medium text-slate-600">Target role (optional)</span>
+                    <span className="text-xs font-medium text-slate-600">{tx("Target role (optional)")}</span>
                     <input
                       value={role}
                       onChange={e => setRole(e.target.value)}
                       maxLength={120}
-                      placeholder="e.g. Accounts executive"
+                      placeholder={tx("e.g. Accounts executive")}
                       className="mt-1.5 w-full min-h-[44px] rounded-xl border border-line bg-white px-3 text-sm text-ink"
                     />
                   </label>
@@ -371,19 +365,16 @@ export const CreditsPanel: React.FC<CreditsPanelProps> = ({ profile, jobs, hasTo
                     className="inline-flex items-center gap-2 min-h-[46px] px-6 rounded-full bg-gradient-hero text-white text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                   >
                     {running ? <Loader2 className="w-4 h-4 animate-spin" /> : <Coins className="w-4 h-4" />}
-                    {running ? 'Working…' : `Use ${tool.cost} credits`}
+                    {running ? tx("Working…") : txf('Use {n} credits', { n: tool.cost })}
                   </button>
                   {!canAfford && state?.configured && (
-                    <span className="text-xs text-slate-500">
-                      You need {tool.cost - balance} more credits.{' '}
+                    <span className="text-xs text-slate-500">{txf('You need {n} more credits.', { n: tool.cost - balance })}{' '}
                       {!hasToolkit && (
-                        <button type="button" onClick={onBuyToolkit} className="font-semibold text-blue-600 hover:text-ink cursor-pointer">
-                          Get the toolkit
-                        </button>
+                        <button type="button" onClick={onBuyToolkit} className="font-semibold text-blue-600 hover:text-ink cursor-pointer">{tx("Get the toolkit")}</button>
                       )}
                     </span>
                   )}
-                  {tool.usesAi && <span className="text-xs text-slate-400">If the AI can't finish, your credits come back automatically.</span>}
+                  {tool.usesAi && <span className="text-xs text-slate-400">{tx("If the AI can't finish, your credits come back automatically.")}</span>}
                 </div>
 
                 {runError && (
@@ -404,13 +395,13 @@ export const CreditsPanel: React.FC<CreditsPanelProps> = ({ profile, jobs, hasTo
                         </span>
                       </span>
                       <div>
-                        <p className="text-sm font-semibold text-ink">Match score</p>
-                        <p className="text-xs text-slate-500">Based on job keywords and resume structure. Aim for 70+.</p>
+                        <p className="text-sm font-semibold text-ink">{tx("Match score")}</p>
+                        <p className="text-xs text-slate-500">{tx("Based on job keywords and resume structure. Aim for 70+.")}</p>
                       </div>
                     </div>
                     {result.ats.matched.length > 0 && (
                       <>
-                        <p className="mt-5 text-xs font-medium text-slate-600">Found in your resume</p>
+                        <p className="mt-5 text-xs font-medium text-slate-600">{tx("Found in your resume")}</p>
                         <div className="mt-2 flex flex-wrap gap-1.5">
                           {result.ats.matched.map(k => (
                             <span key={k} className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs">
@@ -422,7 +413,7 @@ export const CreditsPanel: React.FC<CreditsPanelProps> = ({ profile, jobs, hasTo
                     )}
                     {result.ats.missing.length > 0 && (
                       <>
-                        <p className="mt-4 text-xs font-medium text-slate-600">Add these if they are true for you</p>
+                        <p className="mt-4 text-xs font-medium text-slate-600">{tx("Add these if they are true for you")}</p>
                         <div className="mt-2 flex flex-wrap gap-1.5">
                           {result.ats.missing.map(k => (
                             <span key={k} className="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 text-xs">
@@ -439,8 +430,8 @@ export const CreditsPanel: React.FC<CreditsPanelProps> = ({ profile, jobs, hasTo
                             {c.ok ? <Check className="w-3 h-3" /> : <AlertCircle className="w-3 h-3" />}
                           </span>
                           <span>
-                            <span className="text-ink">{c.label}</span>
-                            {!c.ok && <span className="block text-xs text-slate-500">{c.tip}</span>}
+                            <span className="text-ink">{tx(c.label)}</span>
+                            {!c.ok && <span className="block text-xs text-slate-500">{tx(c.tip)}</span>}
                           </span>
                         </li>
                       ))}
@@ -451,7 +442,7 @@ export const CreditsPanel: React.FC<CreditsPanelProps> = ({ profile, jobs, hasTo
                 {result?.text && (
                   <div className="rounded-2xl bg-white border border-line p-5">
                     <div className="flex items-center justify-between gap-3">
-                      <p className="text-sm font-semibold text-ink">Result</p>
+                      <p className="text-sm font-semibold text-ink">{tx("Result")}</p>
                       <button
                         type="button"
                         onClick={() => {
@@ -462,11 +453,11 @@ export const CreditsPanel: React.FC<CreditsPanelProps> = ({ profile, jobs, hasTo
                         className="inline-flex items-center gap-1.5 min-h-[34px] px-3 rounded-full border border-line text-xs font-medium hover:border-ink cursor-pointer"
                       >
                         {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                        {copied ? 'Copied' : 'Copy'}
+                        {copied ? tx("Copied") : tx("Copy")}
                       </button>
                     </div>
-                    <div className="mt-3 text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">{result.text}</div>
-                    <p className="mt-4 text-[11px] text-slate-400">AI suggestions can be wrong. Check everything before using it in your resume.</p>
+                    <div className="mt-3 text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">{tx(result.text)}</div>
+                    <p className="mt-4 text-[11px] text-slate-400">{tx("AI suggestions can be wrong. Check everything before using it in your resume.")}</p>
                   </div>
                 )}
               </div>
@@ -478,11 +469,9 @@ export const CreditsPanel: React.FC<CreditsPanelProps> = ({ profile, jobs, hasTo
       {/* History */}
       <div className="rounded-[26px] bg-white border border-line p-6">
         <h3 className="text-base font-semibold text-ink inline-flex items-center gap-2">
-          <History className="w-4 h-4 text-slate-400" />
-          Credit history
-        </h3>
+          <History className="w-4 h-4 text-slate-400" />{tx("Credit history")}</h3>
         {!state || state.ledger.length === 0 ? (
-          <p className="mt-3 text-sm text-slate-500">No credit activity yet.</p>
+          <p className="mt-3 text-sm text-slate-500">{tx("No credit activity yet.")}</p>
         ) : (
           <ul className="mt-3 divide-y divide-line" role="list">
             {state.ledger.map(e => (
@@ -491,7 +480,7 @@ export const CreditsPanel: React.FC<CreditsPanelProps> = ({ profile, jobs, hasTo
                   <span className="block text-sm text-ink truncate">{e.reason}</span>
                   <span className="block text-xs text-slate-400">
                     {new Date(e.createdAt).toLocaleDateString('en-IN')}
-                    {e.expiresAt && e.delta > 0 ? ` · valid till ${new Date(e.expiresAt).toLocaleDateString('en-IN')}` : ''}
+                    {e.expiresAt && e.delta > 0 ? ` · ${txf('valid till {date}', { date: new Date(e.expiresAt).toLocaleDateString('en-IN') })}` : ''}
                   </span>
                 </span>
                 <span className={`text-sm font-semibold tabular-nums ${e.delta > 0 ? 'text-emerald-600' : 'text-ink'}`}>

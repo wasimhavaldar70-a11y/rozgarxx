@@ -1,5 +1,6 @@
 'use client';
 
+import { tx, txf } from '../../i18n/tx';
 import React, { useState, useEffect } from 'react';
 import { CountUp, TabPanel } from '../common/Motion';
 import { DashboardHero, HeroBadge, ProgressRing, DashboardSidebar, StatCard } from '../common/DashboardUI';
@@ -511,22 +512,22 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
 
   const countBadge = (n: number) => (n > 0 ? n : undefined);
   const sidebarLinks = [
-    { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+    { id: 'overview', label: tx("Overview"), icon: LayoutDashboard },
     {
       id: 'profile',
-      label: 'My profile',
+      label: tx("My profile"),
       icon: User,
       group: 'Get job-ready',
       badge: completion.percentage < 100 ? `${completion.percentage}%` : undefined
     },
-    { id: 'resume', label: 'Resume & CV', icon: FileText, group: 'Get job-ready' },
-    { id: 'credits', label: 'Credits & tools', icon: Coins, group: 'Get job-ready' },
-    { id: 'smart-jobs', label: 'Job matches', icon: Sparkles, group: 'Find jobs', badge: countBadge(matchedJobs.length) },
-    { id: 'saved', label: 'Saved jobs', icon: Bookmark, group: 'Find jobs', badge: countBadge(savedJobIds.length) },
-    { id: 'applications', label: 'My applications', icon: Briefcase, group: 'Track & talk', badge: countBadge(totalApps) },
+    { id: 'resume', label: tx("Resume & CV"), icon: FileText, group: 'Get job-ready' },
+    { id: 'credits', label: tx("Credits & tools"), icon: Coins, group: 'Get job-ready' },
+    { id: 'smart-jobs', label: tx("Job matches"), icon: Sparkles, group: 'Find jobs', badge: countBadge(matchedJobs.length) },
+    { id: 'saved', label: tx("Saved jobs"), icon: Bookmark, group: 'Find jobs', badge: countBadge(savedJobIds.length) },
+    { id: 'applications', label: tx("My applications"), icon: Briefcase, group: 'Track & talk', badge: countBadge(totalApps) },
     {
       id: 'invitations',
-      label: 'Employer invitations',
+      label: tx("Employer invitations"),
       icon: Mail,
       group: 'Track & talk',
       badge: countBadge(pendingInvitations.length),
@@ -534,13 +535,13 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
     },
     {
       id: 'chat',
-      label: 'HR chat',
+      label: tx("HR chat"),
       icon: MessageSquare,
       group: 'Track & talk',
       badge: countBadge(chatUnreadCount),
       badgeAlert: chatUnreadCount > 0
     },
-    { id: 'settings', label: 'Account settings', icon: Settings, group: 'Account' }
+    { id: 'settings', label: tx("Account settings"), icon: Settings, group: 'Account' }
   ];
 
   return (
@@ -551,7 +552,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
           avatar={
             <label
               className="relative group w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white/10 text-white flex items-center justify-center font-semibold text-2xl overflow-hidden cursor-pointer"
-              title="Upload or change profile picture (<50 KB WebP)"
+              title={tx("Upload or change profile picture (<50 KB WebP)")}
             >
               {profile?.profilePhoto ? (
                 <img src={profile.profilePhoto} alt={profile.fullName || 'Student'} className="w-full h-full object-cover" />
@@ -561,31 +562,30 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
               <span className="absolute inset-0 bg-ink/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                 {photoUploading ? <Loader2 className="w-5 h-5 animate-spin text-white" /> : <Camera className="w-5 h-5 text-white" />}
               </span>
-              <input type="file" accept="image/*" onChange={handlePhotoFileChange} className="sr-only" aria-label="Upload profile photo" />
+              <input type="file" accept="image/*" onChange={handlePhotoFileChange} className="sr-only" aria-label={tx("Upload profile photo")} />
             </label>
           }
-          eyebrow="Welcome back"
+          eyebrow={tx("Welcome back")}
           title={<span className="font-semibold">{profile?.fullName || user?.fullName}</span>}
           subtitle={
             <>
               <MapPin className="w-4 h-4 shrink-0" />
               <span className="truncate">
                 {profile?.city ? `${profile.city}, ` : ''}
-                {profile?.district || 'Maharashtra'}
+                {profile?.district || tx("Maharashtra")}
               </span>
             </>
           }
           badges={
             <>
               {hasToolkit ? (
-                <HeroBadge tone="good" icon={<ShieldCheck className="w-3.5 h-3.5" />}>
-                  Verified profile{passExpiresAt ? ` till ${new Date(passExpiresAt).toLocaleDateString('en-IN')}` : ''}
+                <HeroBadge tone="good" icon={<ShieldCheck className="w-3.5 h-3.5" />}>{tx("Verified profile")}{passExpiresAt ? ` till ${new Date(passExpiresAt).toLocaleDateString('en-IN')}` : ''}
                 </HeroBadge>
               ) : (
-                <HeroBadge>Free account</HeroBadge>
+                <HeroBadge>{tx("Free account")}</HeroBadge>
               )}
               <HeroBadge icon={<Phone className="w-3.5 h-3.5" />}>
-                {profile?.phoneVerified !== false ? 'Phone verified' : 'Mobile registered'}
+                {profile?.phoneVerified !== false ? tx("Phone verified") : tx("Mobile registered")}
               </HeroBadge>
             </>
           }
@@ -597,16 +597,12 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                   type="button"
                   onClick={onNavigateToFindJobs}
                   className="px-5 min-h-[44px] rounded-full bg-white text-ink hover:bg-slate-100 font-medium text-sm transition-colors whitespace-nowrap cursor-pointer"
-                >
-                  Find jobs
-                </button>
+                >{tx("Find jobs")}</button>
                 <button
                   type="button"
                   onClick={() => switchTab('profile')}
                   className="px-5 min-h-[40px] rounded-full border border-white/25 text-white hover:bg-white/10 font-medium text-sm transition-colors whitespace-nowrap cursor-pointer"
-                >
-                  Edit profile
-                </button>
+                >{tx("Edit profile")}</button>
               </div>
             </div>
           }
@@ -616,7 +612,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
         <DashboardMobileNav
           drawerOpen={mobileDrawerOpen}
           onDrawerOpenChange={setMobileDrawerOpen}
-          drawerTitle="Candidate Menu"
+          drawerTitle={tx("Candidate Menu")}
           drawerSubtitle={profile?.email || user?.email}
           links={sidebarLinks}
           activeTab={activeTab}
@@ -628,7 +624,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           {/* Desktop sidebar (1024px+) */}
           <DashboardSidebar
-            title="Job seeker workspace"
+            title={tx("Job seeker workspace")}
             links={sidebarLinks}
             activeTab={String(activeTab)}
             onSelect={switchTab}
@@ -651,8 +647,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h2 className="text-lg sm:text-xl font-light text-ink">
-                        Your profile is <span className="font-semibold text-gradient-hero">{completion.percentage}% complete</span>
+                      <h2 className="text-lg sm:text-xl font-light text-ink">{tx("Your profile is")}{' '}<span className="font-semibold text-gradient-hero">{completion.percentage}{tx("% complete")}</span>
                       </h2>
                       <span
                         className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
@@ -663,12 +658,11 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                               : 'bg-amber-100 text-amber-800'
                         }`}
                       >
-                        {completion.statusLabel} ({completion.completedCount}/{completion.totalCount} Sections)
-                      </span>
+                        {tx(completion.statusLabel)} ({completion.completedCount}/{completion.totalCount}{' '}{tx("Sections)")}</span>
                     </div>
                     <p className="text-xs text-slate-500 mt-1">
                       {completion.missingItems.length === 0
-                        ? 'Great work. Your profile is complete and fully visible to employers.'
+                        ? tx("Great work. Your profile is complete and fully visible to employers.")
                         : `Complete your profile to improve your visibility to employers. ${completion.missingItems.length} detail${completion.missingItems.length > 1 ? 's' : ''} left.`}
                     </p>
                   </div>
@@ -678,9 +672,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                       type="button"
                       onClick={() => switchTab(completion.missingItems[0].targetTab)}
                       className="px-5 min-h-[44px] rounded-full bg-gradient-hero text-white font-medium text-sm shadow-[0_10px_24px_-10px_rgba(124,58,237,0.7)] whitespace-nowrap cursor-pointer shrink-0"
-                    >
-                      Complete profile
-                    </button>
+                    >{tx("Complete profile")}</button>
                   )}
                 </div>
 
@@ -705,9 +697,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                 {/* Highlighted Missing Information Chips */}
                 {completion.missingItems.length > 0 && (
                   <div className="pt-1">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-800 mb-2">
-                      Missing Information:
-                    </p>
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-800 mb-2">{tx("Missing Information:")}</p>
                     <div className="flex flex-wrap gap-2">
                       {completion.missingItems.map((item) => (
                         <button
@@ -718,7 +708,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-semibold transition-colors cursor-pointer"
                         >
                           <AlertCircle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                          <span>{item.label}</span>
+                          <span>{tx(item.label)}</span>
                           <span className="text-[10px] font-semibold text-amber-700">(+{item.weight}%)</span>
                         </button>
                       ))}
@@ -734,17 +724,12 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                 <div className="bg-white p-4 sm:p-5 rounded-[22px] border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
                     <h2 className="text-base font-semibold text-slate-900 flex items-center gap-2">
-                      <MessageSquare className="w-4 h-4 text-indigo-600" />
-                      Direct Chat with Company HR
-                    </h2>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                      Real-time direct messaging with verified employers &amp; HR teams hiring across Maharashtra.
-                    </p>
+                      <MessageSquare className="w-4 h-4 text-indigo-600" />{tx("Direct Chat with Company HR")}</h2>
+                    <p className="text-xs text-slate-500 mt-0.5">{tx("Real-time direct messaging with verified employers & HR teams hiring across Maharashtra.")}</p>
                   </div>
                   {(
                     <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full self-start sm:self-center">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Free for all job seekers
-                    </span>
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />{' '}{tx("Free for all job seekers")}</span>
                   )}
                 </div>
 
@@ -765,41 +750,41 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
               const firstMissing = completion.missingItems[0];
               const nextStep = firstMissing
                 ? {
-                    kicker: `+${firstMissing.weight}% profile strength`,
-                    title: `Add your ${firstMissing.label.replace(/\s*\(.*\)$/, '').toLowerCase()}`,
-                    body: `${firstMissing.hint}. Employers see complete profiles first.`,
-                    cta: 'Do it now',
+                    kicker: txf('+{n}% profile strength', { n: firstMissing.weight }),
+                    title: txf('Add: {item}', { item: tx(firstMissing.label).replace(/\s*\(.*\)$/, '') }),
+                    body: `${tx(firstMissing.hint)}. ${tx('Employers see complete profiles first.')}`,
+                    cta: tx("Do it now"),
                     action: () => switchTab(firstMissing.targetTab)
                   }
                 : pendingInvitations.length > 0
                   ? {
-                      kicker: 'Employers want you',
-                      title: `Reply to ${pendingInvitations.length} job invitation${pendingInvitations.length > 1 ? 's' : ''}`,
-                      body: 'These companies looked at your profile and invited you to apply.',
-                      cta: 'See invitations',
+                      kicker: tx("Employers want you"),
+                      title: txf(pendingInvitations.length > 1 ? 'Reply to {n} job invitations' : 'Reply to {n} job invitation', { n: pendingInvitations.length }),
+                      body: tx("These companies looked at your profile and invited you to apply."),
+                      cta: tx("See invitations"),
                       action: () => switchTab('invitations')
                     }
                   : totalApps === 0
                     ? {
-                        kicker: 'Your profile is ready',
-                        title: 'Apply to your first job',
-                        body: 'Applying is free. Pick a job near you and send your profile in one tap.',
-                        cta: 'Find jobs',
+                        kicker: tx("Your profile is ready"),
+                        title: tx("Apply to your first job"),
+                        body: tx("Applying is free. Pick a job near you and send your profile in one tap."),
+                        cta: tx("Find jobs"),
                         action: onNavigateToFindJobs
                       }
                     : {
-                        kicker: 'Keep the momentum',
-                        title: matchedJobs.length > 0 ? `${matchedJobs.length} jobs match your profile` : 'Look for more openings',
-                        body: 'People who apply to a few jobs every week hear back sooner.',
-                        cta: matchedJobs.length > 0 ? 'See matches' : 'Find jobs',
+                        kicker: tx("Keep the momentum"),
+                        title: matchedJobs.length > 0 ? txf('{n} jobs match your profile', { n: matchedJobs.length }) : tx('Look for more openings'),
+                        body: tx("People who apply to a few jobs every week hear back sooner."),
+                        cta: matchedJobs.length > 0 ? tx('See matches') : tx('Find jobs'),
                         action: () => (matchedJobs.length > 0 ? switchTab('smart-jobs') : onNavigateToFindJobs())
                       };
 
               const journey = [
-                { label: 'Saved', value: savedJobIds.length, icon: Bookmark, tab: 'saved' as const },
-                { label: 'Applied', value: totalApps, icon: Send, tab: 'applications' as const },
-                { label: 'Under review', value: underReview, icon: Eye, tab: 'applications' as const },
-                { label: 'Shortlisted', value: shortlisted, icon: CheckCircle2, tab: 'applications' as const }
+                { label: tx("Saved"), value: savedJobIds.length, icon: Bookmark, tab: 'saved' as const },
+                { label: tx("Applied"), value: totalApps, icon: Send, tab: 'applications' as const },
+                { label: tx("Under review"), value: underReview, icon: Eye, tab: 'applications' as const },
+                { label: tx("Shortlisted"), value: shortlisted, icon: CheckCircle2, tab: 'applications' as const }
               ];
               const STEPS = ['Applied', 'Viewed', 'Shortlisted', 'Interview Scheduled', 'Selected'];
 
@@ -813,20 +798,20 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                       <div className="hero-mesh animate-blob-b w-[260px] h-[260px] -bottom-36 left-[20%] bg-[#1f5eff] opacity-60" />
                       <div className="absolute inset-0 opacity-[0.08]" style={{ backgroundImage: 'radial-gradient(rgba(255,255,255,0.7) 1px, transparent 1px)', backgroundSize: '20px 20px' }} />
                     </div>
-                    <p className="text-xs text-white/60">Your next step</p>
+                    <p className="text-xs text-white/60">{tx("Your next step")}</p>
                     <span className="mt-3 self-start inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium">
                       <Sparkles className="w-3.5 h-3.5" />
-                      {nextStep.kicker}
+                      {tx(nextStep.kicker)}
                     </span>
-                    <h2 className="mt-3 text-2xl sm:text-[32px] font-semibold leading-tight max-w-md">{nextStep.title}</h2>
-                    <p className="mt-2 text-sm text-white/65 max-w-md leading-relaxed">{nextStep.body}</p>
+                    <h2 className="mt-3 text-2xl sm:text-[32px] font-semibold leading-tight max-w-md">{tx(nextStep.title)}</h2>
+                    <p className="mt-2 text-sm text-white/65 max-w-md leading-relaxed">{tx(nextStep.body)}</p>
                     <div className="mt-auto pt-6 flex flex-wrap items-center gap-2">
                       <button
                         type="button"
                         onClick={nextStep.action}
                         className="inline-flex items-center gap-2 min-h-[46px] px-6 rounded-full bg-white text-ink text-sm font-semibold hover:bg-white/90 transition-colors cursor-pointer"
                       >
-                        {nextStep.cta}
+                        {tx(nextStep.cta)}
                         <Send className="w-4 h-4 -rotate-45 -mt-0.5" />
                       </button>
                       <button
@@ -834,9 +819,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                         onClick={() => switchTab('chat')}
                         className="inline-flex items-center gap-2 min-h-[46px] px-5 rounded-full border border-white/20 text-sm font-medium hover:bg-white/10 transition-colors cursor-pointer"
                       >
-                        <MessageSquare className="w-4 h-4" />
-                        HR chat
-                        {chatUnreadCount > 0 && (
+                        <MessageSquare className="w-4 h-4" />{tx("HR chat")}{chatUnreadCount > 0 && (
                           <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-gradient-hero text-[11px] font-semibold flex items-center justify-center">{chatUnreadCount}</span>
                         )}
                       </button>
@@ -846,7 +829,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                   <div className="xl:col-span-2 rounded-[26px] bg-white border border-line p-6">
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <p className="text-xs text-slate-400">Profile strength</p>
+                        <p className="text-xs text-slate-400">{tx("Profile strength")}</p>
                         <p className="mt-1 text-4xl font-semibold text-ink tabular-nums leading-none">
                           <CountUp value={completion.percentage} suffix="%" />
                         </p>
@@ -860,8 +843,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                               : 'bg-amber-50 text-amber-700'
                         }`}
                       >
-                        {completion.completedCount} of {completion.totalCount} done
-                      </span>
+                        {txf('{a} of {b} done', { a: completion.completedCount, b: completion.totalCount })}</span>
                     </div>
                     {/* Segmented meter: one segment per section, sized by its weight */}
                     <div className="mt-4 flex gap-1 h-2.5" role="progressbar" aria-valuenow={completion.percentage} aria-valuemin={0} aria-valuemax={100}>
@@ -906,10 +888,8 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                 {/* Row 2: application journey */}
                 <div className="rounded-[26px] bg-white border border-line p-6">
                   <div className="flex items-center justify-between gap-3">
-                    <h3 className="text-base font-semibold text-ink">Your job journey</h3>
-                    <button type="button" onClick={() => switchTab('applications')} className="text-xs font-medium text-blue-600 hover:text-ink cursor-pointer">
-                      All applications
-                    </button>
+                    <h3 className="text-base font-semibold text-ink">{tx("Your job journey")}</h3>
+                    <button type="button" onClick={() => switchTab('applications')} className="text-xs font-medium text-blue-600 hover:text-ink cursor-pointer">{tx("All applications")}</button>
                   </div>
                   <div className="mt-6 relative grid grid-cols-2 sm:grid-cols-4 gap-y-6">
                     <div aria-hidden="true" className="hidden sm:block absolute top-6 left-[12.5%] right-[12.5%] h-[2px] bg-gradient-to-r from-[#1f5eff]/30 via-[#a855f7]/30 to-[#ec4899]/30" />
@@ -933,8 +913,8 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                           <span className="mt-3 text-2xl font-semibold text-ink tabular-nums leading-none">
                             <CountUp value={Number(step.value) || 0} />
                           </span>
-                          <span className="mt-1 text-xs text-slate-500">{step.label}</span>
-                          <span className="sr-only">Step {i + 1} of {journey.length}</span>
+                          <span className="mt-1 text-xs text-slate-500">{tx(step.label)}</span>
+                          <span className="sr-only">{tx("Step")}{' '}{i + 1}{' '}{tx("of")}{' '}{journey.length}</span>
                         </button>
                       );
                     })}
@@ -954,11 +934,10 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                       </span>
                       <span className="flex-1 min-w-0">
                         <span className="block text-sm font-semibold text-ink">
-                          {pendingInvitations.length} employer{pendingInvitations.length > 1 ? 's' : ''} invited you to apply
-                        </span>
-                        <span className="block text-xs text-slate-500">Open your invitations to reply.</span>
+                          {txf(pendingInvitations.length > 1 ? '{n} employers invited you to apply' : '{n} employer invited you to apply', { n: pendingInvitations.length })}</span>
+                        <span className="block text-xs text-slate-500">{tx("Open your invitations to reply.")}</span>
                       </span>
-                      <span className="text-xs font-medium text-blue-600">View</span>
+                      <span className="text-xs font-medium text-blue-600">{tx("View")}</span>
                     </span>
                   </button>
                 )}
@@ -967,21 +946,16 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                 <div className="rounded-[26px] bg-white border border-line p-6">
                   <div className="flex items-center justify-between gap-3">
                     <h3 className="text-base font-semibold text-ink inline-flex items-center gap-2">
-                      <Sparkles className="w-4 h-4 text-[#a855f7]" />
-                      Jobs that match you
-                    </h3>
+                      <Sparkles className="w-4 h-4 text-[#a855f7]" />{tx("Jobs that match you")}</h3>
                     {matchedJobs.length > 0 && (
-                      <button type="button" onClick={() => switchTab('smart-jobs')} className="text-xs font-medium text-blue-600 hover:text-ink cursor-pointer">
-                        See all {matchedJobs.length}
+                      <button type="button" onClick={() => switchTab('smart-jobs')} className="text-xs font-medium text-blue-600 hover:text-ink cursor-pointer">{tx("See all")}{' '}{matchedJobs.length}
                       </button>
                     )}
                   </div>
                   {matchedJobs.length === 0 ? (
                     <div className="mt-4 rounded-2xl bg-paper p-6 text-center">
-                      <p className="text-sm text-slate-600">Add your skills and preferred district to get matched with jobs.</p>
-                      <button type="button" onClick={() => switchTab('profile')} className="mt-3 min-h-[40px] px-5 rounded-full bg-ink text-white text-sm font-medium cursor-pointer">
-                        Add skills
-                      </button>
+                      <p className="text-sm text-slate-600">{tx("Add your skills and preferred district to get matched with jobs.")}</p>
+                      <button type="button" onClick={() => switchTab('profile')} className="mt-3 min-h-[40px] px-5 rounded-full bg-ink text-white text-sm font-medium cursor-pointer">{tx("Add skills")}</button>
                     </div>
                   ) : (
                     <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -1003,7 +977,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                               </span>
                             </span>
                             <span className="min-w-0">
-                              <span className="block text-sm font-semibold text-ink line-clamp-2">{job.title}</span>
+                              <span className="block text-sm font-semibold text-ink line-clamp-2">{tx(job.title)}</span>
                               <span className="block text-xs text-slate-500 truncate">
                                 {job.companyName} · {job.district}
                               </span>
@@ -1013,7 +987,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                             <Check className="inline w-3.5 h-3.5 text-emerald-500 -mt-0.5 mr-1" />
                             {matchReasons[0]}
                           </span>
-                          <span className="mt-auto text-xs font-semibold text-blue-600 group-hover:text-ink">View &amp; apply</span>
+                          <span className="mt-auto text-xs font-semibold text-blue-600 group-hover:text-ink">{tx("View & apply")}</span>
                         </button>
                       ))}
                     </div>
@@ -1023,19 +997,16 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                 {/* Row 4: recent applications with a progress track */}
                 <div className="rounded-[26px] bg-white border border-line p-6">
                   <div className="flex items-center justify-between gap-3">
-                    <h3 className="text-base font-semibold text-ink">Recent applications</h3>
+                    <h3 className="text-base font-semibold text-ink">{tx("Recent applications")}</h3>
                     {totalApps > 0 && (
-                      <button type="button" onClick={() => switchTab('applications')} className="text-xs font-medium text-blue-600 hover:text-ink cursor-pointer">
-                        View all {totalApps}
+                      <button type="button" onClick={() => switchTab('applications')} className="text-xs font-medium text-blue-600 hover:text-ink cursor-pointer">{tx("View all")}{' '}{totalApps}
                       </button>
                     )}
                   </div>
                   {applications.length === 0 ? (
                     <div className="mt-4 rounded-2xl bg-paper p-6 text-center">
-                      <p className="text-sm text-slate-600">You haven’t applied to any jobs yet.</p>
-                      <button type="button" onClick={onNavigateToFindJobs} className="mt-3 min-h-[40px] px-5 rounded-full bg-gradient-hero text-white text-sm font-medium cursor-pointer">
-                        Find jobs near you
-                      </button>
+                      <p className="text-sm text-slate-600">{tx("You haven’t applied to any jobs yet.")}</p>
+                      <button type="button" onClick={onNavigateToFindJobs} className="mt-3 min-h-[40px] px-5 rounded-full bg-gradient-hero text-white text-sm font-medium cursor-pointer">{tx("Find jobs near you")}</button>
                     </div>
                   ) : (
                     <ul className="mt-4 divide-y divide-line" role="list">
@@ -1083,13 +1054,12 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                             </div>
                             <div className="mt-1.5 hidden sm:flex justify-between text-[10px] text-slate-400">
                               {STEPS.map(step => (
-                                <span key={step}>{step === 'Interview Scheduled' ? 'Interview' : step}</span>
+                                <span key={step}>{step === 'Interview Scheduled' ? tx("Interview") : step}</span>
                               ))}
                             </div>
                             {app.interviewDate && (
                               <p className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-50 text-xs text-purple-800">
-                                <Calendar className="w-3.5 h-3.5" />
-                                Interview {app.interviewDate} at {app.interviewTime || '11:00 AM'}
+                                <Calendar className="w-3.5 h-3.5" />{txf('Interview {date} at {time}', { date: app.interviewDate, time: app.interviewTime || tx('11:00 AM') })}
                                 {app.interviewLocationOrLink ? ` · ${app.interviewLocationOrLink}` : ''}
                               </p>
                             )}
@@ -1105,11 +1075,9 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                   <div className="rounded-[26px] p-[1.5px] bg-gradient-to-r from-[#1f5eff]/40 via-[#a855f7]/40 to-[#ec4899]/40">
                     <div className="rounded-[24.5px] bg-gradient-to-r from-[#f5f7ff] via-white to-[#fcf5ff] p-6 flex flex-col lg:flex-row lg:items-center gap-5">
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs text-slate-500">Optional · {ANNUAL_PASS_PLAN_NAME}</p>
-                        <h3 className="mt-1 text-lg font-semibold text-ink">Want a few extra tools?</h3>
-                        <p className="mt-1 text-xs text-slate-500 max-w-xl leading-relaxed">
-                          Searching and applying stay free. The toolkit adds the tools below for one year. It does not improve your chances of selection; hiring decisions rest with employers.
-                        </p>
+                        <p className="text-xs text-slate-500">{tx("Optional ·")}{' '}{ANNUAL_PASS_PLAN_NAME}</p>
+                        <h3 className="mt-1 text-lg font-semibold text-ink">{tx("Want a few extra tools?")}</h3>
+                        <p className="mt-1 text-xs text-slate-500 max-w-xl leading-relaxed">{tx("Searching and applying stay free. The toolkit adds the tools below for one year. It does not improve your chances of selection; hiring decisions rest with employers.")}</p>
                         <div className="mt-3 flex flex-wrap gap-1.5">
                           {PASS_INCLUDED_DIGITAL_TOOLS.map(tool => (
                             <span key={tool} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-line text-xs text-slate-600">
@@ -1128,9 +1096,9 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                       <div className="shrink-0 lg:text-right">
                         <p className="text-2xl font-semibold text-ink tabular-nums">
                           {formatInr(STUDENT_BASE_FEE_INR)}
-                          <span className="text-xs font-normal text-slate-500"> + {GST_RATE_PERCENT}% GST</span>
+                          <span className="text-xs font-normal text-slate-500"> + {GST_RATE_PERCENT}{tx("% GST")}</span>
                         </p>
-                        <p className="text-[11px] text-slate-400">Total {formatInr(STUDENT_TOTAL_PAYABLE_INR)} for 1 year</p>
+                        <p className="text-[11px] text-slate-400">{tx("Total")}{' '}{formatInr(STUDENT_TOTAL_PAYABLE_INR)}{' '}{tx("for 1 year")}</p>
                         <button
                           type="button"
                           onClick={() => {
@@ -1139,9 +1107,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                           }}
                           className="mt-3 inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full bg-ink text-white text-sm font-medium hover:bg-slate-800 transition-colors cursor-pointer"
                         >
-                          <ShieldCheck className="w-4 h-4" />
-                          Get the toolkit
-                        </button>
+                          <ShieldCheck className="w-4 h-4" />{tx("Get the toolkit")}</button>
                       </div>
                     </div>
                   </div>
@@ -1159,28 +1125,22 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                       <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
                         <Sparkles className="w-4 h-4" />
                       </div>
-                      <h3 className="font-semibold text-slate-900 text-base">
-                        Smart Job Match • Recommended for You
-                      </h3>
+                      <h3 className="font-semibold text-slate-900 text-base">{tx("Smart Job Match • Recommended for You")}</h3>
                     </div>
-                    <p className="text-xs text-slate-500 mt-1">
-                      Matched to your education ({profile?.education?.highestQualification || 'Graduate'}), skills, experience, and district ({profile?.district}).
+                    <p className="text-xs text-slate-500 mt-1">{tx("Matched to your education (")}{profile?.education?.highestQualification || tx("Graduate")}{tx("), skills, experience, and district (")}{profile?.district}).
                     </p>
                   </div>
                   <span className="text-xs font-semibold text-blue-700 bg-blue-50 px-3 py-1 rounded-full border border-blue-200 shrink-0 self-start sm:self-center">
-                    {matchedJobs.length} Matches Found
-                  </span>
+                    {matchedJobs.length}{' '}{tx("Matches Found")}</span>
                 </div>
 
                 {matchedJobs.length === 0 ? (
                   <div className="text-center py-12 text-slate-400 text-xs">
-                    <p>No jobs currently match your profile criteria.</p>
+                    <p>{tx("No jobs currently match your profile criteria.")}</p>
                     <button
                       onClick={onNavigateToFindJobs}
                       className="mt-2 text-blue-600 font-semibold hover:underline"
-                    >
-                      Browse All Vacancies
-                    </button>
+                    >{tx("Browse All Vacancies")}</button>
                   </div>
                 ) : (
                   <div className="space-y-3">
@@ -1203,7 +1163,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                                 className="font-semibold text-slate-900 text-sm hover:text-blue-600 cursor-pointer"
                                 onClick={() => onViewJob(job)}
                               >
-                                {job.title}
+                                {tx(job.title)}
                               </h4>
                               <span
                                 className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full ${isHighMatch
@@ -1212,12 +1172,12 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                                   }`}
                               >
                                 <Sparkles className="w-3 h-3" />
-                                <span>{matchScore}% Match</span>
+                                <span>{matchScore}{tx("% Match")}</span>
                               </span>
                             </div>
 
                             <p className="text-xs text-slate-600">
-                              <strong className="text-slate-800">{job.companyName}</strong> • {job.district}, Maharashtra • ₹{job.salaryMin.toLocaleString('en-IN')} - ₹{job.salaryMax.toLocaleString('en-IN')} / {job.salaryType}
+                              <strong className="text-slate-800">{job.companyName}</strong> • {job.district}{tx(", Maharashtra • ₹")}{job.salaryMin.toLocaleString('en-IN')} - ₹{job.salaryMax.toLocaleString('en-IN')} / {job.salaryType}
                             </p>
 
                             {/* Why it matched */}
@@ -1238,9 +1198,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                           <button
                             onClick={() => onViewJob(job)}
                             className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-xl shadow-xs transition-colors cursor-pointer"
-                          >
-                            View & Apply Free
-                          </button>
+                          >{tx("View & Apply Free")}</button>
                         </div>
                       </div>
                     ))}
@@ -1258,26 +1216,19 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                       <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center">
                         <Mail className="w-4 h-4" />
                       </div>
-                      <h3 className="font-semibold text-slate-900 text-base">
-                        Direct Employer Invitations
-                      </h3>
+                      <h3 className="font-semibold text-slate-900 text-base">{tx("Direct Employer Invitations")}</h3>
                     </div>
-                    <p className="text-xs text-slate-500 mt-1">
-                      Exclusive job invitations sent directly to you by hiring employers on RozgarX.
-                    </p>
+                    <p className="text-xs text-slate-500 mt-1">{tx("Exclusive job invitations sent directly to you by hiring employers on RozgarX.")}</p>
                   </div>
                   <span className="text-xs font-semibold text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 shrink-0 self-start sm:self-center">
-                    {invitations.length} Total Received
-                  </span>
+                    {invitations.length}{' '}{tx("Total Received")}</span>
                 </div>
 
                 {invitations.length === 0 ? (
                   <div className="text-center py-12 text-slate-400 text-xs">
                     <Mail className="w-8 h-8 mx-auto text-slate-300 mb-2" />
-                    <p>No employer invitations received yet.</p>
-                    <p className="text-[11px] text-slate-400 mt-1">
-                      Keep your profile and skills up-to-date so employers can discover and invite you.
-                    </p>
+                    <p>{tx("No employer invitations received yet.")}</p>
+                    <p className="text-[11px] text-slate-400 mt-1">{tx("Keep your profile and skills up-to-date so employers can discover and invite you.")}</p>
                   </div>
                 ) : (
                   <div className="space-y-3">
@@ -1294,8 +1245,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                             <div className="flex items-center gap-2 flex-wrap">
                               <h4 className="font-semibold text-slate-900 text-sm">{inv.jobTitle}</h4>
                               <span className="bg-blue-100 text-blue-800 text-[10px] font-semibold px-2 py-0.5 rounded-full">
-                                {inv.matchScore}% Match
-                              </span>
+                                {inv.matchScore}{tx("% Match")}</span>
                               <span
                                 className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${inv.status === 'accepted'
                                   ? 'bg-emerald-100 text-emerald-800'
@@ -1308,15 +1258,13 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                               </span>
                             </div>
                             <p className="text-xs font-semibold text-slate-700">
-                              {inv.companyName} • {inv.district}, Maharashtra
-                            </p>
+                              {inv.companyName} • {inv.district}{tx(", Maharashtra")}</p>
                             {inv.message && (
                               <p className="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-lg border border-slate-100 mt-1">
                                 "{inv.message}"
                               </p>
                             )}
-                            <span className="text-[10px] text-slate-400 block pt-0.5">
-                              Received {new Date(inv.createdAt).toLocaleDateString()}
+                            <span className="text-[10px] text-slate-400 block pt-0.5">{tx("Received")}{' '}{new Date(inv.createdAt).toLocaleDateString()}
                             </span>
                           </div>
                         </div>
@@ -1329,24 +1277,20 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                                 className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
                               >
                                 <CheckCircle className="w-3.5 h-3.5" />
-                                <span>Accept & Apply</span>
+                                <span>{tx("Accept & Apply")}</span>
                               </button>
                               <button
                                 onClick={() => handleRespondInvitation(inv, 'declined')}
                                 className="px-3 py-2 border border-slate-200 text-slate-600 hover:bg-slate-100 font-semibold text-xs rounded-xl transition-colors cursor-pointer"
-                              >
-                                Decline
-                              </button>
+                              >{tx("Decline")}</button>
                             </>
                           ) : inv.status === 'accepted' ? (
                             <span className="text-xs font-semibold text-emerald-700 flex items-center gap-1">
                               <CheckCircle className="w-4 h-4" />
-                              <span>Accepted & Applied</span>
+                              <span>{tx("Accepted & Applied")}</span>
                             </span>
                           ) : (
-                            <span className="text-xs font-semibold text-slate-400">
-                              Declined
-                            </span>
+                            <span className="text-xs font-semibold text-slate-400">{tx("Declined")}</span>
                           )}
                         </div>
                       </div>
@@ -1360,16 +1304,13 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
             {activeTab === 'applications' && (
               <div className="bg-white p-5 rounded-[22px] border border-line space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b border-line">
-                  <h3 className="font-semibold text-ink text-base">
-                    All Submitted Applications ({applications.length})
+                  <h3 className="font-semibold text-ink text-base">{tx("All Submitted Applications (")}{applications.length})
                   </h3>
-                  <span className="text-xs text-slate-400">Real-time status updates from employers</span>
+                  <span className="text-xs text-slate-400">{tx("Real-time status updates from employers")}</span>
                 </div>
 
                 {applications.length === 0 ? (
-                  <div className="p-12 text-center text-slate-500 text-xs">
-                    No applications submitted yet.
-                  </div>
+                  <div className="p-12 text-center text-slate-500 text-xs">{tx("No applications submitted yet.")}</div>
                 ) : (
                   <div className="divide-y divide-slate-100">
                     {applications.map(app => (
@@ -1378,8 +1319,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                           <div>
                             <h4 className="font-semibold text-slate-900 text-sm">{app.jobTitle}</h4>
                             <p className="text-xs text-slate-600 mt-0.5">{app.companyName}</p>
-                            <span className="text-[11px] text-slate-400 block mt-1">
-                              Applied on {new Date(app.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}
+                            <span className="text-[11px] text-slate-400 block mt-1">{tx("Applied on")}{' '}{new Date(app.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}
                             </span>
                           </div>
 
@@ -1400,9 +1340,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                               <button
                                 onClick={() => handleWithdraw(app.id)}
                                 className="text-xs text-red-500 hover:text-red-700 underline"
-                              >
-                                Withdraw
-                              </button>
+                              >{tx("Withdraw")}</button>
                             )}
                           </div>
                         </div>
@@ -1415,7 +1353,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
 
                         {app.interviewDate && (
                           <div className="p-3 bg-purple-50 border border-purple-200 rounded-lg text-xs text-purple-900">
-                            <strong>Interview:</strong> {app.interviewDate} at {app.interviewTime}. {app.interviewLocationOrLink}
+                            <strong>{tx("Interview:")}</strong> {app.interviewDate}{' '}{tx("at")}{' '}{app.interviewTime}. {app.interviewLocationOrLink}
                           </div>
                         )}
                       </div>
@@ -1430,15 +1368,12 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
               <form onSubmit={handleProfileSave} className="bg-white p-5 sm:p-6 rounded-[22px] border border-line space-y-6">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-line gap-2">
                   <div>
-                    <h3 className="font-semibold text-slate-900 text-base">Student Profile &amp; Picture</h3>
-                    <p className="text-xs text-slate-500">
-                      Update your personal, education, experience, and skill details to boost completion score.
-                    </p>
+                    <h3 className="font-semibold text-slate-900 text-base">{tx("Student Profile & Picture")}</h3>
+                    <p className="text-xs text-slate-500">{tx("Update your personal, education, experience, and skill details to boost completion score.")}</p>
                   </div>
                   {saveSuccess && (
                     <span className="text-xs text-emerald-600 font-semibold flex items-center gap-1 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
-                      <CheckCircle2 className="w-4 h-4" /> Saved! Profile {completion.percentage}% Complete
-                    </span>
+                      <CheckCircle2 className="w-4 h-4" />{' '}{tx("Saved! Profile")}{' '}{completion.percentage}{tx("% Complete")}</span>
                   )}
                 </div>
 
@@ -1459,10 +1394,8 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                       )}
                     </div>
                     <div>
-                      <h4 className="text-sm font-semibold text-slate-900">Student Profile Picture</h4>
-                      <p className="text-xs text-slate-600 mt-0.5">
-                        Auto-converted &amp; compressed to <strong>WebP (&lt; 50 KB)</strong> and stored in private <code>student-profiles</code> bucket.
-                      </p>
+                      <h4 className="text-sm font-semibold text-slate-900">{tx("Student Profile Picture")}</h4>
+                      <p className="text-xs text-slate-600 mt-0.5">{tx("Auto-converted & compressed to")}{' '}<strong>{tx("WebP (< 50 KB)")}</strong>{' '}{tx("and stored in private")}{' '}<code>{tx("student-profiles")}</code>{' '}{tx("bucket.")}</p>
                       {photoStatusMsg && (
                         <p className="text-[11px] font-semibold text-emerald-700 mt-1">{photoStatusMsg}</p>
                       )}
@@ -1475,7 +1408,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                   <div className="flex items-center gap-2 shrink-0">
                     <label className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs shadow-xs cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap">
                       {photoUploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Camera className="w-3.5 h-3.5" />}
-                      <span>{profile.profilePhoto ? 'Change Photo' : 'Upload Photo'}</span>
+                      <span>{profile.profilePhoto ? tx("Change Photo") : tx("Upload Photo")}</span>
                       <input
                         type="file"
                         accept="image/*"
@@ -1490,7 +1423,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                         disabled={photoUploading}
                         onClick={handleDeletePhoto}
                         className="p-2 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 text-xs font-semibold cursor-pointer"
-                        title="Remove profile photo"
+                        title={tx("Remove profile photo")}
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -1500,12 +1433,10 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
 
                 {/* Personal Information */}
                 <div>
-                  <h4 className="text-xs font-semibold text-slate-800 uppercase tracking-wider mb-3">
-                    Personal &amp; Location Details
-                  </h4>
+                  <h4 className="text-xs font-semibold text-slate-800 uppercase tracking-wider mb-3">{tx("Personal & Location Details")}</h4>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                     <div>
-                      <label className="block text-slate-700 font-medium mb-1">Full Name</label>
+                      <label className="block text-slate-700 font-medium mb-1">{tx("Full Name")}</label>
                       <input
                         type="text"
                         value={profile.fullName}
@@ -1514,7 +1445,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                       />
                     </div>
                     <div>
-                      <label className="block text-slate-700 font-medium mb-1">Email</label>
+                      <label className="block text-slate-700 font-medium mb-1">{tx("Email")}</label>
                       <input
                         type="email"
                         value={profile.email}
@@ -1523,7 +1454,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                       />
                     </div>
                     <div>
-                      <label className="block text-slate-700 font-medium mb-1">Mobile Number</label>
+                      <label className="block text-slate-700 font-medium mb-1">{tx("Mobile Number")}</label>
                       <input
                         type="tel"
                         value={profile.mobile}
@@ -1532,7 +1463,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                       />
                     </div>
                     <div>
-                      <label className="block text-slate-700 font-medium mb-1">District</label>
+                      <label className="block text-slate-700 font-medium mb-1">{tx("District")}</label>
                       <select
                         value={profile.district}
                         onChange={e => setProfile({ ...profile, district: e.target.value })}
@@ -1546,22 +1477,22 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                       </select>
                     </div>
                     <div>
-                      <label className="block text-slate-700 font-medium mb-1">City / Taluka</label>
+                      <label className="block text-slate-700 font-medium mb-1">{tx("City / Taluka")}</label>
                       <input
                         type="text"
                         value={profile.city || ''}
                         onChange={e => setProfile({ ...profile, city: e.target.value })}
-                        placeholder="e.g. Kothrud / Hinjewadi"
+                        placeholder={tx("e.g. Kothrud / Hinjewadi")}
                         className="w-full p-2.5 border border-slate-200 rounded-xl"
                       />
                     </div>
                     <div>
-                      <label className="block text-slate-700 font-medium mb-1">Full Address</label>
+                      <label className="block text-slate-700 font-medium mb-1">{tx("Full Address")}</label>
                       <input
                         type="text"
                         value={profile.address || ''}
                         onChange={e => setProfile({ ...profile, address: e.target.value })}
-                        placeholder="Area, landmark, pincode"
+                        placeholder={tx("Area, landmark, pincode")}
                         className="w-full p-2.5 border border-slate-200 rounded-xl"
                       />
                     </div>
@@ -1570,12 +1501,10 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
 
                 {/* Education */}
                 <div className="pt-3 border-t border-slate-100">
-                  <h4 className="text-xs font-semibold text-slate-800 uppercase tracking-wider mb-3">
-                    Education &amp; Qualification
-                  </h4>
+                  <h4 className="text-xs font-semibold text-slate-800 uppercase tracking-wider mb-3">{tx("Education & Qualification")}</h4>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
                     <div>
-                      <label className="block text-slate-700 font-medium mb-1">Highest Qualification</label>
+                      <label className="block text-slate-700 font-medium mb-1">{tx("Highest Qualification")}</label>
                       <input
                         type="text"
                         value={profile.education.highestQualification}
@@ -1589,7 +1518,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                       />
                     </div>
                     <div>
-                      <label className="block text-slate-700 font-medium mb-1">Degree / Course</label>
+                      <label className="block text-slate-700 font-medium mb-1">{tx("Degree / Course")}</label>
                       <input
                         type="text"
                         value={profile.education.degreeName}
@@ -1599,12 +1528,12 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                             education: { ...profile.education, degreeName: e.target.value }
                           })
                         }
-                        placeholder="e.g. B.E. Mechanical / B.Com"
+                        placeholder={tx("e.g. B.E. Mechanical / B.Com")}
                         className="w-full p-2.5 border border-slate-200 rounded-xl"
                       />
                     </div>
                     <div>
-                      <label className="block text-slate-700 font-medium mb-1">College / Institute</label>
+                      <label className="block text-slate-700 font-medium mb-1">{tx("College / Institute")}</label>
                       <input
                         type="text"
                         value={profile.education.institute}
@@ -1614,12 +1543,12 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                             education: { ...profile.education, institute: e.target.value }
                           })
                         }
-                        placeholder="e.g. COEP / Savitribai Phule Pune University"
+                        placeholder={tx("e.g. COEP / Savitribai Phule Pune University")}
                         className="w-full p-2.5 border border-slate-200 rounded-xl"
                       />
                     </div>
                     <div>
-                      <label className="block text-slate-700 font-medium mb-1">Passing Year</label>
+                      <label className="block text-slate-700 font-medium mb-1">{tx("Passing Year")}</label>
                       <input
                         type="text"
                         value={profile.education.passingYear}
@@ -1638,12 +1567,10 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
 
                 {/* Experience */}
                 <div className="pt-3 border-t border-slate-100">
-                  <h4 className="text-xs font-semibold text-slate-800 uppercase tracking-wider mb-3">
-                    Experience &amp; Salary Expectation
-                  </h4>
+                  <h4 className="text-xs font-semibold text-slate-800 uppercase tracking-wider mb-3">{tx("Experience & Salary Expectation")}</h4>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                     <div>
-                      <label className="block text-slate-700 font-medium mb-1">Total Experience (Years)</label>
+                      <label className="block text-slate-700 font-medium mb-1">{tx("Total Experience (Years)")}</label>
                       <input
                         type="number"
                         step="0.5"
@@ -1663,7 +1590,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                       />
                     </div>
                     <div>
-                      <label className="block text-slate-700 font-medium mb-1">Current / Target Role</label>
+                      <label className="block text-slate-700 font-medium mb-1">{tx("Current / Target Role")}</label>
                       <input
                         type="text"
                         value={profile.experience.designation || ''}
@@ -1673,12 +1600,12 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                             experience: { ...profile.experience, designation: e.target.value }
                           })
                         }
-                        placeholder="e.g. Junior Engineer / Tally Executive"
+                        placeholder={tx("e.g. Junior Engineer / Tally Executive")}
                         className="w-full p-2.5 border border-slate-200 rounded-xl"
                       />
                     </div>
                     <div>
-                      <label className="block text-slate-700 font-medium mb-1">Expected Monthly Salary (₹)</label>
+                      <label className="block text-slate-700 font-medium mb-1">{tx("Expected Monthly Salary (₹)")}</label>
                       <input
                         type="number"
                         min="0"
@@ -1698,9 +1625,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
 
                 {/* Skills Tag Editor */}
                 <div className="pt-3 border-t border-slate-100 space-y-2.5">
-                  <h4 className="text-xs font-semibold text-slate-800 uppercase tracking-wider">
-                    Core Skills (Add 2+ Skills)
-                  </h4>
+                  <h4 className="text-xs font-semibold text-slate-800 uppercase tracking-wider">{tx("Core Skills (Add 2+ Skills)")}</h4>
                   <div className="flex flex-wrap gap-2">
                     {(profile.skills || []).map((skill) => (
                       <span
@@ -1739,7 +1664,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                           }
                         }
                       }}
-                      placeholder="Add a skill (e.g. React, Tally Prime, CNC)"
+                      placeholder={tx("Add a skill (e.g. React, Tally Prime, CNC)")}
                       className="flex-1 p-2.5 text-xs border border-slate-200 rounded-xl"
                     />
                     <button
@@ -1753,8 +1678,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                       }}
                       className="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer inline-flex items-center gap-1"
                     >
-                      <Plus className="w-3.5 h-3.5" /> Add
-                    </button>
+                      <Plus className="w-3.5 h-3.5" />{' '}{tx("Add")}</button>
                   </div>
                 </div>
 
@@ -1765,7 +1689,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                     className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-semibold text-xs rounded-xl shadow-xs transition-colors inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     {profileSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
-                    <span>{profileSaving ? 'Saving Changes...' : 'Save Profile Changes'}</span>
+                    <span>{profileSaving ? tx("Saving Changes...") : tx("Save Profile Changes")}</span>
                   </button>
                 </div>
               </form>
@@ -1779,17 +1703,13 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line pb-4">
                     <div>
                       <h3 className="font-semibold text-slate-900 text-base flex items-center gap-2">
-                        <FileText className="w-4 h-4 text-indigo-600" />
-                        Resume &amp; CV Upload
-                      </h3>
-                      <p className="text-xs text-slate-500 mt-0.5">
-                        Upload your PDF, DOC, or DOCX resume stored securely in Supabase private storage.
-                      </p>
+                        <FileText className="w-4 h-4 text-indigo-600" />{tx("Resume & CV Upload")}</h3>
+                      <p className="text-xs text-slate-500 mt-0.5">{tx("Upload your PDF, DOC, or DOCX resume stored securely in Supabase private storage.")}</p>
                     </div>
 
                     <label className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs shadow-xs cursor-pointer inline-flex items-center gap-2 self-start sm:self-center whitespace-nowrap">
                       {resumeUploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
-                      <span>{uploadedResume ? 'Replace Resume / CV' : 'Upload Resume / CV'}</span>
+                      <span>{uploadedResume ? tx("Replace Resume / CV") : tx("Upload Resume / CV")}</span>
                       <input
                         type="file"
                         accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
@@ -1822,15 +1742,14 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                         </div>
                         <div className="min-w-0">
                           <p className="text-sm font-semibold text-slate-900 truncate">{uploadedResume.fileName}</p>
-                          <p className="text-xs text-slate-500 mt-0.5">
-                            Uploaded on{' '}
+                          <p className="text-xs text-slate-500 mt-0.5">{tx("Uploaded on")}{' '}
                             {uploadedResume.uploadedAt
                               ? new Date(uploadedResume.uploadedAt).toLocaleDateString('en-IN', {
                                   day: '2-digit',
                                   month: 'short',
                                   year: 'numeric'
                                 })
-                              : 'Today'}
+                              : tx("Today")}
                             {uploadedResume.fileSizeBytes
                               ? ` • ${(uploadedResume.fileSizeBytes / 1024).toFixed(1)} KB`
                               : ''}
@@ -1845,8 +1764,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                             onClick={() => setResumePreviewModalOpen(true)}
                             className="px-3 py-2 rounded-xl border border-indigo-200 bg-white hover:bg-indigo-50 text-indigo-700 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                           >
-                            <Eye className="w-3.5 h-3.5" /> Preview
-                          </button>
+                            <Eye className="w-3.5 h-3.5" />{' '}{tx("Preview")}</button>
                         )}
                         {uploadedResume.downloadUrl && (
                           <a
@@ -1855,8 +1773,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                             rel="noopener noreferrer"
                             className="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5"
                           >
-                            <Download className="w-3.5 h-3.5" /> Download
-                          </a>
+                            <Download className="w-3.5 h-3.5" />{' '}{tx("Download")}</a>
                         )}
                         <button
                           type="button"
@@ -1864,17 +1781,14 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                           onClick={handleDeleteResume}
                           className="px-3 py-2 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                         >
-                          <Trash2 className="w-3.5 h-3.5" /> Delete
-                        </button>
+                          <Trash2 className="w-3.5 h-3.5" />{' '}{tx("Delete")}</button>
                       </div>
                     </div>
                   ) : (
                     <div className="p-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 text-center space-y-2">
                       <Upload className="w-7 h-7 text-slate-400 mx-auto" />
-                      <p className="text-xs font-semibold text-slate-700">No resume uploaded yet</p>
-                      <p className="text-[11px] text-slate-500">
-                        Upload your PDF/DOCX CV above to add +20% to your profile completion score, or create one using our Resume Builder below.
-                      </p>
+                      <p className="text-xs font-semibold text-slate-700">{tx("No resume uploaded yet")}</p>
+                      <p className="text-[11px] text-slate-500">{tx("Upload your PDF/DOCX CV above to add +20% to your profile completion score, or create one using our Resume Builder below.")}</p>
                     </div>
                   )}
                 </div>
@@ -1887,15 +1801,12 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
             {activeTab === 'saved' && (
               <div className="bg-white p-5 rounded-[22px] border border-line space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b border-line">
-                  <h3 className="font-semibold text-ink text-base">
-                    Bookmarked Vacancies ({savedJobsList.length})
+                  <h3 className="font-semibold text-ink text-base">{tx("Bookmarked Vacancies (")}{savedJobsList.length})
                   </h3>
                 </div>
 
                 {savedJobsList.length === 0 ? (
-                  <div className="p-8 sm:p-12 text-center text-slate-500 text-xs">
-                    No jobs bookmarked yet.
-                  </div>
+                  <div className="p-8 sm:p-12 text-center text-slate-500 text-xs">{tx("No jobs bookmarked yet.")}</div>
                 ) : (
                   <div className="space-y-3">
                     {savedJobsList.map(job => (
@@ -1904,7 +1815,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                         className="p-4 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-slate-300"
                       >
                         <div className="min-w-0">
-                          <h4 className="font-semibold text-slate-900 text-sm truncate">{job.title}</h4>
+                          <h4 className="font-semibold text-slate-900 text-sm truncate">{tx(job.title)}</h4>
                           <p className="text-xs text-slate-600 truncate">{job.companyName} • {job.district}</p>
                           <span className="text-[11px] text-emerald-700 font-semibold block mt-0.5">
                             ₹{job.salaryMin.toLocaleString('en-IN')} - ₹{job.salaryMax.toLocaleString('en-IN')} / {job.salaryType}
@@ -1916,15 +1827,13 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                             type="button"
                             onClick={() => onViewJob(job)}
                             className="flex-1 sm:flex-initial px-4 min-h-[44px] sm:min-h-[38px] bg-blue-600 text-white font-semibold text-xs rounded-xl hover:bg-blue-700 whitespace-nowrap cursor-pointer"
-                          >
-                            View &amp; Apply
-                          </button>
+                          >{tx("View & Apply")}</button>
                           <button
                             type="button"
                             onClick={() => toggleSaveJob(job.id)}
                             aria-label={`Remove ${job.title} bookmark`}
                             className="min-w-[44px] min-h-[44px] sm:min-w-[38px] sm:min-h-[38px] flex items-center justify-center text-red-500 hover:bg-red-50 border border-red-100 rounded-xl text-xs shrink-0 cursor-pointer"
-                            title="Remove"
+                            title={tx("Remove")}
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -1953,10 +1862,8 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
             {activeTab === 'settings' && profile && (
               <div className="bg-white p-6 rounded-[22px] border border-line space-y-6">
                 <div>
-                  <h3 className="font-semibold text-slate-900 text-base">Privacy & Data Management</h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Exercise your data principal rights under India’s Digital Personal Data Protection (DPDP) Act 2023 & GDPR.
-                  </p>
+                  <h3 className="font-semibold text-slate-900 text-base">{tx("Privacy & Data Management")}</h3>
+                  <p className="text-xs text-slate-500 mt-0.5">{tx("Exercise your data principal rights under India’s Digital Personal Data Protection (DPDP) Act 2023 & GDPR.")}</p>
                 </div>
 
                 {/* Career Toolkit GST Invoices & Delivery Proof Receipts */}
@@ -1964,43 +1871,41 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <p className="text-xs font-semibold text-slate-900 flex items-center gap-1.5">
-                        <Receipt className="w-4 h-4 text-indigo-600" /> {ANNUAL_PASS_PLAN_NAME} — GST Invoices &amp; Proof of Delivery
-                      </p>
-                      <p className="text-[11px] text-slate-500">
-                        Career Toolkit (1 year) ₹199.00 + 18% GST ₹35.82 = ₹234.82 total • Support: {SUPPORT_EMAIL} / {SUPPORT_PHONE_DISPLAY}
+                        <Receipt className="w-4 h-4 text-indigo-600" /> {ANNUAL_PASS_PLAN_NAME}{' '}{tx("— GST Invoices & Proof of Delivery")}</p>
+                      <p className="text-[11px] text-slate-500">{tx("Career Toolkit (1 year) ₹199.00 + 18% GST ₹35.82 = ₹234.82 total • Support:")}{' '}{SUPPORT_EMAIL} / {SUPPORT_PHONE_DISPLAY}
                       </p>
                     </div>
                   </div>
                   {paymentTransactions.length === 0 ? (
-                    <p className="text-xs text-slate-500">No pass payment transactions recorded yet.</p>
+                    <p className="text-xs text-slate-500">{tx("No pass payment transactions recorded yet.")}</p>
                   ) : (
                     <div className="space-y-2">
-                      {paymentTransactions.map((tx) => (
+                      {paymentTransactions.map((txn) => (
                         <div
-                          key={tx.id}
+                          key={txn.id}
                           className="p-3 bg-white rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
                         >
                           <div>
                             <p className="font-semibold text-slate-900">
-                              {tx.receiptNumber || tx.orderId || 'Career Toolkit Transaction'}
+                              {txn.receiptNumber || txn.orderId || tx("Career Toolkit Transaction")}
                             </p>
                             <p className="text-[11px] text-slate-500">
-                              {new Date(tx.createdAt).toLocaleString('en-IN')} • {tx.paymentGateway}
-                              {tx.failureReason ? ` • ${tx.failureReason}` : ''}
+                              {new Date(txn.createdAt).toLocaleString('en-IN')} • {txn.paymentGateway}
+                              {txn.failureReason ? ` • ${txn.failureReason}` : ''}
                             </p>
                           </div>
                           <div className="flex items-center gap-2.5">
-                            <span className="font-semibold text-slate-900">{formatInr(tx.amount)}</span>
+                            <span className="font-semibold text-slate-900">{formatInr(txn.amount)}</span>
                             <span
                               className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase ${
-                                tx.status === 'paid'
+                                txn.status === 'paid'
                                   ? 'bg-emerald-100 text-emerald-800'
-                                  : tx.status === 'failed'
+                                  : txn.status === 'failed'
                                     ? 'bg-rose-100 text-rose-700'
                                     : 'bg-amber-100 text-amber-800'
                               }`}
                             >
-                              {tx.status}
+                              {txn.status}
                             </span>
                           </div>
                         </div>
@@ -2010,9 +1915,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
 
                   {emailReceipts.length > 0 && (
                     <div className="pt-3 border-t border-slate-200 space-y-2">
-                      <p className="text-[11px] font-semibold text-slate-800">
-                        Automated Email Receipts &amp; Confirmation Audit Log:
-                      </p>
+                      <p className="text-[11px] font-semibold text-slate-800">{tx("Automated Email Receipts & Confirmation Audit Log:")}</p>
                       {emailReceipts.map((rec) => (
                         <div
                           key={rec.id}
@@ -2020,8 +1923,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                         >
                           <div className="min-w-0">
                             <p className="font-semibold text-slate-800 truncate">{rec.subject}</p>
-                            <p className="text-slate-500">
-                              Ref: {rec.reference_id || rec.id} • {new Date(rec.sent_at).toLocaleString('en-IN')}
+                            <p className="text-slate-500">{tx("Ref:")}{' '}{rec.reference_id || rec.id} • {new Date(rec.sent_at).toLocaleString('en-IN')}
                             </p>
                           </div>
                           <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold uppercase text-[10px] shrink-0">
@@ -2036,10 +1938,8 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                 {/* Discoverability Setting */}
                 <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
                   <div>
-                    <p className="text-xs font-semibold text-slate-800">Employer Discoverability</p>
-                    <p className="text-[11px] text-slate-500">
-                      Allow verified Maharashtra employers with active recruitment subscriptions to discover your profile.
-                    </p>
+                    <p className="text-xs font-semibold text-slate-800">{tx("Employer Discoverability")}</p>
+                    <p className="text-[11px] text-slate-500">{tx("Allow verified Maharashtra employers with active recruitment subscriptions to discover your profile.")}</p>
                   </div>
                   <input
                     type="checkbox"
@@ -2056,10 +1956,8 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                 {/* Right to Data Portability */}
                 <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <p className="text-xs font-semibold text-slate-800">Download My Data (Data Portability)</p>
-                    <p className="text-[11px] text-slate-500">
-                      Export a machine-readable JSON archive of your personal profile, qualifications, and application history.
-                    </p>
+                    <p className="text-xs font-semibold text-slate-800">{tx("Download My Data (Data Portability)")}</p>
+                    <p className="text-[11px] text-slate-500">{tx("Export a machine-readable JSON archive of your personal profile, qualifications, and application history.")}</p>
                   </div>
                   <button
                     type="button"
@@ -2096,17 +1994,15 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                     className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 min-h-[44px] sm:min-h-[38px] rounded-xl text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 transition-colors shadow-2xs shrink-0 cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-                    <span>Download JSON Archive</span>
+                    <span>{tx("Download JSON Archive")}</span>
                   </button>
                 </div>
 
                 {/* Right to Erasure / Account Deletion */}
                 <div className="p-4 bg-rose-50/60 rounded-xl border border-rose-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <p className="text-xs font-semibold text-rose-900">Delete My Account & Purge Data</p>
-                    <p className="text-[11px] text-rose-700">
-                      Permanently erase your candidate profile, resume data, and job applications (Right to Erasure - DPDP Act 2023 s.12).
-                    </p>
+                    <p className="text-xs font-semibold text-rose-900">{tx("Delete My Account & Purge Data")}</p>
+                    <p className="text-[11px] text-rose-700">{tx("Permanently erase your candidate profile, resume data, and job applications (Right to Erasure - DPDP Act 2023 s.12).")}</p>
                   </div>
                   <button
                     type="button"
@@ -2146,7 +2042,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                     className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 min-h-[44px] sm:min-h-[38px] rounded-xl text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 transition-colors shadow-2xs shrink-0 cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5 shrink-0" />
-                    <span>Delete My Account</span>
+                    <span>{tx("Delete My Account")}</span>
                   </button>
                 </div>
               </div>
@@ -2182,7 +2078,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
             <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
               <div className="min-w-0">
                 <h4 className="font-semibold text-sm text-slate-900 truncate">{uploadedResume.fileName}</h4>
-                <p className="text-[11px] text-slate-500">Secure Signed Preview</p>
+                <p className="text-[11px] text-slate-500">{tx("Secure Signed Preview")}</p>
               </div>
               <div className="flex items-center gap-2">
                 {uploadedResume.downloadUrl && (
@@ -2192,14 +2088,13 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                     rel="noopener noreferrer"
                     className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold inline-flex items-center gap-1"
                   >
-                    <Download className="w-3.5 h-3.5" /> Download
-                  </a>
+                    <Download className="w-3.5 h-3.5" />{' '}{tx("Download")}</a>
                 )}
                 <button
                   type="button"
                   onClick={() => setResumePreviewModalOpen(false)}
                   className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600 cursor-pointer"
-                  aria-label="Close resume preview"
+                  aria-label={tx("Close resume preview")}
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -2209,24 +2104,21 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
               {uploadedResume.fileName.toLowerCase().endsWith('.pdf') ? (
                 <iframe
                   src={uploadedResume.previewUrl}
-                  title="Resume Preview"
+                  title={tx("Resume Preview")}
                   className="w-full h-full rounded-xl bg-white border border-slate-200"
                 />
               ) : (
                 <div className="h-full flex flex-col items-center justify-center p-8 text-center space-y-3 bg-white rounded-xl">
                   <FileText className="w-12 h-12 text-indigo-600" />
                   <p className="text-sm font-semibold text-slate-900">{uploadedResume.fileName}</p>
-                  <p className="text-xs text-slate-600 max-w-sm">
-                    Word documents (DOC/DOCX) open directly via download in Word or Google Docs.
-                  </p>
+                  <p className="text-xs text-slate-600 max-w-sm">{tx("Word documents (DOC/DOCX) open directly via download in Word or Google Docs.")}</p>
                   <a
                     href={uploadedResume.downloadUrl || uploadedResume.previewUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold inline-flex items-center gap-1.5"
                   >
-                    <ExternalLink className="w-4 h-4" /> Open / Download Document
-                  </a>
+                    <ExternalLink className="w-4 h-4" />{' '}{tx("Open / Download Document")}</a>
                 </div>
               )}
             </div>

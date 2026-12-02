@@ -1,5 +1,6 @@
 'use client';
 
+import { tx, txf } from '../../i18n/tx';
 import React, { useState, useMemo } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
@@ -407,13 +408,12 @@ export const PopularDistricts: React.FC<PopularDistrictsProps> = ({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
           <div>
-            <h2 className="text-3xl sm:text-[44px] font-light text-ink leading-tight tracking-tight">
-              Jobs in every <span className="font-semibold">district</span>
+            <h2 className="text-3xl sm:text-[44px] font-light text-ink leading-tight tracking-tight">{tx("Jobs in every")}{' '}<span className="font-semibold">{tx("district")}</span>
             </h2>
             <p className="text-sm text-slate-500 mt-2 max-w-md">
               {totalJobs > 0
-                ? `${totalJobs} open ${totalJobs === 1 ? 'job' : 'jobs'} in ${districtsHiring} ${districtsHiring === 1 ? 'district' : 'districts'} right now. Tap your district on the map.`
-                : 'All 36 districts of Maharashtra, from the Konkan coast to Vidarbha. Tap your district on the map.'}
+                ? txf('{n} open jobs in {d} districts right now. Tap your district on the map.', { n: totalJobs, d: districtsHiring })
+                : tx("All 36 districts of Maharashtra, from the Konkan coast to Vidarbha. Tap your district on the map.")}
             </p>
           </div>
 
@@ -423,15 +423,15 @@ export const PopularDistricts: React.FC<PopularDistrictsProps> = ({
               type="text"
               value={searchQuery}
               onChange={e => handleSearch(e.target.value)}
-              placeholder="Find your district or city"
-              aria-label="Search Maharashtra districts"
+              placeholder={tx("Find your district or city")}
+              aria-label={tx("Search Maharashtra districts")}
               className="w-full pl-10 pr-9 min-h-[46px] bg-white border border-line rounded-full text-sm text-ink placeholder-slate-400 focus:outline-none focus:border-ink"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                aria-label="Clear district search"
+                aria-label={tx("Clear district search")}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-ink cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -454,7 +454,7 @@ export const PopularDistricts: React.FC<PopularDistrictsProps> = ({
                   on ? 'bg-ink border-ink text-white' : 'bg-white border-line text-slate-600 hover:border-ink hover:text-ink'
                 }`}
               >
-                {div === 'All' ? 'All divisions' : div}
+                {div === 'All' ? tx("All divisions") : div}
               </button>
             );
           })}
@@ -469,14 +469,14 @@ export const PopularDistricts: React.FC<PopularDistrictsProps> = ({
               style={{ backgroundImage: 'radial-gradient(#e6eaf0 1px, transparent 1px)', backgroundSize: '18px 18px' }}
             />
             <div className="relative flex items-center justify-between text-[11px] text-slate-400 mb-3">
-              <span>Arabian Sea ←</span>
-              <span>→ Vidarbha</span>
+              <span>{tx("Arabian Sea ←")}</span>
+              <span>{tx("→ Vidarbha")}</span>
             </div>
             <div
               className="relative grid gap-1 sm:gap-1.5"
               style={{ gridTemplateColumns: 'repeat(11, minmax(0, 1fr))' }}
               role="list"
-              aria-label="Map of Maharashtra districts"
+              aria-label={tx("Map of Maharashtra districts")}
             >
               {MAHARASHTRA_DISTRICTS.map(d => {
                 const pos = TILE_LAYOUT[d.id];
@@ -531,16 +531,14 @@ export const PopularDistricts: React.FC<PopularDistrictsProps> = ({
             </div>
             <div className="relative mt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
               <span className="inline-flex items-center gap-2">
-                <span className="w-3.5 h-3.5 rounded-[5px] bg-white border border-line" />
-                No jobs yet
-                <span className="ml-2">Fewer</span>
+                <span className="w-3.5 h-3.5 rounded-[5px] bg-white border border-line" />{tx("No jobs yet")}<span className="ml-2">{tx("Fewer")}</span>
                 <span className="w-16 h-2.5 rounded-full bg-gradient-to-r from-[rgba(124,58,237,0.14)] to-[rgba(124,58,237,0.74)]" />
-                <span>More jobs</span>
+                <span>{tx("More jobs")}</span>
               </span>
               <span>
                 {searchQuery || selectedDivision !== 'All'
-                  ? `${matchCount} matching ${matchCount === 1 ? 'district' : 'districts'}`
-                  : 'Hover or tap a district'}
+                  ? txf(matchCount === 1 ? '{n} matching district' : '{n} matching districts', { n: matchCount })
+                  : tx("Hover or tap a district")}
               </span>
             </div>
           </div>
@@ -567,8 +565,7 @@ export const PopularDistricts: React.FC<PopularDistrictsProps> = ({
                   <span
                     className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-paper text-slate-600"
                   >
-                    {active.division} division
-                  </span>
+                    {txf('{name} division', { name: active.division })}</span>
                 </div>
 
                 <h3 className="mt-6 text-3xl font-semibold text-ink leading-tight">{nameOf(active)}</h3>
@@ -576,12 +573,12 @@ export const PopularDistricts: React.FC<PopularDistrictsProps> = ({
 
                 {activeMeta && (
                   <>
-                    <p className="mt-4 text-sm font-medium text-ink">{activeMeta.tag}</p>
-                    <p className="mt-0.5 text-sm text-slate-500 leading-relaxed">{activeMeta.highlight}</p>
+                    <p className="mt-4 text-sm font-medium text-ink">{tx(activeMeta.tag)}</p>
+                    <p className="mt-0.5 text-sm text-slate-500 leading-relaxed">{tx(activeMeta.highlight)}</p>
                   </>
                 )}
 
-                <p className="mt-5 text-xs text-slate-400">Popular places</p>
+                <p className="mt-5 text-xs text-slate-400">{tx("Popular places")}</p>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {active.popularCities.slice(0, 5).map(city => (
                     <span key={city} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-paper text-xs text-slate-600">
@@ -596,10 +593,10 @@ export const PopularDistricts: React.FC<PopularDistrictsProps> = ({
                     {activeCount > 0 ? (
                       <>
                         <span className="block text-3xl font-semibold text-ink tabular-nums leading-none">{activeCount}</span>
-                        {activeCount === 1 ? 'open job' : 'open jobs'}
+                        {activeCount === 1 ? tx("open job") : tx("open jobs")}
                       </>
                     ) : (
-                      'New jobs are added often'
+                      tx("New jobs are added often")
                     )}
                   </p>
                   <button
@@ -607,7 +604,7 @@ export const PopularDistricts: React.FC<PopularDistrictsProps> = ({
                     onClick={() => onSelectDistrict(active.name)}
                     className="inline-flex items-center gap-2 min-h-[48px] px-5 rounded-full bg-ink hover:bg-slate-800 text-white text-sm font-medium transition-colors cursor-pointer whitespace-nowrap"
                   >
-                    {activeCount > 0 ? 'See jobs' : 'Browse'} in {active.name.length > 14 ? 'district' : active.name}
+                    {txf(activeCount > 0 ? 'See jobs in {place}' : 'Browse {place}', { place: active.name.length > 14 ? tx('this district') : active.name })}
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
@@ -621,9 +618,7 @@ export const PopularDistricts: React.FC<PopularDistrictsProps> = ({
             type="button"
             onClick={() => onSelectDistrict('All')}
             className="inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-ink transition-colors cursor-pointer"
-          >
-            Browse all Maharashtra jobs
-            <ArrowRight className="w-3.5 h-3.5" />
+          >{tx("Browse all Maharashtra jobs")}<ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>

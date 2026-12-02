@@ -1,5 +1,6 @@
 'use client';
 
+import { tx } from '../../i18n/tx';
 import React, { useState, useEffect } from 'react';
 import { PageHero } from '../common/PageHero';
 import { AnimatedList, AnimatedItem } from '../common/Motion';
@@ -90,12 +91,12 @@ export const CompaniesPage: React.FC<CompaniesPageProps> = ({
         eyebrow={
           <>
             <Building2 className="w-3.5 h-3.5 shrink-0" />
-            <span>Maharashtra employer directory</span>
+            <span>{tx("Maharashtra employer directory")}</span>
           </>
         }
-        title="Verified"
-        highlight="companies"
-        subtitle="Registered businesses, MIDC units and tech firms hiring across the 36 districts of Maharashtra."
+        title={tx("Verified")}
+        highlight={tx("companies")}
+        subtitle={tx("Registered businesses, MIDC units and tech firms hiring across the 36 districts of Maharashtra.")}
       />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10">
 
@@ -106,7 +107,7 @@ export const CompaniesPage: React.FC<CompaniesPageProps> = ({
                 <Lock className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-slate-900">Employer Identities &amp; Contacts Protected</p>
+                <p className="text-sm font-semibold text-slate-900">{tx("Employer Identities & Contacts Protected")}</p>
                 <p className="text-xs text-slate-700 mt-0.5">{PAYWALL_UNLOCK_MESSAGE}</p>
               </div>
             </div>
@@ -116,9 +117,7 @@ export const CompaniesPage: React.FC<CompaniesPageProps> = ({
                 onClick={onRequestUnlock}
                 className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs shadow-sm whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5 shrink-0"
               >
-                <ShieldCheck className="w-4 h-4" />
-                Sign Up Free
-              </button>
+                <ShieldCheck className="w-4 h-4" />{tx("Sign Up Free")}</button>
             )}
           </div>
         )}
@@ -130,8 +129,8 @@ export const CompaniesPage: React.FC<CompaniesPageProps> = ({
             type="text"
             value={search}
             onChange={e => setSearch(e.target.value)}
-            aria-label="Search companies by name, industry, or district"
-            placeholder="Search company, industry, or district..."
+            aria-label={tx("Search companies by name, industry, or district")}
+            placeholder={tx("Search company, industry, or district...")}
             className="w-full text-base sm:text-sm py-1.5 border-none focus:outline-hidden text-slate-800 placeholder:text-slate-400 bg-transparent min-w-0"
           />
         </div>
@@ -142,12 +141,8 @@ export const CompaniesPage: React.FC<CompaniesPageProps> = ({
             <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-3.5 border border-blue-100">
               <Building2 className="w-6 h-6" />
             </div>
-            <h3 className="text-base font-semibold text-slate-800">
-              No registered companies yet
-            </h3>
-            <p className="text-xs text-slate-500 mt-1.5 max-w-md mx-auto leading-relaxed">
-              Employers across Maharashtra can register their business, post vacancies, and hire verified local talent. New registered companies will appear here.
-            </p>
+            <h3 className="text-base font-semibold text-slate-800">{tx("No registered companies yet")}</h3>
+            <p className="text-xs text-slate-500 mt-1.5 max-w-md mx-auto leading-relaxed">{tx("Employers across Maharashtra can register their business, post vacancies, and hire verified local talent. New registered companies will appear here.")}</p>
           </div>
         ) : (
           <AnimatedList className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -203,12 +198,12 @@ export const CompaniesPage: React.FC<CompaniesPageProps> = ({
                         <span>
                           {hasAccess
                             ? `${company.city ? `${company.city}, ` : ''}${company.district}`
-                            : 'Location hidden — sign up free to view'}
+                            : tx("Location hidden — sign up free to view")}
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
                         <Users className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                        <span>{company.companySize || '20-100 Employees'}</span>
+                        <span>{company.companySize || tx("20-100 Employees")}</span>
                       </div>
                     </div>
                   </div>
@@ -217,28 +212,27 @@ export const CompaniesPage: React.FC<CompaniesPageProps> = ({
                     {hasAccess ? (
                       <>
                         <span className="text-xs font-semibold text-blue-600">
-                          {companyJobs.length} Active {companyJobs.length === 1 ? 'Job' : 'Jobs'}
+                          {companyJobs.length}{' '}{tx("Active")}{' '}{companyJobs.length === 1 ? tx("Job") : tx("Jobs")}
                         </span>
                         <button
                           type="button"
                           onClick={() => onViewJobsForCompany(company.name)}
                           className="inline-flex items-center gap-1 min-h-[40px] px-2 text-xs font-semibold text-slate-700 hover:text-blue-600 whitespace-nowrap cursor-pointer"
                         >
-                          <span>View Openings</span>
+                          <span>{tx("View Openings")}</span>
                           <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                         </button>
                       </>
                     ) : (
                       <>
                         <span className="text-xs font-semibold text-amber-700 inline-flex items-center gap-1">
-                          <Lock className="w-3.5 h-3.5" /> Sign up to view
-                        </span>
+                          <Lock className="w-3.5 h-3.5" />{' '}{tx("Sign up to view")}</span>
                         <button
                           type="button"
                           onClick={() => onRequestUnlock?.()}
                           className="inline-flex items-center gap-1 min-h-[40px] px-2 text-xs font-semibold text-indigo-600 hover:text-indigo-700 whitespace-nowrap cursor-pointer"
                         >
-                          <span>Sign Up Free</span>
+                          <span>{tx("Sign Up Free")}</span>
                           <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                         </button>
                       </>

@@ -1,5 +1,6 @@
 'use client';
 
+import { tx } from '../../i18n/tx';
 import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { LogOut } from 'lucide-react';
@@ -177,7 +178,7 @@ export const DashboardSidebar: React.FC<{
                 >
                   <Icon className="w-4 h-4" />
                 </span>
-                <span className="relative flex-1 min-w-0 truncate font-medium">{link.label}</span>
+                <span className="relative flex-1 min-w-0 truncate font-medium">{tx(link.label)}</span>
                 {link.badge !== undefined && link.badge !== '' && (
                   <span
                     className={`relative shrink-0 min-w-[22px] h-[22px] px-1.5 rounded-full text-[11px] font-semibold tabular-nums flex items-center justify-center ${
@@ -205,9 +206,7 @@ export const DashboardSidebar: React.FC<{
         >
           <span className="w-8 h-8 rounded-xl bg-red-50 flex items-center justify-center">
             <LogOut className="w-4 h-4" />
-          </span>
-          Sign out
-        </button>
+          </span>{tx("Sign out")}</button>
       </div>
     </nav>
   </aside>
@@ -275,11 +274,11 @@ export const HiringAnalytics: React.FC<{ jobs: AnalyticsJob[]; applications: Ana
   const maxCount = Math.max(1, ...perJob.map(j => j.count));
 
   const stages = [
-    { label: 'Applied', count: applications.length },
-    { label: 'Reviewed', count: applications.filter(a => a.status !== 'Applied').length },
-    { label: 'Shortlisted', count: applications.filter(a => ['Shortlisted', 'Interview Scheduled', 'Selected'].includes(a.status)).length },
-    { label: 'Interview', count: applications.filter(a => ['Interview Scheduled', 'Selected'].includes(a.status)).length },
-    { label: 'Selected', count: applications.filter(a => a.status === 'Selected').length }
+    { label: tx("Applied"), count: applications.length },
+    { label: tx("Reviewed"), count: applications.filter(a => a.status !== 'Applied').length },
+    { label: tx("Shortlisted"), count: applications.filter(a => ['Shortlisted', 'Interview Scheduled', 'Selected'].includes(a.status)).length },
+    { label: tx("Interview"), count: applications.filter(a => ['Interview Scheduled', 'Selected'].includes(a.status)).length },
+    { label: tx("Selected"), count: applications.filter(a => a.status === 'Selected').length }
   ];
   const top = Math.max(1, stages[0].count);
   const stageColors = ['#1f5eff', '#4f46e5', '#7c3aed', '#c026d3', '#ec4899'];
@@ -288,16 +287,16 @@ export const HiringAnalytics: React.FC<{ jobs: AnalyticsJob[]; applications: Ana
     <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
       {/* Applications per job */}
       <div className="bg-white rounded-[22px] border border-line p-5 sm:p-6">
-        <h3 className="font-semibold text-ink">Applications per job</h3>
-        <p className="text-xs text-slate-400 mt-0.5">Your vacancies with the most applicants</p>
+        <h3 className="font-semibold text-ink">{tx("Applications per job")}</h3>
+        <p className="text-xs text-slate-400 mt-0.5">{tx("Your vacancies with the most applicants")}</p>
         {perJob.length === 0 ? (
-          <p className="mt-8 mb-4 text-sm text-slate-400 text-center">Post a job to see applicant numbers here.</p>
+          <p className="mt-8 mb-4 text-sm text-slate-400 text-center">{tx("Post a job to see applicant numbers here.")}</p>
         ) : (
           <ul className="mt-5 space-y-3.5">
             {perJob.map((j, i) => (
               <li key={j.id}>
                 <div className="flex items-center justify-between gap-3 text-sm">
-                  <span className="truncate text-slate-700">{j.title}</span>
+                  <span className="truncate text-slate-700">{tx(j.title)}</span>
                   <span className="font-semibold text-ink tabular-nums">{j.count}</span>
                 </div>
                 <div className="mt-1.5 h-2.5 rounded-full bg-paper overflow-hidden">
@@ -318,15 +317,15 @@ export const HiringAnalytics: React.FC<{ jobs: AnalyticsJob[]; applications: Ana
 
       {/* Hiring pipeline funnel */}
       <div className="bg-white rounded-[22px] border border-line p-5 sm:p-6">
-        <h3 className="font-semibold text-ink">Hiring pipeline</h3>
-        <p className="text-xs text-slate-400 mt-0.5">How applicants move from applying to being selected</p>
+        <h3 className="font-semibold text-ink">{tx("Hiring pipeline")}</h3>
+        <p className="text-xs text-slate-400 mt-0.5">{tx("How applicants move from applying to being selected")}</p>
         <div className="mt-5 space-y-2">
           {stages.map((st, i) => {
             const pct = (st.count / top) * 100;
             const conv = i === 0 || stages[i - 1].count === 0 ? null : Math.round((st.count / stages[i - 1].count) * 100);
             return (
               <div key={st.label} className="flex items-center gap-3">
-                <span className="w-20 shrink-0 text-xs text-slate-500">{st.label}</span>
+                <span className="w-20 shrink-0 text-xs text-slate-500">{tx(st.label)}</span>
                 <div className="flex-1 h-9 rounded-xl bg-paper overflow-hidden flex">
                   <motion.div
                     className="h-full rounded-xl flex items-center px-3 text-white text-xs font-semibold"

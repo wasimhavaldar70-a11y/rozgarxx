@@ -1,5 +1,6 @@
 'use client';
 
+import { tx } from '../../i18n/tx';
 import React, { useState } from 'react';
 import { SuccessBurst, DrawCheck } from '../common/Motion';
 import {
@@ -295,10 +296,9 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
           <div className="flex items-start justify-between gap-3">
             <div className="flex-1 min-w-0">
               <h2 className="text-xl sm:text-3xl font-semibold text-blue-600 tracking-tight leading-snug break-words">
-                {job.title}
+                {tx(job.title)}
               </h2>
-              <div className="text-base sm:text-xl font-semibold text-slate-900 mt-1">
-                Rs. {job.salaryMin.toLocaleString('en-IN')} - Rs. {job.salaryMax.toLocaleString('en-IN')}
+              <div className="text-base sm:text-xl font-semibold text-slate-900 mt-1">{tx("Rs.")}{' '}{job.salaryMin.toLocaleString('en-IN')}{' '}{tx("- Rs.")}{' '}{job.salaryMax.toLocaleString('en-IN')}
               </div>
 
               {/* Badges Bar below salary */}
@@ -306,18 +306,16 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
                 {job.createdAt && Date.now() - new Date(job.createdAt).getTime() < 7 * 86400000 && (
                   <span className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-full bg-amber-50 border border-amber-300 text-amber-700 text-xs font-semibold shadow-2xs">
                     <Sparkles className="w-3.5 h-3.5 text-amber-500 fill-amber-400" />
-                    <span>New</span>
+                    <span>{tx("New")}</span>
                   </span>
                 )}
                 {(job.applicationCount ?? 0) < 5 && (
-                  <span className="inline-flex items-center px-2.5 sm:px-3 py-1 rounded-full bg-rose-50 border border-rose-300 text-rose-700 text-xs font-semibold shadow-2xs">
-                    Few applicants so far
-                  </span>
+                  <span className="inline-flex items-center px-2.5 sm:px-3 py-1 rounded-full bg-rose-50 border border-rose-300 text-rose-700 text-xs font-semibold shadow-2xs">{tx("Few applicants so far")}</span>
                 )}
                 {job.companyVerified && (
                   <span className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold shadow-2xs">
                     <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
-                    <span>Verified Employer</span>
+                    <span>{tx("Verified Employer")}</span>
                   </span>
                 )}
               </div>
@@ -329,7 +327,7 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
                 type="button"
                 onClick={onClose}
                 className="min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-500 hover:text-slate-800 rounded-full hover:bg-slate-100 transition-colors cursor-pointer"
-                aria-label="Close dialog"
+                aria-label={tx("Close dialog")}
               >
                 <X className="w-5 h-5" />
               </button>
@@ -353,9 +351,7 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
                   }
                 }}
                 className="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs whitespace-nowrap cursor-pointer shrink-0"
-              >
-                Sign Up Free
-              </button>
+              >{tx("Sign Up Free")}</button>
             </div>
           )}
 
@@ -414,7 +410,7 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
               </div>
               <div className="flex items-center gap-2 text-slate-500">
                 <Clock className="w-4 h-4 text-slate-400 shrink-0" />
-                <span>Posted on: {postedDate}</span>
+                <span>{tx("Posted on:")}{' '}{postedDate}</span>
               </div>
             </div>
           </div>
@@ -428,7 +424,7 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
             <div>
               <div className="text-xs font-semibold text-slate-900 flex items-center gap-1.5">
                 <Clock className="w-4 h-4 text-blue-600" />
-                <span>Job Timings</span>
+                <span>{tx("Job Timings")}</span>
               </div>
               <p className="text-xs text-slate-600 mt-1 pl-5.5 font-medium">
                 {jobTimingsDisplay}
@@ -438,7 +434,7 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
             <div className="border-t border-slate-200/60 pt-3">
               <div className="text-xs font-semibold text-slate-900 flex items-center gap-1.5">
                 <Calendar className="w-4 h-4 text-amber-600" />
-                <span>Interview Timings</span>
+                <span>{tx("Interview Timings")}</span>
               </div>
               <p className="text-xs text-slate-600 mt-1 pl-5.5 font-medium">
                 {interviewTimingsDisplay}
@@ -448,11 +444,10 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
             <div className="border-t border-slate-200/60 pt-3">
               <div className="text-xs font-semibold text-slate-900 flex items-center gap-1.5">
                 <MapPin className="w-4 h-4 text-emerald-600" />
-                <span>Job Address</span>
+                <span>{tx("Job Address")}</span>
               </div>
               <p className="text-xs text-slate-600 mt-1 pl-5.5 font-medium">
-                {job.address ? `${job.address}, ` : ''}{job.city ? `${job.city}, ` : ''}{job.district}, Maharashtra
-              </p>
+                {job.address ? `${job.address}, ` : ''}{job.city ? `${job.city}, ` : ''}{job.district}{tx(", Maharashtra")}</p>
             </div>
           </div>
 
@@ -461,20 +456,14 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
             <div className="bg-blue-50/70 p-5 rounded-2xl border border-blue-200 space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="font-semibold text-slate-900 text-sm">
-                    Submit Job Application
-                  </h3>
-                  <p className="text-xs text-slate-500">
-                    Your candidate profile will be submitted directly to the employer.
-                  </p>
+                  <h3 className="font-semibold text-slate-900 text-sm">{tx("Submit Job Application")}</h3>
+                  <p className="text-xs text-slate-500">{tx("Your candidate profile will be submitted directly to the employer.")}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsApplying(false)}
                   className="text-xs text-slate-500 hover:text-slate-800 underline"
-                >
-                  View Job Details
-                </button>
+                >{tx("View Job Details")}</button>
               </div>
 
               {errorMsg && (
@@ -488,35 +477,31 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
                 <div className="relative p-5 bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-2xl flex flex-col items-center text-center gap-2">
                   <SuccessBurst show />
                   <DrawCheck className="w-14 h-14 text-emerald-600" />
-                  <p className="font-display text-xl font-semibold">Application sent</p>
+                  <p className="font-display text-xl font-semibold">{tx("Application sent")}</p>
                   <p className="text-sm text-emerald-800">{successMsg}</p>
                 </div>
               )}
 
               {!isLoggedIn ? (
                 <div className="p-4 bg-white rounded-xl border border-blue-200 text-center space-y-2">
-                  <p className="text-xs text-slate-700 font-medium">
-                    You need to be signed in as a job seeker to apply.
-                  </p>
+                  <p className="text-xs text-slate-700 font-medium">{tx("You need to be signed in as a job seeker to apply.")}</p>
                   <button
                     type="button"
                     onClick={() => onOpenAuth('login')}
                     className="px-4 py-2 bg-blue-600 text-white font-semibold text-xs rounded-xl hover:bg-blue-700"
-                  >
-                    Sign In or Register (Free)
-                  </button>
+                  >{tx("Sign In or Register (Free)")}</button>
                 </div>
               ) : (
                 <form onSubmit={handleApplySubmit} className="space-y-3.5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                     <div>
-                      <span className="text-slate-500 block">Candidate Name:</span>
+                      <span className="text-slate-500 block">{tx("Candidate Name:")}</span>
                       <span className="font-semibold text-slate-800">
                         {candidateProfile?.fullName || user?.fullName}
                       </span>
                     </div>
                     <div>
-                      <span className="text-slate-500 block">Contact Mobile:</span>
+                      <span className="text-slate-500 block">{tx("Contact Mobile:")}</span>
                       <span className="font-semibold text-slate-800">
                         {candidateProfile?.mobile || '98765 43210'}
                       </span>
@@ -525,21 +510,17 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
 
                   {/* Resume Picker */}
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Attached Resume / CV *
-                    </label>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">{tx("Attached Resume / CV *")}</label>
                     <div className="flex items-center gap-3 p-3 bg-white border border-slate-200 rounded-xl">
                       <FileText className="w-6 h-6 text-blue-600 shrink-0" />
                       <div className="flex-1 truncate">
                         <p className="text-xs font-semibold text-slate-800 truncate">
                           {resumeFileName}
                         </p>
-                        <p className="text-[10px] text-slate-400">PDF Document • Ready to send</p>
+                        <p className="text-[10px] text-slate-400">{tx("PDF Document • Ready to send")}</p>
                       </div>
                       <label className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium rounded-lg cursor-pointer">
-                        <Upload className="w-3.5 h-3.5 inline mr-1" />
-                        Replace
-                        <input
+                        <Upload className="w-3.5 h-3.5 inline mr-1" />{tx("Replace")}<input
                           type="file"
                           accept=".pdf,.doc,.docx"
                           className="hidden"
@@ -555,14 +536,12 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
 
                   {/* Optional Cover Note */}
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Cover Note to Employer (Optional)
-                    </label>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">{tx("Cover Note to Employer (Optional)")}</label>
                     <textarea
                       rows={3}
                       value={coverMessage}
                       onChange={e => setCoverMessage(e.target.value)}
-                      placeholder="Highlight your availability, previous experience, or why you're a good fit..."
+                      placeholder={tx("Highlight your availability, previous experience, or why you're a good fit...")}
                       className="w-full p-2.5 bg-white text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-600"
                     />
                   </div>
@@ -572,16 +551,14 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
                       type="button"
                       onClick={() => setIsApplying(false)}
                       className="px-4 py-2 border border-slate-200 text-slate-600 font-medium text-xs rounded-xl hover:bg-slate-100"
-                    >
-                      Cancel
-                    </button>
+                    >{tx("Cancel")}</button>
                     <button
                       type="submit"
                       disabled={isSubmitting}
                       className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-1.5"
                     >
                       <Send className="w-3.5 h-3.5" />
-                      <span>{isSubmitting ? 'Submitting...' : 'Confirm Application'}</span>
+                      <span>{isSubmitting ? tx("Submitting...") : tx("Confirm Application")}</span>
                     </button>
                   </div>
                 </form>
@@ -591,50 +568,48 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
 
           {/* SECTION 2: STRUCTURED JOB ATTRIBUTES LIST */}
           <div className="space-y-3">
-            <h3 className="font-semibold text-slate-900 text-base">Job Description</h3>
+            <h3 className="font-semibold text-slate-900 text-base">{tx("Job Description")}</h3>
 
             <div className="divide-y divide-slate-100 text-xs sm:text-[13px] text-slate-700">
               <div className="py-2.5 flex flex-col sm:flex-row sm:items-start justify-between gap-1 sm:gap-4">
-                <span className="font-semibold text-slate-800 sm:min-w-[170px] shrink-0">Salary Range :</span>
-                <span className="text-slate-600 flex-1">
-                  Rs. {job.salaryMin.toLocaleString('en-IN')} - Rs. {job.salaryMax.toLocaleString('en-IN')} , based on skills, experience, and interview performance
-                </span>
+                <span className="font-semibold text-slate-800 sm:min-w-[170px] shrink-0">{tx("Salary Range :")}</span>
+                <span className="text-slate-600 flex-1">{tx("Rs.")}{' '}{job.salaryMin.toLocaleString('en-IN')}{' '}{tx("- Rs.")}{' '}{job.salaryMax.toLocaleString('en-IN')}{' '}{tx(", based on skills, experience, and interview performance")}</span>
               </div>
 
               <div className="py-2.5 flex flex-col sm:flex-row sm:items-start justify-between gap-1 sm:gap-4">
-                <span className="font-semibold text-slate-800 sm:min-w-[170px] shrink-0">Educational Requirement :</span>
+                <span className="font-semibold text-slate-800 sm:min-w-[170px] shrink-0">{tx("Educational Requirement :")}</span>
                 <span className="text-slate-600 flex-1">{educationDisplay}</span>
               </div>
 
               <div className="py-2.5 flex flex-col sm:flex-row sm:items-start justify-between gap-1 sm:gap-4">
-                <span className="font-semibold text-slate-800 sm:min-w-[170px] shrink-0">Work Arrangement :</span>
+                <span className="font-semibold text-slate-800 sm:min-w-[170px] shrink-0">{tx("Work Arrangement :")}</span>
                 <span className="text-slate-600 flex-1">
-                  {job.workMode === 'Office' ? 'Work From Office' : job.workMode}
+                  {job.workMode === 'Office' ? tx("Work From Office") : job.workMode}
                 </span>
               </div>
 
               <div className="py-2.5 flex flex-col sm:flex-row sm:items-start justify-between gap-1 sm:gap-4">
-                <span className="font-semibold text-slate-800 sm:min-w-[170px] shrink-0">Gender Preference :</span>
+                <span className="font-semibold text-slate-800 sm:min-w-[170px] shrink-0">{tx("Gender Preference :")}</span>
                 <span className="text-slate-600 flex-1">{genderPreferenceDisplay}</span>
               </div>
 
               <div className="py-2.5 flex flex-col sm:flex-row sm:items-start justify-between gap-1 sm:gap-4">
-                <span className="font-semibold text-slate-800 sm:min-w-[170px] shrink-0">Skills Requirement :</span>
+                <span className="font-semibold text-slate-800 sm:min-w-[170px] shrink-0">{tx("Skills Requirement :")}</span>
                 <span className="text-slate-600 flex-1">{skillsRequirementDisplay}</span>
               </div>
 
               <div className="py-2.5 flex flex-col sm:flex-row sm:items-start justify-between gap-1 sm:gap-4">
-                <span className="font-semibold text-slate-800 sm:min-w-[170px] shrink-0">Experience Requirement :</span>
+                <span className="font-semibold text-slate-800 sm:min-w-[170px] shrink-0">{tx("Experience Requirement :")}</span>
                 <span className="text-slate-600 flex-1">{experienceDisplay}</span>
               </div>
 
               <div className="py-2.5 flex flex-col sm:flex-row sm:items-start justify-between gap-1 sm:gap-4">
-                <span className="font-semibold text-slate-800 sm:min-w-[170px] shrink-0">Location :</span>
+                <span className="font-semibold text-slate-800 sm:min-w-[170px] shrink-0">{tx("Location :")}</span>
                 <span className="text-slate-600 flex-1">{locationDisplay}</span>
               </div>
 
               <div className="py-2.5 flex flex-col sm:flex-row sm:items-start justify-between gap-1 sm:gap-4">
-                <span className="font-semibold text-slate-800 sm:min-w-[170px] shrink-0">Working Hours :</span>
+                <span className="font-semibold text-slate-800 sm:min-w-[170px] shrink-0">{tx("Working Hours :")}</span>
                 <span className="text-slate-600 flex-1">{jobTimingsDisplay}</span>
               </div>
             </div>
@@ -642,7 +617,7 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
 
           {/* SECTION 3: ADDITIONAL INFO (Matching Image 2) */}
           <div className="space-y-2 pt-2">
-            <h4 className="font-semibold text-slate-900 text-sm">Additional Info</h4>
+            <h4 className="font-semibold text-slate-900 text-sm">{tx("Additional Info")}</h4>
             <p className="text-xs text-slate-600 leading-relaxed bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
               {additionalInfoDisplay}
             </p>
@@ -650,17 +625,15 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
 
           {/* SECTION 4: MORE INFO ABOUT THIS JOB (Matching Image 2) */}
           <div className="space-y-3 pt-2">
-            <h4 className="font-semibold text-slate-900 text-sm">
-              More info about {job.title} Job :
-            </h4>
+            <h4 className="font-semibold text-slate-900 text-sm">{tx("More info about")}{' '}{tx(job.title)}{' '}{tx("Job :")}</h4>
             
             <p className="text-xs text-slate-600 leading-relaxed">
-              {job.description}
+              {tx(job.description)}
             </p>
 
             {job.responsibilities && job.responsibilities.length > 0 && (
               <div className="space-y-2 pt-1">
-                <span className="text-xs font-semibold text-slate-800 block">Daily Work Tasks:</span>
+                <span className="text-xs font-semibold text-slate-800 block">{tx("Daily Work Tasks:")}</span>
                 <ul className="space-y-1.5 text-xs text-slate-600 list-disc pl-5">
                   {job.responsibilities.map((r, i) => (
                     <li key={i}>{r}</li>
@@ -671,7 +644,7 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
 
             {job.requiredSkills && job.requiredSkills.length > 0 && (
               <div className="pt-2">
-                <span className="text-xs font-semibold text-slate-800 block mb-2">Key Skills:</span>
+                <span className="text-xs font-semibold text-slate-800 block mb-2">{tx("Key Skills:")}</span>
                 <div className="flex flex-wrap gap-2">
                   {job.requiredSkills.map((s, i) => (
                     <span
@@ -689,7 +662,7 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
 
           {/* Report Job Mechanism (Consumer Protection & Content Moderation - Item 25) */}
           <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-            <span>Notice something suspicious or inaccurate about this vacancy?</span>
+            <span>{tx("Notice something suspicious or inaccurate about this vacancy?")}</span>
             <button
               type="button"
               onClick={() => {
@@ -705,7 +678,7 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
               className="text-rose-600 hover:text-rose-700 font-semibold hover:underline inline-flex items-center gap-1 cursor-pointer"
             >
               <AlertCircle className="w-3.5 h-3.5" />
-              <span>Report Job</span>
+              <span>{tx("Report Job")}</span>
             </button>
           </div>
 
@@ -713,11 +686,9 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
           <div className="p-3.5 bg-emerald-50/70 rounded-2xl border border-emerald-200/70 text-xs text-emerald-900 flex items-center justify-between gap-3">
             <span className="flex items-center gap-2 font-medium">
               <HeartHandshake className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span>Free to Apply • No Placement Fees • Verified Employers</span>
+              <span>{tx("Free to Apply • No Placement Fees • Verified Employers")}</span>
             </span>
-            <span className="text-[10px] font-semibold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full shrink-0">
-              Verified
-            </span>
+            <span className="text-[10px] font-semibold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full shrink-0">{tx("Verified")}</span>
           </div>
         </div>
 
@@ -733,15 +704,15 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
                     className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-5 min-h-[44px] rounded-full bg-gradient-hero text-white font-medium text-sm shadow-[0_10px_24px_-10px_rgba(124,58,237,0.7)] whitespace-nowrap cursor-pointer"
                   >
                     <MessageSquare className="w-4 h-4 shrink-0" />
-                    <span>Chat with HR</span>
+                    <span>{tx("Chat with HR")}</span>
                   </button>
                 )}
                 {waInfo.isValid && (
                   <button
                     type="button"
                     onClick={handleWhatsApp}
-                    aria-label="WhatsApp the HR"
-                    title="WhatsApp the HR"
+                    aria-label={tx("WhatsApp the HR")}
+                    title={tx("WhatsApp the HR")}
                     className="w-11 h-11 inline-flex items-center justify-center rounded-full border border-line text-emerald-600 hover:border-emerald-400 hover:bg-emerald-50 transition-colors cursor-pointer shrink-0"
                   >
                     <WhatsAppIcon className="w-4 h-4" />
@@ -751,8 +722,8 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
                   <button
                     type="button"
                     onClick={handleCall}
-                    aria-label="Call the HR"
-                    title="Call the HR"
+                    aria-label={tx("Call the HR")}
+                    title={tx("Call the HR")}
                     className="w-11 h-11 inline-flex items-center justify-center rounded-full border border-line text-ink hover:border-ink transition-colors cursor-pointer shrink-0"
                   >
                     <Phone className="w-4 h-4" />
@@ -773,23 +744,21 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
                   className="px-6 min-h-[44px] bg-ink hover:bg-slate-800 text-white font-medium text-sm rounded-full transition-colors cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap"
                 >
                   <Send className="w-3.5 h-3.5 shrink-0" />
-                  <span>Apply Now</span>
+                  <span>{tx("Apply Now")}</span>
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={() => setIsApplying(false)}
                   className="px-4 min-h-[44px] border border-slate-300 text-slate-700 font-semibold text-xs rounded-xl hover:bg-white transition-colors whitespace-nowrap"
-                >
-                  Back to Details
-                </button>
+                >{tx("Back to Details")}</button>
               )}
             </>
           ) : (
             <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <p className="text-xs text-slate-600 font-medium flex items-center gap-1.5">
                 <Lock className="w-4 h-4 text-amber-600 shrink-0" />
-                <span>Sign up free to see the employer, chat with HR and apply</span>
+                <span>{tx("Sign up free to see the employer, chat with HR and apply")}</span>
               </p>
               <button
                 type="button"
@@ -804,9 +773,7 @@ export const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
                 className="px-5 min-h-[44px] bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-sm transition-colors cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap"
               >
                 <ShieldCheck className="w-4 h-4 shrink-0" />
-                <span>
-                  Sign Up Free to Apply
-                </span>
+                <span>{tx("Sign Up Free to Apply")}</span>
               </button>
             </div>
           )}

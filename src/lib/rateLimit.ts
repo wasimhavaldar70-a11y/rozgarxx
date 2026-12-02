@@ -74,12 +74,21 @@ export async function checkRateLimit(
 
   try {
     const supabaseAdmin = getSupabaseAdmin();
-    const { data, error } = await supabaseAdmin.rpc('check_and_increment_rate_limit', {
-      p_identifier: identifier,
-      p_action: action,
-      p_max_attempts: maxAttempts,
-      p_window_seconds: windowSeconds
-    });
+    const callRpc = () =>
+      supabaseAdmin.rpc('check_and_increment_rate_limit', {
+        p_identifier: identifier,
+        p_action: action,
+        p_max_attempts: maxAttempts,
+        p_window_seconds: windowSeconds
+      });
+
+    let { data, error } = await callRpc();
+    // A short network blip to the database should not block real users:
+    // retry once on connection-type errors before failing closed.
+    if (error && /fetch failed|network|timeout|ECONNRESET|ENOTFOUND|EAI_AGAIN/i.test(`${error.message} ${error.details || ''}`)) {
+      await new Promise(resolve => setTimeout(resolve, 400));
+      ({ data, error } = await callRpc());
+    }
 
     if (error) {
       console.error(`[RateLimiter] Database error for action '${action}':`, error.message);

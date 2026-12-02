@@ -1,5 +1,6 @@
 'use client';
 
+import { tx, txf } from '../../i18n/tx';
 import React, { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
@@ -76,21 +77,20 @@ export const PopularCategories: React.FC<PopularCategoriesProps> = ({ onSelectCa
   const ActiveIcon = ICON_MAP[active.iconName] || Briefcase;
   const [glowA, glowB] = ACCENTS[activeIndex % ACCENTS.length];
   const activeCount = counts[active.name.toLowerCase()] || 0;
-  const primaryName = (c: typeof active) => (language === 'mr' ? c.marathiName : c.name);
-  const secondaryName = (c: typeof active) => (language === 'mr' ? c.name : c.marathiName);
+  const primaryName = (c: typeof active) => (language === 'en' ? c.name : tx(c.name));
+  const secondaryName = (c: typeof active) => (language === 'en' ? c.marathiName : c.name);
 
   return (
     <section className="py-14 sm:py-20 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 sm:mb-10 gap-3">
           <div>
-            <h2 className="text-3xl sm:text-[44px] font-light text-ink leading-tight tracking-tight">
-              Find jobs by <span className="font-semibold">category</span>
+            <h2 className="text-3xl sm:text-[44px] font-light text-ink leading-tight tracking-tight">{tx("Find jobs by")}{' '}<span className="font-semibold">{tx("category")}</span>
             </h2>
             <p className="text-sm text-slate-500 mt-2 max-w-md">
               {totalJobs > 0
-                ? `${totalJobs} open ${totalJobs === 1 ? 'vacancy' : 'vacancies'} across ${JOB_CATEGORIES.length} fields in Maharashtra. Pick a field to see them.`
-                : `${JOB_CATEGORIES.length} fields, from factory floors to bank counters. Pick one to see its jobs.`}
+                ? txf(totalJobs === 1 ? '{n} open vacancy across {f} fields in Maharashtra. Pick a field to see it.' : '{n} open vacancies across {f} fields in Maharashtra. Pick a field to see them.', { n: totalJobs, f: JOB_CATEGORIES.length })
+                : txf('{f} fields, from factory floors to bank counters. Pick one to see its jobs.', { f: JOB_CATEGORIES.length })}
             </p>
           </div>
           <button
@@ -98,7 +98,7 @@ export const PopularCategories: React.FC<PopularCategoriesProps> = ({ onSelectCa
             onClick={() => onSelectCategory('All')}
             className="self-start sm:self-auto min-h-[44px] px-5 inline-flex items-center gap-1.5 text-sm font-medium text-ink rounded-full border border-slate-300 hover:border-ink whitespace-nowrap cursor-pointer transition-colors"
           >
-            <span>All categories</span>
+            <span>{tx("All categories")}</span>
             <ArrowRight className="w-4 h-4 shrink-0" />
           </button>
         </div>
@@ -148,7 +148,7 @@ export const PopularCategories: React.FC<PopularCategoriesProps> = ({ onSelectCa
                         count > 0 ? 'bg-emerald-50 text-emerald-700' : 'hidden sm:inline text-slate-400'
                       }`}
                     >
-                      {count > 0 ? `${count} ${count === 1 ? 'job' : 'jobs'}` : 'Browse'}
+                      {count > 0 ? txf(count === 1 ? '{n} job' : '{n} jobs', { n: count }) : tx("Browse")}
                     </span>
                     <ArrowUpRight
                       className={`w-4 h-4 shrink-0 transition-all ${
@@ -197,16 +197,16 @@ export const PopularCategories: React.FC<PopularCategoriesProps> = ({ onSelectCa
                     {activeCount > 0 && (
                       <span className="text-right">
                         <span className="block text-5xl font-semibold leading-none tabular-nums">{activeCount}</span>
-                        <span className="block mt-1 text-xs text-white/60">{activeCount === 1 ? 'open job' : 'open jobs'}</span>
+                        <span className="block mt-1 text-xs text-white/60">{activeCount === 1 ? tx("open job") : tx("open jobs")}</span>
                       </span>
                     )}
                   </div>
 
                   <h3 className="mt-8 text-[28px] font-semibold leading-tight">{primaryName(active)}</h3>
                   <p className="mt-1 text-sm text-white/55">{secondaryName(active)}</p>
-                  <p className="mt-4 text-sm text-white/75 leading-relaxed max-w-sm">{active.description}</p>
+                  <p className="mt-4 text-sm text-white/75 leading-relaxed max-w-sm">{tx(active.description)}</p>
 
-                  <p className="mt-6 text-xs text-white/50">Popular roles</p>
+                  <p className="mt-6 text-xs text-white/50">{tx("Popular roles")}</p>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {active.subcategories.slice(0, 6).map(sub => (
                       <span key={sub} className="px-3 py-1.5 rounded-full bg-white/10 border border-white/10 text-xs">
@@ -220,7 +220,7 @@ export const PopularCategories: React.FC<PopularCategoriesProps> = ({ onSelectCa
                     onClick={() => onSelectCategory(active.name)}
                     className="mt-auto pt-0 self-start inline-flex items-center gap-2 min-h-[48px] px-6 rounded-full bg-white text-ink text-sm font-semibold hover:bg-white/90 transition-colors cursor-pointer"
                   >
-                    {activeCount > 0 ? `See ${activeCount} ${activeCount === 1 ? 'job' : 'jobs'}` : 'Browse this field'}
+                    {activeCount > 0 ? txf(activeCount === 1 ? 'See {n} job' : 'See {n} jobs', { n: activeCount }) : tx("Browse this field")}
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 </motion.div>

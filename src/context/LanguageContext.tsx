@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { setTxLanguage } from '../i18n/tx';
 
 export type Language = 'en' | 'mr' | 'hi';
 
@@ -209,6 +210,15 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       setLanguageState(saved);
     }
   }, []);
+
+  // Keep the site-wide tx() translator in step with the chosen language.
+  setTxLanguage(language);
+
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = language === 'en' ? 'en-IN' : language;
+    }
+  }, [language]);
 
   const setLanguage = (lang: Language) => {
     setLanguageState(lang);

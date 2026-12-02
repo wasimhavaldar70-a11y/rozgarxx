@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import { LanguageProvider } from './context/LanguageContext';
+import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { Hero } from './components/public/Hero';
@@ -156,6 +156,8 @@ const getUrlForView = (
 };
 
 const MainAppContent: React.FC = () => {
+  // Subscribing here re-renders the whole app (and every tx() string) on language change.
+  useLanguage();
   const { user, role, isLoggedIn, authReady, candidateProfile, refreshCandidateProfile } = useAuth();
   const [currentView, setCurrentView] = useState('home');
   const [serverJobs, setServerJobs] = useState<Job[]>([]);

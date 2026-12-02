@@ -1,5 +1,6 @@
 'use client';
 
+import { tx, txf } from '../../i18n/tx';
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import {
@@ -76,19 +77,12 @@ export const WhyRozgarX: React.FC = () => {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-10 lg:gap-14">
         <div className="lg:col-span-4 lg:sticky lg:top-28 self-start">
-          <h2 className="text-3xl sm:text-[44px] font-light leading-tight tracking-tight">
-            Why job seekers choose <span className="font-semibold text-gradient-hero">RozgarX</span>
+          <h2 className="text-3xl sm:text-[44px] font-light leading-tight tracking-tight">{tx("Why job seekers choose")}{' '}<span className="font-semibold text-gradient-hero">RozgarX</span>
           </h2>
-          <p className="mt-4 text-sm sm:text-base text-white/65 leading-relaxed max-w-sm">
-            Looking for work in Maharashtra usually means fees, fake posts and long trips to the city. Here is what changes.
-          </p>
+          <p className="mt-4 text-sm sm:text-base text-white/65 leading-relaxed max-w-sm">{tx("Looking for work in Maharashtra usually means fees, fake posts and long trips to the city. Here is what changes.")}</p>
           <div className="mt-8 flex items-end gap-3">
             <span className="text-6xl sm:text-7xl font-semibold leading-none text-gradient-hero">₹0</span>
-            <span className="pb-2 text-sm text-white/60 leading-snug">
-              to search, chat
-              <br />
-              and apply
-            </span>
+            <span className="pb-2 text-sm text-white/60 leading-snug">{tx("to search, chat")}<br />{tx("and apply")}</span>
           </div>
         </div>
 
@@ -113,8 +107,8 @@ export const WhyRozgarX: React.FC = () => {
                   </motion.span>
                   <div className="min-w-0 flex-1">
                     <p className="relative inline-block text-[13px] sm:text-sm text-white/45">
-                      <span className="sr-only">Usually: </span>
-                      {row.usual}
+                      <span className="sr-only">{tx("Usually:")}{' '}</span>
+                      {tx(row.usual)}
                       <motion.span
                         aria-hidden="true"
                         variants={{ hidden: { scaleX: 0 }, shown: { scaleX: 1 } }}
@@ -127,14 +121,14 @@ export const WhyRozgarX: React.FC = () => {
                       transition={{ duration: 0.4, ease: 'easeOut', delay: 0.55 + i * 0.04 }}
                       className="mt-1.5 text-lg sm:text-2xl font-semibold leading-snug"
                     >
-                      {row.ours}
+                      {tx(row.ours)}
                     </motion.h3>
                     <motion.p
                       variants={{ hidden: { opacity: 0 }, shown: { opacity: 1 } }}
                       transition={{ duration: 0.4, delay: 0.7 + i * 0.04 }}
                       className="mt-1.5 text-sm text-white/60 leading-relaxed"
                     >
-                      {row.detail}
+                      {tx(row.detail)}
                     </motion.p>
                   </div>
                 </div>
@@ -192,18 +186,15 @@ export const TopHiringCompanies: React.FC<{ jobs: Job[]; onViewCompanies: () => 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
           <div>
-            <h2 className="text-3xl sm:text-[44px] font-light text-ink leading-tight tracking-tight">
-              Top hiring <span className="font-semibold">companies</span>
+            <h2 className="text-3xl sm:text-[44px] font-light text-ink leading-tight tracking-tight">{tx("Top hiring")}{' '}<span className="font-semibold">{tx("companies")}</span>
             </h2>
-            <p className="mt-2 text-sm text-slate-500">Verified employers currently on RozgarX.</p>
+            <p className="mt-2 text-sm text-slate-500">{tx("Verified employers currently on RozgarX.")}</p>
           </div>
           <button
             type="button"
             onClick={onViewCompanies}
             className="self-start sm:self-auto min-h-[44px] px-5 inline-flex items-center gap-1.5 text-sm font-medium text-ink rounded-full border border-slate-300 hover:border-ink bg-white whitespace-nowrap cursor-pointer transition-colors"
-          >
-            All companies
-            <ArrowRight className="w-4 h-4" />
+          >{tx("All companies")}<ArrowRight className="w-4 h-4" />
           </button>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -234,7 +225,7 @@ export const TopHiringCompanies: React.FC<{ jobs: Job[]; onViewCompanies: () => 
                     <span className="truncate">{c.district}</span>
                   </span>
                   <span className="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 font-medium whitespace-nowrap">
-                    {count} open {count === 1 ? 'job' : 'jobs'}
+                    {txf(count === 1 ? '{n} open job' : '{n} open jobs', { n: count })}
                   </span>
                 </div>
               </motion.div>
@@ -254,9 +245,9 @@ export const EmployerCTA: React.FC<{ onPostJob: () => void; onRegisterEmployer: 
   if (isLoggedIn && user?.role === 'candidate') return null;
 
   const points = [
-    { icon: Briefcase, text: 'Post vacancies across all 36 districts' },
-    { icon: MessageSquare, text: 'Chat with applicants inside your dashboard' },
-    { icon: Users, text: 'Search local candidates by skill and district' }
+    { icon: Briefcase, text: tx("Post vacancies across all 36 districts") },
+    { icon: MessageSquare, text: tx("Chat with applicants inside your dashboard") },
+    { icon: Users, text: tx("Search local candidates by skill and district") }
   ];
 
   return (
@@ -272,31 +263,24 @@ export const EmployerCTA: React.FC<{ onPostJob: () => void; onRegisterEmployer: 
             <div className="hero-mesh animate-blob-a w-[300px] h-[300px] bottom-0 -right-10 bg-[#ec4899] opacity-50" style={{ animationDelay: '-8s' }} />
           </div>
           <div>
-            <p className="text-sm text-slate-300">For employers</p>
-            <h2 className="mt-1 text-3xl sm:text-[44px] font-light leading-tight tracking-tight">
-              Hiring in <span className="font-semibold">Maharashtra?</span>
+            <p className="text-sm text-slate-300">{tx("For employers")}</p>
+            <h2 className="mt-1 text-3xl sm:text-[44px] font-light leading-tight tracking-tight">{tx("Hiring in")}{' '}<span className="font-semibold">{tx("Maharashtra?")}</span>
             </h2>
-            <p className="mt-3 text-slate-300 max-w-md">
-              Complete a quick KYC check, then post your vacancy and start receiving applications from nearby job seekers.
-            </p>
+            <p className="mt-3 text-slate-300 max-w-md">{tx("Complete a quick KYC check, then post your vacancy and start receiving applications from nearby job seekers.")}</p>
             <div className="mt-7 flex flex-col sm:flex-row gap-3">
               <motion.button
                 whileTap={{ scale: 0.97 }}
                 type="button"
                 onClick={isLoggedIn ? onPostJob : onRegisterEmployer}
                 className="inline-flex items-center justify-center gap-2 px-7 min-h-[50px] rounded-full bg-white text-ink font-medium hover:bg-slate-100 transition-colors cursor-pointer"
-              >
-                Post a job
-                <ArrowRight className="w-4 h-4" />
+              >{tx("Post a job")}<ArrowRight className="w-4 h-4" />
               </motion.button>
               {!isLoggedIn && (
                 <button
                   type="button"
                   onClick={onRegisterEmployer}
                   className="inline-flex items-center justify-center px-7 min-h-[50px] rounded-full border border-white/25 text-white font-medium hover:bg-white/10 transition-colors cursor-pointer"
-                >
-                  Create employer account
-                </button>
+                >{tx("Create employer account")}</button>
               )}
             </div>
           </div>
@@ -312,7 +296,7 @@ export const EmployerCTA: React.FC<{ onPostJob: () => void; onRegisterEmployer: 
                   <span className="w-10 h-10 rounded-xl bg-gradient-hero flex items-center justify-center shrink-0">
                     <Icon className="w-5 h-5" />
                   </span>
-                  <span className="text-sm sm:text-base">{p.text}</span>
+                  <span className="text-sm sm:text-base">{tx(p.text)}</span>
                 </motion.li>
               );
             })}

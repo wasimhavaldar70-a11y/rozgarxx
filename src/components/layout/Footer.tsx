@@ -1,5 +1,6 @@
 'use client';
 
+import { tx } from '../../i18n/tx';
 import React from 'react';
 import { motion } from 'motion/react';
 import { MapPin, Mail, Phone, ArrowUpRight, ArrowUp } from 'lucide-react';
@@ -32,9 +33,9 @@ const LinkColumn: React.FC<{ title: string; links: FooterLink[] }> = ({ title, l
               link.highlight ? 'text-white font-medium' : 'text-slate-400 hover:text-white'
             }`}
           >
-            <span>{link.label}</span>
+            <span>{tx(link.label)}</span>
             {link.tag && (
-              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-gradient-hero text-white">{link.tag}</span>
+              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-gradient-hero text-white">{tx(link.tag)}</span>
             )}
             <ArrowUpRight className="w-3.5 h-3.5 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
           </button>
@@ -50,46 +51,46 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenAuth }) => {
   const popularDistricts = MAHARASHTRA_DISTRICTS.slice(0, 12);
 
   const seekerLinks: FooterLink[] = [
-    { label: 'Browse jobs', onClick: () => onNavigate('find-jobs') },
-    { label: 'Verified companies', onClick: () => onNavigate('companies') },
-    { label: 'Resume builder', onClick: () => onNavigate('resume-builder'), tag: 'Free' },
-    { label: 'Career advice', onClick: () => onNavigate('career-advice') },
-    ...(isLoggedIn ? [] : [{ label: 'Create free profile', onClick: () => onOpenAuth('register_candidate'), highlight: true }])
+    { label: tx("Browse jobs"), onClick: () => onNavigate('find-jobs') },
+    { label: tx("Verified companies"), onClick: () => onNavigate('companies') },
+    { label: tx("Resume builder"), onClick: () => onNavigate('resume-builder'), tag: 'Free' },
+    { label: tx("Career advice"), onClick: () => onNavigate('career-advice') },
+    ...(isLoggedIn ? [] : [{ label: tx("Create free profile"), onClick: () => onOpenAuth('register_candidate'), highlight: true }])
   ];
 
   const secondColumn: { title: string; links: FooterLink[] } = isCandidateSignedIn
     ? {
-        title: 'Your workspace',
+        title: tx("Your workspace"),
         links: [
-          { label: 'Dashboard', onClick: () => onNavigate('candidate-dashboard'), highlight: true },
-          { label: 'My applications', onClick: () => onNavigate('candidate-applications') },
-          { label: 'Resume builder', onClick: () => onNavigate('resume-builder') }
+          { label: tx("Dashboard"), onClick: () => onNavigate('candidate-dashboard'), highlight: true },
+          { label: tx("My applications"), onClick: () => onNavigate('candidate-applications') },
+          { label: tx("Resume builder"), onClick: () => onNavigate('resume-builder') }
         ]
       }
     : {
-        title: 'Employers',
+        title: tx("Employers"),
         links: [
-          { label: 'Post a job', onClick: () => onOpenAuth('register_employer'), tag: '1 free post', highlight: true },
-          { label: 'Subscription packages', onClick: () => onNavigate('employer-plans') },
-          { label: 'Recruitment assistance', onClick: () => onNavigate('recruitment-services') }
+          { label: tx("Post a job"), onClick: () => onOpenAuth('register_employer'), tag: '1 free post', highlight: true },
+          { label: tx("Subscription packages"), onClick: () => onNavigate('employer-plans') },
+          { label: tx("Recruitment assistance"), onClick: () => onNavigate('recruitment-services') }
         ]
       };
 
   const supportLinks: FooterLink[] = [
-    { label: 'Contact us', onClick: () => onNavigate('contact-us') },
-    { label: 'Grievance redressal', onClick: () => onNavigate('grievance-redressal') },
-    { label: 'Refund policy', onClick: () => onNavigate('refund-policy') }
+    { label: tx("Contact us"), onClick: () => onNavigate('contact-us') },
+    { label: tx("Grievance redressal"), onClick: () => onNavigate('grievance-redressal') },
+    { label: tx("Refund policy"), onClick: () => onNavigate('refund-policy') }
   ];
 
   const legalLinks: { label: string; onClick: () => void }[] = [
-    { label: 'Privacy', onClick: () => onNavigate('privacy-policy') },
-    { label: 'Terms', onClick: () => onNavigate('terms-conditions') },
-    { label: 'Candidate rules', onClick: () => onNavigate('job-seeker-agreement') },
-    { label: 'Employer agreement', onClick: () => onNavigate('employer-agreement') },
-    { label: 'Disclaimer', onClick: () => onNavigate('disclaimer') },
-    { label: 'Cookie policy', onClick: () => onNavigate('cookie-policy') },
+    { label: tx("Privacy"), onClick: () => onNavigate('privacy-policy') },
+    { label: tx("Terms"), onClick: () => onNavigate('terms-conditions') },
+    { label: tx("Candidate rules"), onClick: () => onNavigate('job-seeker-agreement') },
+    { label: tx("Employer agreement"), onClick: () => onNavigate('employer-agreement') },
+    { label: tx("Disclaimer"), onClick: () => onNavigate('disclaimer') },
+    { label: tx("Cookie policy"), onClick: () => onNavigate('cookie-policy') },
     {
-      label: 'Cookie preferences',
+      label: tx("Cookie preferences"),
       onClick: () => {
         if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('mahajobs:open-cookie-settings'));
       }
@@ -97,9 +98,9 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenAuth }) => {
   ];
 
   const contacts = [
-    { icon: Mail, label: SUPPORT_EMAIL, sub: 'Email support', href: `mailto:${SUPPORT_EMAIL}` },
+    { icon: Mail, label: SUPPORT_EMAIL, sub: tx("Email support"), href: `mailto:${SUPPORT_EMAIL}` },
     { icon: Phone, label: SUPPORT_PHONE_DISPLAY, sub: SUPPORT_HOURS, href: `tel:${SUPPORT_PHONE_DISPLAY.replace(/\s/g, '')}` },
-    { icon: MapPin, label: 'Peth Vadgaon, Kolhapur', sub: 'Maharashtra, India' }
+    { icon: MapPin, label: tx("Peth Vadgaon, Kolhapur"), sub: tx("Maharashtra, India") }
   ];
 
   return (
@@ -127,8 +128,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenAuth }) => {
                 Rozgar<span className="text-gradient-hero">X</span>
               </span>
             </div>
-            <p className="mt-5 text-2xl sm:text-[28px] font-light text-white leading-snug max-w-md">
-              Jobs close to home, in every district of <span className="font-semibold">Maharashtra.</span>
+            <p className="mt-5 text-2xl sm:text-[28px] font-light text-white leading-snug max-w-md">{tx("Jobs close to home, in every district of")}{' '}<span className="font-semibold">{tx("Maharashtra.")}</span>
             </p>
             <p className="mt-2 text-sm text-slate-400">तुमच्या जिल्ह्यात, तुमच्यासाठी नोकरी.</p>
           </div>
@@ -142,8 +142,8 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenAuth }) => {
                     <Icon className="w-[18px] h-[18px]" />
                   </span>
                   <span className="min-w-0 sm:block">
-                    <span className="sm:mt-4 block text-sm font-medium text-white break-all">{c.label}</span>
-                    <span className="mt-0.5 block text-xs text-slate-400">{c.sub}</span>
+                    <span className="sm:mt-4 block text-sm font-medium text-white break-all">{tx(c.label)}</span>
+                    <span className="mt-0.5 block text-xs text-slate-400">{tx(c.sub)}</span>
                   </span>
                 </>
               );
@@ -167,24 +167,22 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenAuth }) => {
         {/* Links */}
         <div className="mt-14 pt-12 border-t border-white/10 grid grid-cols-2 lg:grid-cols-12 gap-x-6 gap-y-10">
           <div className="lg:col-span-2">
-            <LinkColumn title="Job seekers" links={seekerLinks} />
+            <LinkColumn title={tx("Job seekers")} links={seekerLinks} />
           </div>
           <div className="lg:col-span-3">
             <LinkColumn title={secondColumn.title} links={secondColumn.links} />
           </div>
           <div className="lg:col-span-2">
-            <LinkColumn title="Support" links={supportLinks} />
+            <LinkColumn title={tx("Support")} links={supportLinks} />
           </div>
           <div className="col-span-2 lg:col-span-5">
             <div className="flex items-baseline justify-between gap-3">
-              <h4 className="text-white text-sm font-semibold">Jobs by district</h4>
+              <h4 className="text-white text-sm font-semibold">{tx("Jobs by district")}</h4>
               <button
                 type="button"
                 onClick={() => onNavigate('find-jobs')}
                 className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-white transition-colors cursor-pointer"
-              >
-                All 36 districts
-                <ArrowUpRight className="w-3.5 h-3.5" />
+              >{tx("All 36 districts")}<ArrowUpRight className="w-3.5 h-3.5" />
               </button>
             </div>
             <div className="mt-4 flex flex-wrap gap-2">
@@ -220,9 +218,9 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenAuth }) => {
       {/* Bottom bar */}
       <div className="relative border-t border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col-reverse lg:flex-row lg:items-center justify-between gap-4">
-          <p className="text-xs text-slate-500">© {new Date().getFullYear()} RozgarX. Peth Vadgaon, Kolhapur, Maharashtra.</p>
+          <p className="text-xs text-slate-500">© {new Date().getFullYear()}{' '}{tx("RozgarX. Peth Vadgaon, Kolhapur, Maharashtra.")}</p>
           <div className="flex items-center gap-4">
-            <nav aria-label="Legal" className="flex flex-wrap gap-x-4 gap-y-2">
+            <nav aria-label={tx("Legal")} className="flex flex-wrap gap-x-4 gap-y-2">
               {legalLinks.map(l => (
                 <button
                   key={l.label}
@@ -230,14 +228,14 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenAuth }) => {
                   onClick={l.onClick}
                   className="text-xs text-slate-400 hover:text-white transition-colors cursor-pointer"
                 >
-                  {l.label}
+                  {tx(l.label)}
                 </button>
               ))}
             </nav>
             <button
               type="button"
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-              aria-label="Back to top"
+              aria-label={tx("Back to top")}
               className="hidden sm:flex w-10 h-10 shrink-0 rounded-full bg-white text-ink items-center justify-center hover:-translate-y-0.5 transition-transform cursor-pointer"
             >
               <ArrowUp className="w-4 h-4" />

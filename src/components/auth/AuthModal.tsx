@@ -1,5 +1,6 @@
 'use client';
 
+import { tx } from '../../i18n/tx';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   X,
@@ -527,7 +528,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Authentication modal"
+          aria-label={tx("Authentication modal")}
           onClick={e => e.stopPropagation()}
           className="animate-modal-in relative w-full max-w-md bg-white rounded-t-3xl sm:rounded-2xl shadow-xl border border-slate-200 overflow-hidden my-0 sm:my-8 max-h-[92dvh] sm:max-h-[90dvh] flex flex-col overscroll-contain"
         >
@@ -537,10 +538,10 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
             <div className="min-w-0 pr-2">
               <div className="flex items-center gap-2 flex-wrap">
                 <h3 className="font-semibold text-slate-900 text-base sm:text-lg">
-                  {mode === 'login' && 'Sign In to RozgarX'}
-                  {mode === 'register_candidate' && 'Candidate Registration'}
-                  {mode === 'register_employer' && 'Employer Registration'}
-                  {mode === 'reset_password' && 'Reset Password'}
+                  {mode === 'login' && tx("Sign In to RozgarX")}
+                  {mode === 'register_candidate' && tx("Candidate Registration")}
+                  {mode === 'register_employer' && tx("Employer Registration")}
+                  {mode === 'reset_password' && tx("Reset Password")}
                 </h3>
                 {(mode === 'register_candidate' || mode === 'register_employer') && (
                   <span
@@ -548,20 +549,20 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                       otpDisabled ? 'bg-emerald-100 text-emerald-700' : 'bg-blue-100 text-blue-700'
                     }`}
                   >
-                    {otpDisabled ? 'Direct Sign Up' : 'SMS OTP'}
+                    {otpDisabled ? tx("Direct Sign Up") : tx("SMS OTP")}
                   </span>
                 )}
               </div>
               <p className="text-xs text-slate-500 mt-0.5">
-                {mode === 'login' && 'Access candidate portal, employer tools or admin.'}
-                {mode === 'register_candidate' && 'Free job seeker account. Search, view employers and apply at no cost.'}
-                {mode === 'register_employer' && 'Post vacancies and hire talent across 36 districts.'}
+                {mode === 'login' && tx("Access candidate portal, employer tools or admin.")}
+                {mode === 'register_candidate' && tx("Free job seeker account. Search, view employers and apply at no cost.")}
+                {mode === 'register_employer' && tx("Post vacancies and hire talent across 36 districts.")}
               </p>
             </div>
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Close authentication modal"
+                aria-label={tx("Close authentication modal")}
                 className="min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-500 hover:text-slate-700 rounded-xl hover:bg-slate-200/60 transition-colors shrink-0 cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -581,9 +582,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                       >
                         1
                       </div>
-                      <span className={`${regStep === 1 ? 'font-semibold text-blue-900' : 'text-slate-500 hidden min-[370px]:inline'}`}>
-                        Mobile
-                      </span>
+                      <span className={`${regStep === 1 ? 'font-semibold text-blue-900' : 'text-slate-500 hidden min-[370px]:inline'}`}>{tx("Mobile")}</span>
                     </div>
                     <div className="flex-1 min-w-[12px] h-px bg-slate-300" />
                     <div className="flex items-center gap-1.5 shrink-0">
@@ -594,9 +593,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                       >
                         2
                       </div>
-                      <span className={`${regStep === 2 ? 'font-semibold text-blue-900' : 'text-slate-500 hidden min-[370px]:inline'}`}>
-                        OTP Verify
-                      </span>
+                      <span className={`${regStep === 2 ? 'font-semibold text-blue-900' : 'text-slate-500 hidden min-[370px]:inline'}`}>{tx("OTP Verify")}</span>
                     </div>
                     <div className="flex-1 min-w-[12px] h-px bg-slate-300" />
                     <div className="flex items-center gap-1.5 shrink-0">
@@ -607,9 +604,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                       >
                         3
                       </div>
-                      <span className={`${regStep === 3 ? 'font-semibold text-blue-900' : 'text-slate-500 hidden min-[370px]:inline'}`}>
-                        Details
-                      </span>
+                      <span className={`${regStep === 3 ? 'font-semibold text-blue-900' : 'text-slate-500 hidden min-[370px]:inline'}`}>{tx("Details")}</span>
                     </div>
                     {mode === 'register_candidate' && (
                       <>
@@ -622,9 +617,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                           >
                             4
                           </div>
-                          <span className={`${regStep === 4 ? 'font-semibold text-blue-900' : 'text-slate-500 hidden min-[370px]:inline'} whitespace-nowrap`}>
-                            Optional Toolkit
-                          </span>
+                          <span className={`${regStep === 4 ? 'font-semibold text-blue-900' : 'text-slate-500 hidden min-[370px]:inline'} whitespace-nowrap`}>{tx("Optional Toolkit")}</span>
                         </div>
                       </>
                     )}
@@ -639,9 +632,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                       >
                         1
                       </div>
-                      <span className={`${regStep === 3 ? 'font-semibold text-blue-900' : 'text-slate-500'} whitespace-nowrap`}>
-                        Student Account Details
-                      </span>
+                      <span className={`${regStep === 3 ? 'font-semibold text-blue-900' : 'text-slate-500'} whitespace-nowrap`}>{tx("Student Account Details")}</span>
                     </div>
                     <div className="flex-1 min-w-[16px] h-px bg-slate-300" />
                     <div className="flex items-center gap-1.5 shrink-0">
@@ -652,9 +643,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                       >
                         2
                       </div>
-                      <span className={`${regStep === 4 ? 'font-semibold text-blue-900' : 'text-slate-500'} whitespace-nowrap`}>
-                        Optional Toolkit
-                      </span>
+                      <span className={`${regStep === 4 ? 'font-semibold text-blue-900' : 'text-slate-500'} whitespace-nowrap`}>{tx("Optional Toolkit")}</span>
                     </div>
                   </>
                 )}
@@ -683,9 +672,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
               {mode === 'login' && (
                 <form onSubmit={handleLoginSubmit} className="space-y-4">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                      Select Your Account Role
-                    </label>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">{tx("Select Your Account Role")}</label>
                     <div className="grid grid-cols-2 gap-2.5">
                       <button
                         type="button"
@@ -695,9 +682,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                           : 'border-slate-200 text-slate-600 hover:bg-slate-50'
                           }`}
                       >
-                        <User className="w-4 h-4" />
-                        Candidate
-                      </button>
+                        <User className="w-4 h-4" />{tx("Candidate")}</button>
                       <button
                         type="button"
                         onClick={() => setSelectedRole('employer')}
@@ -706,14 +691,12 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                           : 'border-slate-200 text-slate-600 hover:bg-slate-50'
                           }`}
                       >
-                        <Building2 className="w-4 h-4" />
-                        Employer
-                      </button>
+                        <Building2 className="w-4 h-4" />{tx("Employer")}</button>
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">Email Address</label>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">{tx("Email Address")}</label>
                     <div className="relative">
                       <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
@@ -733,14 +716,12 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
 
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <label className="text-xs font-medium text-slate-700">Password</label>
+                      <label className="text-xs font-medium text-slate-700">{tx("Password")}</label>
                       <button
                         type="button"
                         onClick={() => setMode('reset_password')}
                         className="text-xs text-blue-600 hover:underline py-1"
-                      >
-                        Forgot?
-                      </button>
+                      >{tx("Forgot?")}</button>
                     </div>
                     <div className="relative">
                       <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -758,12 +739,9 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                   <button
                     type="submit"
                     className="w-full min-h-[44px] py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-xl shadow-xs transition-colors cursor-pointer"
-                  >
-                    Sign In
-                  </button>
+                  >{tx("Sign In")}</button>
 
-                  <div className="pt-2 text-center text-xs text-slate-600">
-                    Don’t have an account yet?{' '}
+                  <div className="pt-2 text-center text-xs text-slate-600">{tx("Don’t have an account yet?")}{' '}
                     <button
                       type="button"
                       onClick={() => {
@@ -772,9 +750,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                         setRegStep(defaultRegStep);
                       }}
                       className="text-blue-600 font-semibold hover:underline"
-                    >
-                      Candidate Sign Up
-                    </button>
+                    >{tx("Candidate Sign Up")}</button>
                     {' · '}
                     <button
                       type="button"
@@ -784,9 +760,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                         setRegStep(defaultRegStep);
                       }}
                       className="text-blue-600 font-semibold hover:underline"
-                    >
-                      Employer Sign Up
-                    </button>
+                    >{tx("Employer Sign Up")}</button>
                   </div>
                 </form>
               )}
@@ -800,23 +774,19 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                   {regStep === 1 && (
                     <div className="space-y-4">
                       <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
-                          Full Name *
-                        </label>
+                        <label className="block text-xs font-medium text-slate-700 mb-1">{tx("Full Name *")}</label>
                         <input
                           type="text"
                           required
                           value={fullName}
                           onChange={e => setFullName(e.target.value)}
-                          placeholder="e.g. Ramesh Deshmukh"
+                          placeholder={tx("e.g. Ramesh Deshmukh")}
                           className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
-                          Mobile Number (for SMS OTP verification) *
-                        </label>
+                        <label className="block text-xs font-medium text-slate-700 mb-1">{tx("Mobile Number (for SMS OTP verification) *")}</label>
                         <div className="relative flex rounded-lg shadow-xs">
                           <span className="inline-flex items-center px-3 rounded-l-lg border border-r-0 border-slate-300 bg-slate-100 text-slate-600 text-xs font-medium">
                             🇮🇳 +91
@@ -831,9 +801,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                             className="w-full px-3 py-2 text-sm border border-slate-300 rounded-r-lg focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600 tabular-nums tracking-wider"
                           />
                         </div>
-                        <p className="text-[11px] text-slate-500 mt-1">
-                          We will send a 6-digit OTP via MSG91 SMS gateway. Standard SMS charges do not apply (Free).
-                        </p>
+                        <p className="text-[11px] text-slate-500 mt-1">{tx("We will send a 6-digit OTP via MSG91 SMS gateway. Standard SMS charges do not apply (Free).")}</p>
                       </div>
 
                       <button
@@ -846,22 +814,17 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                           <span className="animate-spin text-base">◌</span>
                         ) : (
                           <>
-                            <Smartphone className="w-4 h-4" />
-                            Send SMS Verification Code
-                            <ArrowRight className="w-4 h-4" />
+                            <Smartphone className="w-4 h-4" />{tx("Send SMS Verification Code")}<ArrowRight className="w-4 h-4" />
                           </>
                         )}
                       </button>
 
-                      <div className="text-center text-xs text-slate-600 pt-1">
-                        Already registered?{' '}
+                      <div className="text-center text-xs text-slate-600 pt-1">{tx("Already registered?")}{' '}
                         <button
                           type="button"
                           onClick={() => setMode('login')}
                           className="text-blue-600 font-semibold hover:underline"
-                        >
-                          Sign In
-                        </button>
+                        >{tx("Sign In")}</button>
                       </div>
                     </div>
                   )}
@@ -870,9 +833,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                   {regStep === 2 && (
                     <div className="space-y-4">
                       <div className="p-3 bg-blue-50 border border-blue-200 rounded-xl text-center">
-                        <p className="text-xs text-blue-900 font-medium">
-                          Enter the 6-digit OTP sent to:
-                        </p>
+                        <p className="text-xs text-blue-900 font-medium">{tx("Enter the 6-digit OTP sent to:")}</p>
                         <p className="text-sm font-semibold text-blue-900 tabular-nums mt-0.5">
                           {verifiedPhone || `+91 ${mobile}`}
                         </p>
@@ -880,15 +841,11 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                           type="button"
                           onClick={() => setRegStep(1)}
                           className="text-[11px] text-blue-600 hover:underline mt-1 inline-block"
-                        >
-                          Change Mobile Number
-                        </button>
+                        >{tx("Change Mobile Number")}</button>
                       </div>
 
                       <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-2 text-center">
-                          Enter 6-Digit Security Code
-                        </label>
+                        <label className="block text-xs font-semibold text-slate-700 mb-2 text-center">{tx("Enter 6-Digit Security Code")}</label>
                         <div className="flex justify-center gap-1.5 sm:gap-2">
                           {otpDigits.map((digit, idx) => (
                             <input
@@ -917,17 +874,14 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                           <span className="animate-spin text-base">◌</span>
                         ) : (
                           <>
-                            <KeyRound className="w-4 h-4" />
-                            Verify OTP Code
-                          </>
+                            <KeyRound className="w-4 h-4" />{tx("Verify OTP Code")}</>
                         )}
                       </button>
 
                       <div className="flex items-center justify-between text-xs text-slate-600 pt-1">
-                        <span>Didn't receive SMS?</span>
+                        <span>{tx("Didn't receive SMS?")}</span>
                         {resendCooldown > 0 ? (
-                          <span className="text-slate-400 tabular-nums">
-                            Resend in {resendCooldown}s
+                          <span className="text-slate-400 tabular-nums">{tx("Resend in")}{' '}{resendCooldown}s
                           </span>
                         ) : (
                           <button
@@ -936,9 +890,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                             disabled={isLoading}
                             className="text-blue-600 font-medium hover:underline flex items-center gap-1"
                           >
-                            <RotateCcw className="w-3.5 h-3.5" />
-                            Resend OTP
-                          </button>
+                            <RotateCcw className="w-3.5 h-3.5" />{tx("Resend OTP")}</button>
                         )}
                       </div>
                     </div>
@@ -950,29 +902,26 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                       {!otpDisabled ? (
                         <div className="p-2.5 bg-green-50 border border-green-200 rounded-lg flex items-center gap-2 text-xs text-green-800">
                           <CheckCircle2 className="w-4 h-4 text-green-600 shrink-0" />
-                          <span>
-                            Mobile Verified: <strong>{verifiedPhone}</strong>
+                          <span>{tx("Mobile Verified:")}{' '}<strong>{verifiedPhone}</strong>
                           </span>
                         </div>
                       ) : null}
 
                       <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">Full Name *</label>
+                        <label className="block text-xs font-medium text-slate-700 mb-1">{tx("Full Name *")}</label>
                         <input
                           type="text"
                           required
                           value={fullName}
                           onChange={e => setFullName(e.target.value)}
-                          placeholder="e.g. Ramesh Deshmukh"
+                          placeholder={tx("e.g. Ramesh Deshmukh")}
                           className="w-full px-3 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600"
                         />
                       </div>
 
                       {otpDisabled && (
                         <div>
-                          <label className="block text-xs font-medium text-slate-700 mb-1">
-                            Mobile Number *
-                          </label>
+                          <label className="block text-xs font-medium text-slate-700 mb-1">{tx("Mobile Number *")}</label>
                           <div className="relative flex rounded-xl shadow-2xs">
                             <span className="inline-flex items-center px-3 rounded-l-xl border border-r-0 border-slate-300 bg-slate-100 text-slate-600 text-xs font-medium whitespace-nowrap shrink-0">
                               🇮🇳 +91
@@ -991,7 +940,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                       )}
 
                       <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">Email Address *</label>
+                        <label className="block text-xs font-medium text-slate-700 mb-1">{tx("Email Address *")}</label>
                         <input
                           type="email"
                           required
@@ -1004,7 +953,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                          <label className="block text-xs font-medium text-slate-700 mb-1">District *</label>
+                          <label className="block text-xs font-medium text-slate-700 mb-1">{tx("District *")}</label>
                           <select
                             value={district}
                             onChange={e => setDistrict(e.target.value)}
@@ -1018,33 +967,33 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                           </select>
                         </div>
                         <div>
-                          <label className="block text-xs font-medium text-slate-700 mb-1">City / Taluka</label>
+                          <label className="block text-xs font-medium text-slate-700 mb-1">{tx("City / Taluka")}</label>
                           <input
                             type="text"
                             value={city}
                             onChange={e => setCity(e.target.value)}
-                            placeholder="e.g. Haveli / Hinjewadi"
+                            placeholder={tx("e.g. Haveli / Hinjewadi")}
                             className="w-full px-3 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600"
                           />
                         </div>
                       </div>
 
                       <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">Create Password *</label>
+                        <label className="block text-xs font-medium text-slate-700 mb-1">{tx("Create Password *")}</label>
                         <input
                           type="password"
                           required
                           minLength={8}
                           value={password}
                           onChange={e => setPassword(e.target.value)}
-                          placeholder="Min 8 characters (letters & numbers)"
+                          placeholder={tx("Min 8 characters (letters & numbers)")}
                           className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600"
                         />
                       </div>
 
                       <div className="p-3 bg-blue-50/70 border border-blue-200 rounded-xl text-[11px] text-slate-700 leading-relaxed space-y-1">
-                        <p className="font-semibold text-slate-900">Your account is free.</p>
-                        <p>Searching jobs, seeing employer contacts and applying cost nothing. After sign-up you can optionally add the Career Toolkit (Verified Profile Badge, Resume Builder save) for <strong>{formatInr(STUDENT_BASE_FEE_INR)}</strong> + GST ({GST_RATE_PERCENT}%) <strong>{formatInr(STUDENT_GST_AMOUNT_INR)}</strong> = <strong className="text-indigo-700">{formatInr(STUDENT_TOTAL_PAYABLE_INR)}</strong> for 1 year. Not a job guarantee.</p>
+                        <p className="font-semibold text-slate-900">{tx("Your account is free.")}</p>
+                        <p>{tx("Searching jobs, seeing employer contacts and applying cost nothing. After sign-up you can optionally add the Career Toolkit (Verified Profile Badge, Resume Builder save) for")}{' '}<strong>{formatInr(STUDENT_BASE_FEE_INR)}</strong>{' '}{tx("+ GST (")}{GST_RATE_PERCENT}%) <strong>{formatInr(STUDENT_GST_AMOUNT_INR)}</strong> = <strong className="text-indigo-700">{formatInr(STUDENT_TOTAL_PAYABLE_INR)}</strong>{' '}{tx("for 1 year. Not a job guarantee.")}</p>
                       </div>
 
                       {/* Legal, Consent & Age Verification (India DPDP Act & GDPR Compliant) */}
@@ -1057,9 +1006,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                             onChange={e => setConfirmAdult(e.target.checked)}
                             className="w-4 h-4 mt-0.5 rounded text-blue-600 focus:ring-blue-500 border-slate-300"
                           />
-                          <span>
-                            I confirm that I am <strong>18 years of age or older</strong> (in compliance with India’s Digital Personal Data Protection Act 2023).
-                          </span>
+                          <span>{tx("I confirm that I am")}{' '}<strong>{tx("18 years of age or older")}</strong>{' '}{tx("(in compliance with India’s Digital Personal Data Protection Act 2023).")}</span>
                         </label>
 
                         <label className="flex items-start gap-2 cursor-pointer select-none">
@@ -1070,25 +1017,19 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                             onChange={e => setAgreeTerms(e.target.checked)}
                             className="w-4 h-4 mt-0.5 rounded text-blue-600 focus:ring-blue-500 border-slate-300"
                           />
-                          <span>
-                            I agree to the{' '}
+                          <span>{tx("I agree to the")}{' '}
                             <a
                               href="/terms-conditions"
                               target="_blank"
                               rel="noopener noreferrer"
                               className="text-blue-600 hover:underline font-medium"
-                            >
-                              Terms & Conditions
-                            </a>{' '}
-                            and have read the{' '}
+                            >{tx("Terms & Conditions")}</a>{' '}{tx("and have read the")}{' '}
                             <a
                               href="/privacy-policy"
                               target="_blank"
                               rel="noopener noreferrer"
                               className="text-blue-600 hover:underline font-medium"
-                            >
-                              Privacy Policy
-                            </a>.
+                            >{tx("Privacy Policy")}</a>.
                           </span>
                         </label>
                       </div>
@@ -1101,20 +1042,17 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                         {isLoading ? (
                           <span className="animate-spin text-base">◌</span>
                         ) : (
-                          'Continue to Registration Payment →'
+                          tx("Continue to Registration Payment →")
                         )}
                       </button>
 
                       {otpDisabled && (
-                        <div className="text-center text-xs text-slate-600 pt-1">
-                          Already registered?{' '}
+                        <div className="text-center text-xs text-slate-600 pt-1">{tx("Already registered?")}{' '}
                           <button
                             type="button"
                             onClick={() => setMode('login')}
                             className="text-blue-600 font-semibold hover:underline cursor-pointer"
-                          >
-                            Sign In
-                          </button>
+                          >{tx("Sign In")}</button>
                         </div>
                       )}
                     </form>
@@ -1127,34 +1065,30 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                         type="button"
                         onClick={() => onClose()}
                         className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
-                      >
-                        Start Browsing &amp; Applying (Free)
-                      </button>
+                      >{tx("Start Browsing & Applying (Free)")}</button>
 
                       <div className="p-4 bg-gradient-to-br from-indigo-50 to-blue-50 border border-indigo-200 rounded-xl space-y-2.5">
-                        <span className="text-[11px] font-semibold text-indigo-700 uppercase tracking-wider block">
-                          Optional: Career Toolkit (1 year)
-                        </span>
+                        <span className="text-[11px] font-semibold text-indigo-700 uppercase tracking-wider block">{tx("Optional: Career Toolkit (1 year)")}</span>
                         <div className="flex justify-between text-xs text-slate-700">
-                          <span>Career Toolkit (1 year)</span>
+                          <span>{tx("Career Toolkit (1 year)")}</span>
                           <span className="font-semibold">{formatInr(STUDENT_BASE_FEE_INR)}</span>
                         </div>
                         <div className="flex justify-between text-xs text-slate-700">
-                          <span>GST ({GST_RATE_PERCENT}%)</span>
+                          <span>{tx("GST (")}{GST_RATE_PERCENT}%)</span>
                           <span className="font-semibold">{formatInr(STUDENT_GST_AMOUNT_INR)}</span>
                         </div>
                         <div className="pt-2 border-t border-indigo-200/80 flex items-center justify-between">
-                          <span className="text-sm font-semibold text-slate-900">Total Payable</span>
+                          <span className="text-sm font-semibold text-slate-900">{tx("Total Payable")}</span>
                           <span className="text-2xl font-semibold text-indigo-800">{formatInr(STUDENT_TOTAL_PAYABLE_INR)}</span>
                         </div>
                       </div>
 
                       <div className="text-[11px] text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
-                        <p className="font-semibold text-slate-800">Extra tools, activated right after payment (you can buy later from your Dashboard):</p>
-                        <p>✓ Direct in-app HR Chat with employers you apply to</p>
-                        <p>✓ Verified Profile Badge shown in employer candidate search</p>
-                        <p>✓ Save built CVs to your profile + GST invoice by email</p>
-                        <p className="text-slate-500">Does not improve your chances of selection. Applying stays free without it.</p>
+                        <p className="font-semibold text-slate-800">{tx("Extra tools, activated right after payment (you can buy later from your Dashboard):")}</p>
+                        <p>{tx("✓ Direct in-app HR Chat with employers you apply to")}</p>
+                        <p>{tx("✓ Verified Profile Badge shown in employer candidate search")}</p>
+                        <p>{tx("✓ Save built CVs to your profile + GST invoice by email")}</p>
+                        <p className="text-slate-500">{tx("Does not improve your chances of selection. Applying stays free without it.")}</p>
                       </div>
 
                       <button
@@ -1164,8 +1098,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                           setShowRazorpayModal(true);
                         }}
                         className="w-full py-2.5 border border-indigo-300 bg-white hover:bg-indigo-50 text-indigo-700 font-semibold text-sm rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer"
-                      >
-                        Add Career Toolkit ({formatInr(STUDENT_TOTAL_PAYABLE_INR)})
+                      >{tx("Add Career Toolkit (")}{formatInr(STUDENT_TOTAL_PAYABLE_INR)})
                       </button>
 
                       <RazorpayCheckoutModal
@@ -1200,23 +1133,19 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                   {regStep === 1 && (
                     <div className="space-y-4">
                       <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
-                          Contact Person / HR Director Name *
-                        </label>
+                        <label className="block text-xs font-medium text-slate-700 mb-1">{tx("Contact Person / HR Director Name *")}</label>
                         <input
                           type="text"
                           required
                           value={fullName}
                           onChange={e => setFullName(e.target.value)}
-                          placeholder="e.g. Anand Kulkarni"
+                          placeholder={tx("e.g. Anand Kulkarni")}
                           className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
-                          Company Mobile Number (for SMS OTP verification) *
-                        </label>
+                        <label className="block text-xs font-medium text-slate-700 mb-1">{tx("Company Mobile Number (for SMS OTP verification) *")}</label>
                         <div className="relative flex rounded-lg shadow-xs">
                           <span className="inline-flex items-center px-3 rounded-l-lg border border-r-0 border-slate-300 bg-slate-100 text-slate-600 text-xs font-medium">
                             🇮🇳 +91
@@ -1231,9 +1160,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                             className="w-full px-3 py-2 text-sm border border-slate-300 rounded-r-lg focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600 tabular-nums tracking-wider"
                           />
                         </div>
-                        <p className="text-[11px] text-slate-500 mt-1">
-                          Company number used for employer identity verification and candidate hiring communications.
-                        </p>
+                        <p className="text-[11px] text-slate-500 mt-1">{tx("Company number used for employer identity verification and candidate hiring communications.")}</p>
                       </div>
 
                       <button
@@ -1246,22 +1173,17 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                           <span className="animate-spin text-base">◌</span>
                         ) : (
                           <>
-                            <Smartphone className="w-4 h-4" />
-                            Send SMS Verification Code
-                            <ArrowRight className="w-4 h-4" />
+                            <Smartphone className="w-4 h-4" />{tx("Send SMS Verification Code")}<ArrowRight className="w-4 h-4" />
                           </>
                         )}
                       </button>
 
-                      <div className="text-center text-xs text-slate-600 pt-1">
-                        Already registered?{' '}
+                      <div className="text-center text-xs text-slate-600 pt-1">{tx("Already registered?")}{' '}
                         <button
                           type="button"
                           onClick={() => setMode('login')}
                           className="text-blue-600 font-semibold hover:underline"
-                        >
-                          Sign In
-                        </button>
+                        >{tx("Sign In")}</button>
                       </div>
                     </div>
                   )}
@@ -1270,9 +1192,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                   {regStep === 2 && (
                     <div className="space-y-4">
                       <div className="p-3 bg-blue-50 border border-blue-200 rounded-xl text-center">
-                        <p className="text-xs text-blue-900 font-medium">
-                          Enter the 6-digit OTP sent to:
-                        </p>
+                        <p className="text-xs text-blue-900 font-medium">{tx("Enter the 6-digit OTP sent to:")}</p>
                         <p className="text-sm font-semibold text-blue-900 tabular-nums mt-0.5">
                           {verifiedPhone || `+91 ${mobile}`}
                         </p>
@@ -1280,15 +1200,11 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                           type="button"
                           onClick={() => setRegStep(1)}
                           className="text-[11px] text-blue-600 hover:underline mt-1 inline-block"
-                        >
-                          Change Mobile Number
-                        </button>
+                        >{tx("Change Mobile Number")}</button>
                       </div>
 
                       <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-2 text-center">
-                          Enter 6-Digit Security Code
-                        </label>
+                        <label className="block text-xs font-semibold text-slate-700 mb-2 text-center">{tx("Enter 6-Digit Security Code")}</label>
                         <div className="flex justify-center gap-1.5 sm:gap-2">
                           {otpDigits.map((digit, idx) => (
                             <input
@@ -1317,17 +1233,14 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                           <span className="animate-spin text-base">◌</span>
                         ) : (
                           <>
-                            <KeyRound className="w-4 h-4" />
-                            Verify OTP Code
-                          </>
+                            <KeyRound className="w-4 h-4" />{tx("Verify OTP Code")}</>
                         )}
                       </button>
 
                       <div className="flex items-center justify-between text-xs text-slate-600 pt-1">
-                        <span>Didn't receive SMS?</span>
+                        <span>{tx("Didn't receive SMS?")}</span>
                         {resendCooldown > 0 ? (
-                          <span className="text-slate-400 tabular-nums">
-                            Resend in {resendCooldown}s
+                          <span className="text-slate-400 tabular-nums">{tx("Resend in")}{' '}{resendCooldown}s
                           </span>
                         ) : (
                           <button
@@ -1336,9 +1249,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                             disabled={isLoading}
                             className="text-blue-600 font-medium hover:underline flex items-center gap-1"
                           >
-                            <RotateCcw className="w-3.5 h-3.5" />
-                            Resend OTP
-                          </button>
+                            <RotateCcw className="w-3.5 h-3.5" />{tx("Resend OTP")}</button>
                         )}
                       </div>
                     </div>
@@ -1351,40 +1262,32 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                         <div className="p-2.5 bg-green-50 border border-green-200 rounded-lg flex items-center justify-between text-xs text-green-800">
                           <div className="flex items-center gap-1.5">
                             <CheckCircle2 className="w-4 h-4 text-green-600 shrink-0" />
-                            <span>Phone Verified: <strong>{verifiedPhone}</strong></span>
+                            <span>{tx("Phone Verified:")}{' '}<strong>{verifiedPhone}</strong></span>
                           </div>
-                          <span className="px-1.5 py-0.5 rounded text-[10px] bg-amber-100 text-amber-800 font-semibold">
-                            KYC: Pending
-                          </span>
+                          <span className="px-1.5 py-0.5 rounded text-[10px] bg-amber-100 text-amber-800 font-semibold">{tx("KYC: Pending")}</span>
                         </div>
                       ) : (
                         <div className="p-2.5 bg-blue-50/80 border border-blue-200 rounded-lg flex items-center justify-between text-xs text-blue-900">
-                          <span>Includes <strong>1 Free Job Vacancy Credit</strong> upon sign-up</span>
-                          <span className="px-1.5 py-0.5 rounded text-[10px] bg-amber-100 text-amber-800 font-semibold shrink-0">
-                            KYC: Pending
-                          </span>
+                          <span>{tx("Includes")}{' '}<strong>{tx("1 Free Job Vacancy Credit")}</strong>{' '}{tx("upon sign-up")}</span>
+                          <span className="px-1.5 py-0.5 rounded text-[10px] bg-amber-100 text-amber-800 font-semibold shrink-0">{tx("KYC: Pending")}</span>
                         </div>
                       )}
 
                       <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
-                          Company / Organization Name *
-                        </label>
+                        <label className="block text-xs font-medium text-slate-700 mb-1">{tx("Company / Organization Name *")}</label>
                         <input
                           type="text"
                           required
                           value={companyName}
                           onChange={e => setCompanyName(e.target.value)}
-                          placeholder="e.g. Swaraj Precision Castings Ltd"
+                          placeholder={tx("e.g. Swaraj Precision Castings Ltd")}
                           className="w-full px-3 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600"
                         />
                       </div>
 
                         {otpDisabled && (
                           <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
-                              Company Mobile Number *
-                            </label>
+                            <label className="block text-xs font-medium text-slate-700 mb-1">{tx("Company Mobile Number *")}</label>
                             <div className="relative flex rounded-xl shadow-2xs">
                               <span className="inline-flex items-center px-3 rounded-l-xl border border-r-0 border-slate-300 bg-slate-100 text-slate-600 text-xs font-medium whitespace-nowrap shrink-0">
                                 🇮🇳 +91
@@ -1404,18 +1307,18 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">Contact Person *</label>
+                            <label className="block text-xs font-medium text-slate-700 mb-1">{tx("Contact Person *")}</label>
                             <input
                               type="text"
                               required
                               value={fullName}
                               onChange={e => setFullName(e.target.value)}
-                              placeholder="e.g. Anand Kulkarni"
+                              placeholder={tx("e.g. Anand Kulkarni")}
                               className="w-full px-3 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600"
                             />
                           </div>
                           <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">Industry Sector</label>
+                            <label className="block text-xs font-medium text-slate-700 mb-1">{tx("Industry Sector")}</label>
                             <select
                               value={industry}
                               onChange={e => setIndustry(e.target.value)}
@@ -1431,7 +1334,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                         </div>
 
                         <div>
-                          <label className="block text-xs font-medium text-slate-700 mb-1">Business Email *</label>
+                          <label className="block text-xs font-medium text-slate-700 mb-1">{tx("Business Email *")}</label>
                           <input
                             type="email"
                             required
@@ -1444,7 +1347,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">District *</label>
+                            <label className="block text-xs font-medium text-slate-700 mb-1">{tx("District *")}</label>
                             <select
                               value={district}
                               onChange={e => setDistrict(e.target.value)}
@@ -1458,33 +1361,32 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                             </select>
                           </div>
                           <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">City / MIDC Area</label>
+                            <label className="block text-xs font-medium text-slate-700 mb-1">{tx("City / MIDC Area")}</label>
                             <input
                               type="text"
                               value={city}
                               onChange={e => setCity(e.target.value)}
-                              placeholder="e.g. Shiroli MIDC"
+                              placeholder={tx("e.g. Shiroli MIDC")}
                               className="w-full px-3 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600"
                             />
                           </div>
                         </div>
 
                         <div>
-                          <label className="block text-xs font-medium text-slate-700 mb-1">Password *</label>
+                          <label className="block text-xs font-medium text-slate-700 mb-1">{tx("Password *")}</label>
                           <input
                             type="password"
                             required
                             minLength={8}
                             value={password}
                             onChange={e => setPassword(e.target.value)}
-                            placeholder="Min 8 characters (letters & numbers)"
+                            placeholder={tx("Min 8 characters (letters & numbers)")}
                             className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600"
                           />
                         </div>
 
                         <div className="p-2.5 bg-amber-50 border border-amber-200 rounded-lg text-[11px] text-amber-800">
-                          <strong>Note on Company Verification:</strong> Mobile verification confirms contact authenticity. Company business documents (GSTIN/Udyam) will be reviewed by Maharashtra portal admins before verified badge is granted.
-                        </div>
+                          <strong>{tx("Note on Company Verification:")}</strong>{' '}{tx("Mobile verification confirms contact authenticity. Company business documents (GSTIN/Udyam) will be reviewed by Maharashtra portal admins before verified badge is granted.")}</div>
 
                         {/* Legal, Consent & Age Verification (India DPDP Act & GDPR Compliant) */}
                         <div className="space-y-2 pt-2 border-t border-slate-100 text-xs text-slate-600">
@@ -1496,8 +1398,7 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                               onChange={e => setConfirmAdult(e.target.checked)}
                               className="w-4 h-4 mt-0.5 rounded text-blue-600 focus:ring-blue-500 border-slate-300"
                             />
-                            <span>
-                              I confirm that I am an authorized corporate representative <strong>18 years of age or older</strong>.
+                            <span>{tx("I confirm that I am an authorized corporate representative")}{' '}<strong>{tx("18 years of age or older")}</strong>.
                             </span>
                           </label>
 
@@ -1509,25 +1410,19 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                               onChange={e => setAgreeTerms(e.target.checked)}
                               className="w-4 h-4 mt-0.5 rounded text-blue-600 focus:ring-blue-500 border-slate-300"
                             />
-                            <span>
-                              I agree to the{' '}
+                            <span>{tx("I agree to the")}{' '}
                               <a
                                 href="/terms-conditions"
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="text-blue-600 hover:underline font-medium"
-                              >
-                                Employer Terms
-                              </a>{' '}
-                              and have read the{' '}
+                              >{tx("Employer Terms")}</a>{' '}{tx("and have read the")}{' '}
                               <a
                                 href="/privacy-policy"
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="text-blue-600 hover:underline font-medium"
-                              >
-                                Privacy Policy
-                              </a>.
+                              >{tx("Privacy Policy")}</a>.
                             </span>
                           </label>
                         </div>
@@ -1540,20 +1435,17 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                           {isLoading ? (
                             <span className="animate-spin text-base">◌</span>
                           ) : (
-                            'Register Company & Claim 1 Free Job Post'
+                            tx("Register Company & Claim 1 Free Job Post")
                           )}
                         </button>
 
                         {otpDisabled && (
-                          <div className="text-center text-xs text-slate-600 pt-1">
-                            Already registered?{' '}
+                          <div className="text-center text-xs text-slate-600 pt-1">{tx("Already registered?")}{' '}
                             <button
                               type="button"
                               onClick={() => setMode('login')}
                               className="text-blue-600 font-semibold hover:underline cursor-pointer"
-                            >
-                              Sign In
-                            </button>
+                            >{tx("Sign In")}</button>
                           </div>
                         )}
                     </form>
@@ -1602,11 +1494,9 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                   }}
                   className="space-y-4"
                 >
-                  <p className="text-xs text-slate-600">
-                    Enter your registered email address. We will send a secure password reset link.
-                  </p>
+                  <p className="text-xs text-slate-600">{tx("Enter your registered email address. We will send a secure password reset link.")}</p>
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">Email Address</label>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">{tx("Email Address")}</label>
                     <input
                       type="email"
                       required
@@ -1621,15 +1511,13 @@ const handleCompleteCandidateRegister = async (e: React.FormEvent) => {
                     disabled={isLoading}
                     className="w-full py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white text-xs font-medium rounded-lg"
                   >
-                    {isLoading ? 'Sending...' : 'Send Reset Link'}
+                    {isLoading ? tx("Sending...") : tx("Send Reset Link")}
                   </button>
                   <button
                     type="button"
                     onClick={() => setMode('login')}
                     className="w-full text-center text-xs text-slate-600 hover:underline"
-                  >
-                    Back to Sign In
-                  </button>
+                  >{tx("Back to Sign In")}</button>
                 </form>
               )}
             </div>

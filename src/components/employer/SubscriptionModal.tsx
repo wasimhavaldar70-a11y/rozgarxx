@@ -1,5 +1,6 @@
 'use client';
 
+import { tx } from '../../i18n/tx';
 import React, { useState } from 'react';
 import {
   X,
@@ -85,24 +86,20 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Employer Hiring & Subscription Plans"
+        aria-label={tx("Employer Hiring & Subscription Plans")}
         onClick={e => e.stopPropagation()}
         className="animate-modal-in relative w-full max-w-4xl bg-white rounded-t-3xl sm:rounded-2xl shadow-xl border border-slate-200 overflow-hidden my-0 sm:my-8 max-h-[92dvh] sm:max-h-[90dvh] flex flex-col overscroll-contain pb-[env(safe-area-inset-bottom)] sm:pb-0"
       >
         {/* Header */}
         <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-slate-200 bg-slate-50 shrink-0">
           <div className="min-w-0">
-            <h3 className="font-semibold text-slate-900 text-base sm:text-lg">
-              Employer Hiring &amp; Subscription Plans
-            </h3>
-            <p className="text-xs text-slate-500">
-              Upgrade your package to unlock candidate database search and bulk job postings across Maharashtra.
-            </p>
+            <h3 className="font-semibold text-slate-900 text-base sm:text-lg">{tx("Employer Hiring & Subscription Plans")}</h3>
+            <p className="text-xs text-slate-500">{tx("Upgrade your package to unlock candidate database search and bulk job postings across Maharashtra.")}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close Subscription Modal"
+            aria-label={tx("Close Subscription Modal")}
             className="min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-500 hover:text-slate-700 rounded-xl hover:bg-slate-200 shrink-0 cursor-pointer"
           >
             <X className="w-5 h-5" />
@@ -113,22 +110,20 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
         <div className="px-4 sm:px-6 py-3 bg-blue-50/70 border-b border-blue-100 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-blue-600" />
-            <span className="text-slate-700">
-              Active Plan:{' '}
-              <strong className="text-blue-900">{currentSub?.planName || 'Free Starter'}</strong>
-              {' • '}Remaining Credits:{' '}
+            <span className="text-slate-700">{tx("Active Plan:")}{' '}
+              <strong className="text-blue-900">{currentSub?.planName || tx("Free Starter")}</strong>
+              {' • '}{tx("Remaining Credits:")}{' '}
               <strong className="text-blue-700">{currentSub?.remainingCredits ?? 1}</strong>
             </span>
           </div>
-          <span className="text-slate-500">
-            Valid until:{' '}
+          <span className="text-slate-500">{tx("Valid until:")}{' '}
             {currentSub?.expiryDate
               ? new Date(currentSub.expiryDate).toLocaleDateString([], {
                   month: 'short',
                   day: 'numeric',
                   year: 'numeric'
                 })
-              : 'Ongoing'}
+              : tx("Ongoing")}
           </span>
         </div>
 
@@ -137,53 +132,44 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
           {paymentSuccess ? (
             <div className="p-12 text-center space-y-3">
               <CheckCircle2 className="w-16 h-16 text-emerald-600 mx-auto" />
-              <h4 className="text-xl font-semibold text-slate-900">
-                Payment Verified & Subscription Activated!
-              </h4>
-              <p className="text-xs text-slate-600 max-w-md mx-auto">
-                Razorpay payment signature verified server-side. Your job credits and 30-day package
-                validity have been immediately updated in the database.
-              </p>
+              <h4 className="text-xl font-semibold text-slate-900">{tx("Payment Verified & Subscription Activated!")}</h4>
+              <p className="text-xs text-slate-600 max-w-md mx-auto">{tx("Razorpay payment signature verified server-side. Your job credits and 30-day package validity have been immediately updated in the database.")}</p>
             </div>
           ) : selectedPlan ? (
             /* Razorpay Checkout Simulation View */
             <div className="max-w-md mx-auto bg-slate-50 p-6 rounded-2xl border border-slate-200 space-y-5">
               <div className="flex items-center justify-between pb-3 border-b border-slate-200">
                 <div>
-                  <span className="text-[10px] font-semibold text-blue-600 uppercase">
-                    Checkout & Payment
-                  </span>
+                  <span className="text-[10px] font-semibold text-blue-600 uppercase">{tx("Checkout & Payment")}</span>
                   <h4 className="font-semibold text-slate-900 text-base">{selectedPlan.name}</h4>
                 </div>
                 <button
                   type="button"
                   onClick={() => setSelectedPlan(null)}
                   className="text-xs text-blue-600 hover:underline"
-                >
-                  Change Plan
-                </button>
+                >{tx("Change Plan")}</button>
               </div>
 
               {/* Order Breakdown */}
               <div className="space-y-2 text-xs">
                 <div className="flex justify-between text-slate-600">
-                  <span>Job Posting Credits:</span>
-                  <span className="font-semibold text-slate-900">{selectedPlan.jobPostingLimit} Credits</span>
+                  <span>{tx("Job Posting Credits:")}</span>
+                  <span className="font-semibold text-slate-900">{selectedPlan.jobPostingLimit}{' '}{tx("Credits")}</span>
                 </div>
                 <div className="flex justify-between text-slate-600">
-                  <span>Package Validity:</span>
-                  <span className="font-semibold text-slate-900">{selectedPlan.validityDays} Days</span>
+                  <span>{tx("Package Validity:")}</span>
+                  <span className="font-semibold text-slate-900">{selectedPlan.validityDays}{' '}{tx("Days")}</span>
                 </div>
                 <div className="flex justify-between text-slate-600">
-                  <span>Candidate Database Search:</span>
+                  <span>{tx("Candidate Database Search:")}</span>
                   <span className="font-semibold text-slate-900">
-                    {selectedPlan.candidateSearchAllowed ? 'Included' : 'Not Included'}
+                    {selectedPlan.candidateSearchAllowed ? tx("Included") : tx("Not Included")}
                   </span>
                 </div>
                 <div className="pt-2 border-t border-slate-200 flex justify-between text-sm font-semibold text-slate-900">
-                  <span>Total Payable:</span>
+                  <span>{tx("Total Payable:")}</span>
                   <span className="text-blue-600">
-                    {selectedPlan.price === 0 ? 'FREE' : `₹${selectedPlan.price}`}
+                    {selectedPlan.price === 0 ? tx("FREE") : `₹${selectedPlan.price}`}
                   </span>
                 </div>
               </div>
@@ -191,9 +177,7 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
               {/* Payment Method Selector */}
               {selectedPlan.price > 0 && (
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                    Select Payment Method (Razorpay Gateway)
-                  </label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">{tx("Select Payment Method (Razorpay Gateway)")}</label>
                   <div className="space-y-1.5 text-xs text-slate-700">
                     {[
                       'UPI / GPay / PhonePe / Paytm',
@@ -225,9 +209,9 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
                 <Lock className="w-3.5 h-3.5" />
                 <span>
                   {isProcessing
-                    ? 'Verifying Signature...'
+                    ? tx("Verifying Signature...")
                     : selectedPlan.price === 0
-                    ? 'Confirm Free Activation'
+                    ? tx("Confirm Free Activation")
                     : `Pay ₹${selectedPlan.price} & Activate Plan`}
                 </span>
               </button>
@@ -247,15 +231,13 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
                     }`}
                   >
                     {plan.isPopular && (
-                      <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-semibold uppercase tracking-wider shadow-xs">
-                        Most Popular
-                      </span>
+                      <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-semibold uppercase tracking-wider shadow-xs">{tx("Most Popular")}</span>
                     )}
 
                     <div>
                       <h4 className="font-semibold text-slate-900 text-base">{plan.name}</h4>
                       <p className="text-[11px] text-slate-500 mt-0.5 min-h-[32px]">
-                        {plan.description}
+                        {tx(plan.description)}
                       </p>
 
                       <div className="mt-4 pb-4 border-b border-slate-100">
@@ -263,8 +245,7 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
                           {plan.price === 0 ? '₹0' : `₹${plan.price}`}
                         </span>
                         <span className="text-xs text-slate-400 font-medium ml-1">
-                          / {plan.validityDays} days
-                        </span>
+                          / {plan.validityDays}{' '}{tx("days")}</span>
                       </div>
 
                       {/* Features */}
@@ -290,7 +271,7 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
                             : 'bg-slate-900 hover:bg-slate-800 text-white'
                         }`}
                       >
-                        {isCurrent ? 'Renew Current Plan' : 'Select Plan'}
+                        {isCurrent ? tx("Renew Current Plan") : tx("Select Plan")}
                       </button>
                     </div>
                   </div>
